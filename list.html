@@ -25,7 +25,7 @@
 
 .site-map-link{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;vertical-align:middle;margin-left:6px;border:1px solid #cee0f6;border-radius:7px;background:#f0f6ff;color:#2475e9;text-decoration:none}
 .site-map-link:hover{background:#dfeeff}.site-map-link svg{width:16px;height:16px;pointer-events:none}
-</style><script src="config.js"></script><script src="auth.js?v=36"></script><style>
+</style><script src="config.js"></script><script src="auth.js?v=38"></script><style>
 :root{--app-rail-width:66px}
 .app-rail{position:fixed;inset:0 auto 0 0;width:var(--app-rail-width);box-sizing:border-box;background:white;border-right:1px solid #e1e8f1;z-index:20000;display:flex;align-items:center;flex-direction:column;gap:15px;padding:20px 8px;font-family:'Malgun Gothic',sans-serif}
 .app-rail .rail-brand{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#2475e9,#59a9ee);color:white;margin:0 0 20px;box-shadow:0 6px 14px #2475e924}
@@ -74,7 +74,7 @@ function groupAssets(rows,heads){
 async function fetchData(){
  try{const res37=await api('assets37'),data=res37.data;window.revision37=res37.rev;if(!Array.isArray(data)||!Array.isArray(data[0]))throw Error('자산자료 형식 오류');headers=data[0].map(x=>String(x).trim());allRows=data.slice(1);groups=groupAssets(allRows,headers);
  const mgmt=new URLSearchParams(location.search).get('mgmt');if(mgmt){document.getElementById('searchInput').value=mgmt;appliedQuery=norm(mgmt);}
- createFilterHeader();applyFilters();initExcel37();document.getElementById('status-box').textContent='동기화 완료 · '+new Date().toLocaleTimeString('ko-KR');
+ createFilterHeader();applyFilters();initExcel37();document.getElementById('status-box').textContent=(window.assetRead38?.cached?'빠른 조회 · ':'동기화 완료 · ')+new Date(window.assetRead38?.at||Date.now()).toLocaleTimeString('ko-KR')+' · F5 최신 조회';
  }catch(e){document.getElementById('status-box').textContent='자료 조회 실패: '+e.message;document.getElementById('tableBody').innerHTML='<tr><td>자료를 불러오지 못했습니다. 새로고침해 다시 확인하세요.</td></tr>';}
 }
 function filterAllowed(h){const n=norm(h);return !['순번','개소수','관리번호','개소명','번지','위도','경도','위/경도','모델명','개소최초설치','개소최초설치일','개소설치일','비상벨설치여부','비상벨설치유무'].includes(n)&&!/(성능개선)/.test(n);}
@@ -140,7 +140,10 @@ function resetAndFilter(){if(document.getElementById('columnFilter').value)chang
 function filterByStatus(value){selectedStatus=value;document.querySelectorAll('[data-status]').forEach(b=>b.classList.toggle('active',b.dataset.status===value));resetAndFilter();}
 function cell(row,name){return String(row[headers.indexOf(name)]??'').trim();}
 function isSearching(){return !!appliedQuery||criteria.size>0||selectedStatus!=='전체';}
-function field(row,...names){for(const name of names){const i=headers.findIndex(h=>norm(h)===norm(name));if(i>=0&&String(row[i]??'').trim())return String(row[i]).trim();}return '';}
+let fieldSource38,fieldIndex38;
+function field(row,...names){
+ if(fieldSource38!==headers){fieldSource38=headers;fieldIndex38=new Map();headers.forEach((h,i)=>{if(!fieldIndex38.has(norm(h)))fieldIndex38.set(norm(h),i)})}
+ for(const name of names){const i=fieldIndex38.get(norm(name));if(i>=0&&String(row[i]??'').trim())return String(row[i]).trim();}return '';}
 function meaningful(v){return !!String(v??'').trim()&&!['-','미상','없음','미설치','확인필요','미확인','N','X','0'].includes(String(v).replace(/\s/g,'').toUpperCase());}
 function dateKey(v){const m=String(v).trim().match(/^(\d{4})\s*[.\-/년]\s*(\d{1,2})(?:\s*[.\-/월]\s*(\d{1,2}))?/);if(!m)return 0;const y=+m[1],mo=+m[2],d=m[3]?+m[3]:1;if(mo<1||mo>12||d<1||d>31)return 0;return y*10000+mo*100+d;}
 function installationHistory(rows,kind){
@@ -215,4 +218,4 @@ function updateAreaSummary(){if(areaIds===null)return;const label=document.getEl
  label.textContent='지도 선택 '+areaIds.size+'개소 · 자산자료 '+scope.length.toLocaleString()+'대 · 현재 표시 '+filteredRows.length.toLocaleString()+'대'+(missing.length?' · 미연결 '+missing.length+'개소':'')+(scope.length!==areaExpectedCount?' (지도 등록대수 '+areaExpectedCount+'대와 차이 있음)':'');}
 
 
-loadAreaFilter();authReady.then(fetchData).catch(e=>document.getElementById("status-box").textContent=e.message);</script><script src="exchange.js?v=37"></script></body></html>
+loadAreaFilter();authReady.then(fetchData).catch(e=>document.getElementById("status-box").textContent=e.message);</script><script src="exchange.js?v=38"></script></body></html>

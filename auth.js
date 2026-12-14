@@ -25,10 +25,24 @@ function expires(t){
 function exit(){document.head.append(shield);active=false;clearTimeout(timer);token='';clear();window.currentUser=null;location.reload()}
 window.api=async(action,values={})=>{
  if(!token||expires(token)<=Date.now()){if(active)exit();throw Error('로그인 시간이 만료되었습니다.')}
+ const assets=action==='assets'||action==='assets37';
+ if(assets&&typeof DecompressionStream==='function'){
+ const fresh=performance.getEntriesByType('navigation')[0]?.type==='reload';
+ values={...values,pack38:true,fresh};
+ }
  const res=await fetch(APP_CONFIG.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...values,action,token})});
  if(!res.ok)throw Error('서버 연결 실패 ('+res.status+')');
  const data=await res.json();
  if(data.error){if(active&&/인증 실패|다시 로그인|관리자 승인이 필요|로그인이 만료|관리자 전용 기능|관리자만 위치/.test(data.error))exit();throw Error(data.error)}
+ if(assets&&data.packed38){
+ const raw=atob(data.packed38),bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+ const rows=await new Response(stream).json();
+ window.assetRead38={at:data.at,cached:data.cached};
+ return action==='assets'?rows:{data:rows,rev:data.rev};
+ }
+ if(action==='assets'&&Array.isArray(data.data))return data.data;
  return data;
 };
 window.addEventListener('pageshow',e=>{if(e.persisted&&((active&&(read()!==token||expires(token)<=Date.now()))||(!active&&read()))){document.head.append(shield);location.reload()}});

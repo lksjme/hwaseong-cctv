@@ -46,8 +46,8 @@ async function download(mask){
  const url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
  const name='CCTV_'+(full?'전체원본':'검색결과')+'_'+new Date().toISOString().slice(0,10)+'.xlsx';
  function save(){const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove()}
- show('엑셀 준비 완료',name+' · 헤더 제외 '+(ws.rowCount-1).toLocaleString()+'행\n자동 저장이 시작되지 않으면 아래 버튼을 눌러 주세요.');
- button('파일 저장',save);dlg.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(url),3000),{once:true});save();
+ show('엑셀 준비 완료',name+' · 헤더 제외 '+(ws.rowCount-1).toLocaleString()+'행\n아래 파일 저장을 누르면 다운로드가 시작됩니다.');
+ button('파일 저장',()=>{save();dlg.close()});dlg.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(url),3000),{once:true});
 }
 async function upload(f){
  show('전체 자료 비교 중','원본은 아직 변경되지 않았습니다.');
