@@ -42,7 +42,18 @@ body>header{position:relative}body>main{min-width:0}
 </style><style>#filter-state{display:flex;align-items:center;flex-wrap:wrap;gap:7px}#filter-state button{background:#edf5ff;border:1px solid #c8defc;border-radius:16px;color:#185cb4;font:600 12px "Malgun Gothic";cursor:pointer;padding:5px 10px}#filter-state button:hover{background:#dcecff}</style></head><body>
 <nav class="app-rail" aria-label="페이지 이동"><div class="rail-brand" title="방범CCTV" aria-label="방범CCTV"><svg class="icon" viewBox="0 0 24 24"><path d="M3 8l13-3 3 9-13 3zM10 17v4h8M19 8l3-1v6l-2-1"/></svg></div><a href="index.html"  aria-label="현황판"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>현황판</span></a><a href="map.html" aria-label="CCTV 지도"><svg class="icon" viewBox="0 0 24 24"><path d="M9 4L3 6v15l6-3 6 3 6-3V3l-6 3-6-2zM9 4v14M15 6v15"/></svg><span>CCTV 지도</span></a><a class="active" aria-current="page" href="list.html" aria-label="자산관리"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>자산관리</span></a><a class="rail-bottom" href="https://www.hscity.go.kr/" target="_blank" rel="noopener" aria-label="화성시청"><svg class="icon" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 10v7M15 10v7"/></svg><span>화성시청</span></a></nav>
 <header><a href="index.html" class="home-btn" aria-label="홈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg></a><div><h1>화성시 방범CCTV 자산관리 시스템</h1><p>개소별 시설 및 카메라 자산목록</p></div><a href="map.html" class="map-link">지도 보기 ↗</a></header>
-<main><section class="toolbar" aria-label="자산 검색"><form id="searchForm"><input id="searchInput" aria-label="자산 통합검색" placeholder="관리번호, 개소명, 주소, 제조사 등 모든 항목 검색" autocomplete="off"><button class="search-btn">검색</button></form><div class="filter-row"><div class="filter-tabs"><button data-status="전체" class="active" onclick="filterByStatus('전체')">전체</button><button data-status="준공" onclick="filterByStatus('준공')">준공</button><button data-status="미준공" onclick="filterByStatus('미준공')">미준공</button></div><select id="columnFilter" aria-label="검색 항목" onchange="changeColumn()"></select><select id="valueFilter" aria-label="조건값" onchange="changeYear()" disabled><option value="">조건값 전체</option></select><select id="monthFilter" aria-label="설치 월" onchange="updateFacetCounts()" hidden><option value="">월 전체</option><option value="01">1월</option><option value="02">2월</option><option value="03">3월</option><option value="04">4월</option><option value="05">5월</option><option value="06">6월</option><option value="07">7월</option><option value="08">8월</option><option value="09">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option></select><span id="facet-summary" role="status" aria-live="polite"></span><button id="detailSearch" onclick="applyDetailSearch()" disabled>+ 조건 적용</button><button id="clearSearch">검색 초기화</button></div><p id="filter-state" role="status"></p><div id="facet-panel" hidden></div></section>
+<main><section class="toolbar" aria-label="자산 검색"><style>
+#excelTools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:13px;border-bottom:1px solid #e0e8f1}
+#excelTools[hidden],#exModal [hidden]{display:none!important}#excelTools strong{margin-right:auto;color:#325275;font-size:13px}
+#excelTools button,#exModal button{font:600 13px 'Malgun Gothic',sans-serif;color:#28527f;padding:9px 14px;border:1px solid #d6e2ee;background:#fff;border-radius:9px;cursor:pointer}
+#excelTools .primary,#exModal .primary{background:#1769d9;border-color:#1769d9;color:white}
+#excelTools button:hover,#exModal button:hover{filter:brightness(.95)}#excelTools button:disabled,#exModal button:disabled{opacity:.55;cursor:wait}
+#exModal{box-sizing:border-box;background:white;color:#253956;width:min(94vw,635px);max-height:84vh;border:0;padding:23px;border-radius:17px;box-shadow:0 18px 60px #12345833;font:14px/1.65 'Malgun Gothic',sans-serif}
+#exModal::backdrop{background:#0c223862}#exModal h2{font-size:18px;margin:0 0 18px}#exModal article{border-top:1px solid #e0e8f2;padding:12px 0;overflow-wrap:anywhere}#exModal p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;color:#496580}#exModal button{margin-right:7px}#exModal textarea{border:1px solid #cbd8ea;resize:vertical;width:100%;border-radius:8px;padding:10px;font:inherit;box-sizing:border-box}
+</style>
+<div id="excelTools" hidden><strong id="xlsCount"></strong><button id="xlsManage">내 요청</button><button id="xlsUpload" hidden>엑셀 업로드</button><button id="xlsFull" hidden>전체 원본 다운로드</button><button id="xlsFiltered" class="primary">다운로드 요청</button><input type="file" id="xlsFile" accept=".xlsx" hidden></div>
+<dialog id="exModal" aria-labelledby="xlsTitle"><button id="exClose" style="float:right">닫기</button><h2 id="xlsTitle"></h2><div id="exContent" aria-live="polite"></div></dialog>
+<form id="searchForm"><input id="searchInput" aria-label="자산 통합검색" placeholder="관리번호, 개소명, 주소, 제조사 등 모든 항목 검색" autocomplete="off"><button class="search-btn">검색</button></form><div class="filter-row"><div class="filter-tabs"><button data-status="전체" class="active" onclick="filterByStatus('전체')">전체</button><button data-status="준공" onclick="filterByStatus('준공')">준공</button><button data-status="미준공" onclick="filterByStatus('미준공')">미준공</button></div><select id="columnFilter" aria-label="검색 항목" onchange="changeColumn()"></select><select id="valueFilter" aria-label="조건값" onchange="changeYear()" disabled><option value="">조건값 전체</option></select><select id="monthFilter" aria-label="설치 월" onchange="updateFacetCounts()" hidden><option value="">월 전체</option><option value="01">1월</option><option value="02">2월</option><option value="03">3월</option><option value="04">4월</option><option value="05">5월</option><option value="06">6월</option><option value="07">7월</option><option value="08">8월</option><option value="09">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option></select><span id="facet-summary" role="status" aria-live="polite"></span><button id="detailSearch" onclick="applyDetailSearch()" disabled>+ 조건 적용</button><button id="clearSearch">검색 초기화</button></div><p id="filter-state" role="status"></p><div id="facet-panel" hidden></div></section>
 <div class="list-meta"><span id="resultCount">자료를 불러오는 중…</span><span class="hint">개소행 더블클릭으로 카메라 펼치기 · 설치일 클릭으로 이력 보기</span><button id="collapseAll">모두 접기</button><span id="status-box" role="status">연결 중…</span></div>
 <div class="table-wrapper"><table id="dataTable"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div><div class="pagination-bar"><button id="prevBtn" onclick="changePage(-1)" disabled>이전</button><span id="pageInfo">1 / 1</span><span class="page-size-note">페이지당 1,000개소</span><button id="nextBtn" onclick="changePage(1)" disabled>다음</button></div></main>
 <dialog id="history-dialog" aria-labelledby="history-title"><button id="history-close" aria-label="이력 닫기">×</button><h2 id="history-title"></h2><p id="history-subtitle"></p><div id="history-content"></div><p class="history-note">시트에 기록된 설치·성능개선 날짜입니다.</p></dialog><script>let headers=[],allRows=[],groups=[],filteredGroups=[],filteredRows=[],currentPage=1,selectedStatus='전체';
@@ -61,9 +72,9 @@ function groupAssets(rows,heads){
  });return result;
 }
 async function fetchData(){
- try{const data=await api('assets');if(!Array.isArray(data)||!Array.isArray(data[0]))throw Error('자산자료 형식 오류');headers=data[0].map(x=>String(x).trim());allRows=data.slice(1);groups=groupAssets(allRows,headers);
+ try{const res37=await api('assets37'),data=res37.data;window.revision37=res37.rev;if(!Array.isArray(data)||!Array.isArray(data[0]))throw Error('자산자료 형식 오류');headers=data[0].map(x=>String(x).trim());allRows=data.slice(1);groups=groupAssets(allRows,headers);
  const mgmt=new URLSearchParams(location.search).get('mgmt');if(mgmt){document.getElementById('searchInput').value=mgmt;appliedQuery=norm(mgmt);}
- createFilterHeader();applyFilters();document.getElementById('status-box').textContent='동기화 완료 · '+new Date().toLocaleTimeString('ko-KR');
+ createFilterHeader();applyFilters();initExcel37();document.getElementById('status-box').textContent='동기화 완료 · '+new Date().toLocaleTimeString('ko-KR');
  }catch(e){document.getElementById('status-box').textContent='자료 조회 실패: '+e.message;document.getElementById('tableBody').innerHTML='<tr><td>자료를 불러오지 못했습니다. 새로고침해 다시 확인하세요.</td></tr>';}
 }
 function filterAllowed(h){const n=norm(h);return !['순번','개소수','관리번호','개소명','번지','위도','경도','위/경도','모델명','개소최초설치','개소최초설치일','개소설치일','비상벨설치여부','비상벨설치유무'].includes(n)&&!/(성능개선)/.test(n);}
@@ -81,12 +92,12 @@ function filterValue(row,g,column){if(['행정동','구','동/서','통신망'].
  const v=String(row[column]??'').trim();
  return v&&v!=='-'?v:String(g.head[column]??'').trim();
 }
-return norm(headers[Number(column)]||'')==='최초설치'?field(g.head,'최초설치'):String(row[column]??'');}
+return norm(headers[Number(column)]||'')==='최초설치'?field(g.head,'최초설치'):String(row[column]??'').trim();}
 function matchesCondition(row,g,column,value,month){if(column===''||value==='')return true;const raw=filterValue(row,g,column),selected=JSON.parse(value);if(!isDateColumn(column))return raw===selected;const parts=dateParts(raw);return parts.year===selected&&(!month||parts.month===month);}
 function matchesRow(row,group){return baseMatches(row,group)&&matchesFilters(row,group);}
 function changeColumn(){
  const column=document.getElementById('columnFilter').value,select=document.getElementById('valueFilter'),date=isDateColumn(column);select.disabled=column==='';
- const values=new Set();groups.forEach(g=>g.rows.forEach(r=>{const value=filterValue(r,g,column);values.add(date?dateParts(value).year:value);}));
+ const values=column?new Set(collectFacets(column).counts.keys()):new Set();
  select.innerHTML='<option value="">'+(date?'연도 전체':'조건값 전체')+'</option>'+(column===''?'':[...values].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true})).map(v=>'<option value="'+esc(JSON.stringify(v))+'">'+esc(v||'(빈 값)')+(date&&/^\d{4}$/.test(v)?'년':'')+'</option>').join(''));
  select.value='';select.setAttribute('aria-label',date?'설치 연도':'조건값');changeYear();
 }
@@ -123,9 +134,9 @@ function applyDetailSearch(){
 function applyFilters(){
  filteredGroups=groups.map(g=>({...g,matches:g.rows.filter(r=>matchesRow(r,g))})).filter(g=>g.matches.length&&g.rows.some(areaMatches));
  filteredRows=filteredGroups.flatMap(g=>g.matches);currentPage=Math.min(currentPage,Math.max(1,Math.ceil(filteredGroups.length/rowsPerPage)));
- updateAreaSummary();updateDisplay();updateFacetCounts();
+ updateAreaSummary();updateDisplay();updateFacetCounts();if(window.refreshExcel37)refreshExcel37();
 }
-function resetAndFilter(){currentPage=1;expanded.clear();applyFilters();}
+function resetAndFilter(){if(document.getElementById('columnFilter').value)changeColumn();currentPage=1;expanded.clear();applyFilters();}
 function filterByStatus(value){selectedStatus=value;document.querySelectorAll('[data-status]').forEach(b=>b.classList.toggle('active',b.dataset.status===value));resetAndFilter();}
 function cell(row,name){return String(row[headers.indexOf(name)]??'').trim();}
 function isSearching(){return !!appliedQuery||criteria.size>0||selectedStatus!=='전체';}
@@ -204,4 +215,4 @@ function updateAreaSummary(){if(areaIds===null)return;const label=document.getEl
  label.textContent='지도 선택 '+areaIds.size+'개소 · 자산자료 '+scope.length.toLocaleString()+'대 · 현재 표시 '+filteredRows.length.toLocaleString()+'대'+(missing.length?' · 미연결 '+missing.length+'개소':'')+(scope.length!==areaExpectedCount?' (지도 등록대수 '+areaExpectedCount+'대와 차이 있음)':'');}
 
 
-loadAreaFilter();authReady.then(fetchData).catch(e=>document.getElementById("status-box").textContent=e.message);</script></body></html>
+loadAreaFilter();authReady.then(fetchData).catch(e=>document.getElementById("status-box").textContent=e.message);</script><script src="exchange.js?v=37"></script></body></html>
