@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>화성시 방범CCTV 자산관리 시스템</title><link rel="icon" href="data:,"><style>
+:root{--blue:#2475e9;--ink:#24364b;--muted:#718096;--line:#dfe7f0}*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:'Malgun Gothic',sans-serif;color:var(--ink);background:#f4f7fb}body{display:flex;flex-direction:column}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #90bfff;outline-offset:2px}header{display:flex;align-items:center;gap:16px;background:white;border-bottom:1px solid var(--line);padding:16px 24px;flex-shrink:0}h1{font-size:19px;margin:0}header p{font-size:12px;color:var(--muted);margin:5px 0 0}.home-btn{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:10px;color:#52677f}.home-btn svg{width:20px;height:20px}.map-link{margin-left:auto;color:var(--blue);font-size:13px;text-decoration:none}main{display:flex;flex-direction:column;min-height:0;flex:1;padding:20px 24px}.toolbar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;flex-shrink:0}#searchForm{display:flex;gap:8px}#searchInput{width:100%;min-width:0;border:1px solid #cfdae8;border-radius:9px;padding:12px 15px;color:var(--ink);background:#f9fbfe}button{border:1px solid var(--line);background:white;color:#52677f;border-radius:8px;padding:8px 14px;white-space:nowrap}.search-btn{background:var(--blue);border-color:var(--blue);color:white;font-weight:bold;padding:10px 26px}.filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.filter-tabs{display:flex;gap:5px}.active{background:#eaf3ff;color:#1769d1;border-color:#bad5fc}select{border:1px solid var(--line);background:white;padding:8px;border-radius:8px;color:var(--ink);max-width:260px}.list-meta{display:flex;align-items:center;gap:14px;margin:16px 0 10px;font-size:12px;color:var(--muted);flex-wrap:wrap}#resultCount{font-size:14px;font-weight:bold;color:var(--ink)}#collapseAll{margin-left:auto}#status-box{font-size:11px}.table-wrapper{overflow:auto;flex:1;min-height:100px;border:1px solid var(--line);border-radius:12px;background:white}#dataTable{width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:13px}#dataTable>thead{position:sticky;top:0;z-index:2;background:#f7f9fc}th{text-align:left;font-weight:600;color:#60748d}#dataTable>thead th{padding:14px 16px;border-bottom:1px solid var(--line)}.site-row>td{padding:13px 16px;border-bottom:1px solid #e9eef5}.site-row:hover{background:#f5f9ff}.site-row{cursor:pointer}.site-id{color:#246dc9;font-weight:600}.site-name{font-weight:600;max-width:420px;white-space:normal;min-width:220px}.expand-btn{width:28px;height:28px;padding:0;font-size:24px;border-color:#dce6f2;background:#f4f8fd;color:#3276cf}.count-pill{display:inline-block;border-radius:7px;background:#edf4ff;color:#286dd0;padding:5px 9px;font-weight:bold}.warning{display:block;color:#ae6817;font-size:11px;margin-top:5px}.match-note{display:block;font-size:11px;color:#2475e9;margin-top:5px}.camera-detail>td{padding:16px 24px 20px;background:#f3f7fc;border-bottom:1px solid #d9e5f3}.camera-caption{font-size:12px;font-weight:600;color:#57718e;margin-bottom:10px}.camera-scroll{overflow:auto;max-width:calc(100vw - 100px);border:1px solid #dae4ef;border-radius:8px;background:white}.camera-table{border-collapse:collapse;font-size:12px;white-space:nowrap;min-width:100%}.camera-table th,.camera-table td{padding:10px 12px;border:1px solid #e6ecf3}.camera-table th{background:#edf3fa}.camera-table .matched{background:#e6f1ff;color:#125aa7}.empty{padding:50px;text-align:center;color:var(--muted)}.pagination-bar{display:flex;justify-content:center;align-items:center;gap:22px;padding:14px 0 0;font-size:13px}button:disabled{opacity:.4;cursor:default}#area-filter-banner{background:#e9f6f3!important;color:#226655!important;border-bottom:1px solid #c7e5dc}.hint{color:#778ba2}::-webkit-scrollbar{height:9px;width:9px}::-webkit-scrollbar-thumb{background:#c7d3e1;border-radius:8px}@media(max-width:650px){header{padding:12px}h1{font-size:15px}header p{display:none}main{padding:10px}.toolbar{padding:12px}.camera-scroll{max-width:calc(100vw - 72px)}.hint{display:none}.map-link{font-size:12px}#searchInput{font-size:13px}.search-btn{padding:8px 14px}}
+
+#dataTable{table-layout:fixed;white-space:normal;width:100%}#dataTable>thead th{padding:14px 10px;overflow-wrap:anywhere}#dataTable>thead th:nth-child(1){width:40px}#dataTable>thead th:nth-child(2){width:8%}#dataTable>thead th:nth-child(3){width:12%}#dataTable>thead th:nth-child(4){width:19%}#dataTable>thead th:nth-child(5){width:22%}#dataTable>thead th:nth-child(6){width:10%}#dataTable>thead th:nth-child(7){width:9%}
+.site-row>td{padding:14px 10px;overflow-wrap:anywhere}.site-name{min-width:0;max-width:none}.site-open{background:#eaf3ff}.status-badge{display:inline-block;border-radius:6px;padding:5px 9px;font-size:12px}.positive{background:#e8f5e9;color:#337c3e}.neutral{background:#f0f3f7;color:#64748b}.camera-detail>td{padding:8px 12px 18px;background:#f8fbff}.detail-shell{padding:18px;border:1px solid #d6e2f2;border-radius:12px;background:white;min-width:0}.detail-shell h2{font-size:16px;margin:0 0 16px}.detail-shell h2 small{font-size:11px;font-weight:normal;color:#718096;margin-left:8px}.camera-table{width:100%;table-layout:fixed;white-space:normal;min-width:0;border-collapse:collapse}.camera-table th,.camera-table td{padding:11px 12px;overflow-wrap:anywhere}.camera-table th{background:#f1f6fc}.model-name{display:block;color:#718096;margin-top:4px}.date-link{padding:2px 0;border:0;background:transparent;color:#2475e9;text-decoration:underline;white-space:normal;text-align:left}.detail-cards{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-top:16px}.info-card{border:1px solid #dce5ef;border-radius:10px;padding:16px;min-width:0}.info-card h3{margin:0 0 14px;font-size:14px}.info-card dl{margin:0}.facility-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.info-pair{display:grid;grid-template-columns:minmax(76px,auto) 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f7;font-size:12px;min-width:0}.info-pair dt{color:#718096}.info-pair dd{margin:0;overflow-wrap:anywhere}.muted{color:#94a3b8}#history-dialog{width:min(430px,calc(100vw - 32px));border:1px solid #d7e2ef;border-radius:16px;padding:24px;color:#24364b;box-shadow:0 18px 70px #142e4c40}#history-dialog::backdrop{background:#142e4c50}#history-dialog h2{font-size:17px;margin:0 35px 6px 0}#history-subtitle{font-size:13px;color:#718096;margin:0 0 20px}#history-close{position:absolute;right:14px;top:14px;border:0;background:#f1f5fa;padding:4px 10px;font-size:20px}.history-list{padding:0;list-style:none}.history-list li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #e5ebf3;font-size:13px}.history-list time{font-weight:bold}.history-list b{display:inline-block;color:#2475e9;font-size:11px;margin-left:6px}.history-note{font-size:11px;color:#718096;margin-bottom:0}
+@media(max-width:900px){main{padding:12px}.site-row>td,#dataTable>thead th{padding:10px 6px;font-size:12px}.detail-cards{grid-template-columns:1fr}.camera-table th,.camera-table td{padding:10px 6px;font-size:11px}.detail-shell{padding:12px}.info-pair{grid-template-columns:90px 1fr}}
+@media(max-width:600px){#dataTable>thead th{font-size:10px}#dataTable>thead th:first-child{width:28px}.site-row>td{font-size:11px}.status-badge{padding:3px;font-size:10px}.expand-btn{width:23px;height:26px}.count-pill{padding:3px}.camera-table thead{display:none}.camera-table,.camera-table tbody,.camera-table tr,.camera-table td{display:block;width:100%}.camera-table tr{border:1px solid #dce5ef;border-radius:8px;margin-bottom:10px;padding:8px}.camera-table td{display:grid;grid-template-columns:110px 1fr;border:0;gap:8px;font-size:12px}.camera-table td:before{content:attr(data-label);color:#718096}.camera-table .model-name{grid-column:2}.facility-grid{grid-template-columns:1fr}.detail-shell h2 small{display:block;margin:5px 0 0}}
+
+#dataTable>thead th:first-child{width:48px;padding:8px 4px}
+#dataTable>tbody>.site-row>td:first-child{width:48px;padding:8px 4px;text-align:center;vertical-align:middle}
+#dataTable .expand-btn{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:30px;height:30px;min-width:30px;margin:0 auto;padding:0;line-height:1;font-size:0;border-radius:8px}
+.expand-btn svg{display:block;width:18px;height:18px;flex-shrink:0;pointer-events:none}
+.expand-btn[aria-expanded="true"] svg{transform:rotate(90deg)}
+
+#clearSearch{margin-left:auto}#facet-summary{font-size:13px;font-weight:600;color:#2475e9}#detailSearch{background:#eaf3ff;color:#1769d1;border-color:#bad5fc}#filter-state{font-size:11px;color:#718096;margin:10px 0 0}#facet-panel{border-top:1px solid #e6edf5;margin-top:12px;padding-top:10px;max-height:190px;overflow:auto}#facet-panel[hidden]{display:none}#facet-panel p{font-size:12px;margin:0 0 10px;color:#52677f}#facet-panel p span{color:#8797aa;margin-left:8px}.facet-values{display:flex;flex-wrap:wrap;gap:8px}.facet-chip{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#f8fbff;font-size:12px;max-width:100%;white-space:normal;text-align:left}.facet-chip span{overflow-wrap:anywhere}.facet-chip b{color:#2475e9;white-space:nowrap}.facet-chip small{color:#718096;white-space:nowrap}
+
+/* Compact search controls matching the asset table typography. */
+.filter-row{gap:8px}
+.filter-row select{font-family:'Malgun Gothic',sans-serif;font-size:12px;font-weight:400;line-height:1.4;height:34px;padding:6px 28px 6px 10px;border-radius:7px;color:#52677f;max-width:240px}
+.filter-row select option{font-family:inherit;font-size:12px;font-weight:400}
+.filter-row button{font-size:12px;line-height:1.4;min-height:34px;padding:6px 12px}
+#facet-summary{font-size:12px;font-weight:600}
+@media(max-width:600px){.filter-row select{max-width:100%}}
+.page-size-note{font-size:11px;color:#718096}.pagination-bar{flex-wrap:wrap;gap:12px}
+
+.site-map-link{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;vertical-align:middle;margin-left:6px;border:1px solid #cee0f6;border-radius:7px;background:#f0f6ff;color:#2475e9;text-decoration:none}
+.site-map-link:hover{background:#dfeeff}.site-map-link svg{width:16px;height:16px;pointer-events:none}
+</style><script src="config.js"></script><script src="auth.js"></script><style>
+:root{--app-rail-width:66px}
+.app-rail{position:fixed;inset:0 auto 0 0;width:var(--app-rail-width);box-sizing:border-box;background:white;border-right:1px solid #e1e8f1;z-index:20000;display:flex;align-items:center;flex-direction:column;gap:15px;padding:20px 8px;font-family:'Malgun Gothic',sans-serif}
+.app-rail .rail-brand{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#2475e9,#59a9ee);color:white;margin:0 0 20px;box-shadow:0 6px 14px #2475e924}
+.app-rail a{position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;border-radius:13px;color:#8593a8;text-decoration:none;transition:background .2s,color .2s,transform .2s}
+.app-rail a:hover{background:#eef5ff;color:#2475e9;transform:translateY(-3px)}.app-rail a.active{background:#e8f1ff;color:#2475e9}.app-rail a:focus-visible{outline:3px solid #78aaff;outline-offset:3px}
+.app-rail svg.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.app-rail .rail-brand svg{width:25px;height:25px}
+.app-rail a span{position:absolute;left:52px;background:#24364b;color:white;white-space:nowrap;padding:7px 10px;border-radius:7px;font-size:12px;opacity:0;pointer-events:none;transform:translateX(-5px);transition:.2s}
+.app-rail a:hover span,.app-rail a:focus span{opacity:1;transform:translateX(0)}.app-rail .rail-bottom{margin-top:auto}
+@media(max-width:650px){:root{--app-rail-width:50px}.app-rail{padding:15px 4px}.app-rail a{width:38px}.app-rail .rail-brand{width:34px;height:34px}.app-rail a span{left:40px}}
+@media(prefers-reduced-motion:reduce){.app-rail a,.app-rail a span{transition:none}.app-rail a:hover{transform:none}}
+
+body>header,body>main,body>#area-filter-banner{margin-left:var(--app-rail-width)}
+body>header{position:relative}body>main{min-width:0}
+</style></head><body>
+<nav class="app-rail" aria-label="페이지 이동"><div class="rail-brand" title="방범CCTV" aria-label="방범CCTV"><svg class="icon" viewBox="0 0 24 24"><path d="M3 8l13-3 3 9-13 3zM10 17v4h8M19 8l3-1v6l-2-1"/></svg></div><a href="index.html"  aria-label="현황판"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>현황판</span></a><a href="map.html" aria-label="CCTV 지도"><svg class="icon" viewBox="0 0 24 24"><path d="M9 4L3 6v15l6-3 6 3 6-3V3l-6 3-6-2zM9 4v14M15 6v15"/></svg><span>CCTV 지도</span></a><a class="active" aria-current="page" href="list.html" aria-label="자산관리"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>자산관리</span></a><a class="rail-bottom" href="https://www.hscity.go.kr/" target="_blank" rel="noopener" aria-label="화성시청"><svg class="icon" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 10v7M15 10v7"/></svg><span>화성시청</span></a></nav>
+<header><a href="index.html" class="home-btn" aria-label="홈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg></a><div><h1>화성시 방범CCTV 자산관리 시스템</h1><p>개소별 시설 및 카메라 자산목록</p></div><a href="map.html" class="map-link">지도 보기 ↗</a></header>
+<main><section class="toolbar" aria-label="자산 검색"><form id="searchForm"><input id="searchInput" aria-label="자산 통합검색" placeholder="관리번호, 개소명, 주소, 제조사 등 모든 항목 검색" autocomplete="off"><button class="search-btn">검색</button></form><div class="filter-row"><div class="filter-tabs"><button data-status="전체" class="active" onclick="filterByStatus('전체')">전체</button><button data-status="준공" onclick="filterByStatus('준공')">준공</button><button data-status="미준공" onclick="filterByStatus('미준공')">미준공</button></div><select id="columnFilter" aria-label="검색 항목" onchange="changeColumn()"></select><select id="valueFilter" aria-label="조건값" onchange="changeYear()" disabled><option value="">조건값 전체</option></select><select id="monthFilter" aria-label="설치 월" onchange="updateFacetCounts()" hidden><option value="">월 전체</option><option value="01">1월</option><option value="02">2월</option><option value="03">3월</option><option value="04">4월</option><option value="05">5월</option><option value="06">6월</option><option value="07">7월</option><option value="08">8월</option><option value="09">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option></select><span id="facet-summary" role="status" aria-live="polite"></span><button id="detailSearch" onclick="applyDetailSearch()" disabled>세부사항 검색</button><button id="clearSearch">검색 초기화</button></div><p id="filter-state" role="status"></p><div id="facet-panel" hidden></div></section>
+<div class="list-meta"><span id="resultCount">자료를 불러오는 중…</span><span class="hint">개소행 더블클릭으로 카메라 펼치기 · 설치일 클릭으로 이력 보기</span><button id="collapseAll">모두 접기</button><span id="status-box" role="status">연결 중…</span></div>
+<div class="table-wrapper"><table id="dataTable"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div><div class="pagination-bar"><button id="prevBtn" onclick="changePage(-1)" disabled>이전</button><span id="pageInfo">1 / 1</span><span class="page-size-note">페이지당 1,000개소</span><button id="nextBtn" onclick="changePage(1)" disabled>다음</button></div></main>
+<dialog id="history-dialog" aria-labelledby="history-title"><button id="history-close" aria-label="이력 닫기">×</button><h2 id="history-title"></h2><p id="history-subtitle"></p><div id="history-content"></div><p class="history-note">시트에 기록된 설치·성능개선 날짜입니다.</p></dialog><script>let headers=[],allRows=[],groups=[],filteredGroups=[],filteredRows=[],currentPage=1,selectedStatus='전체';
+const rowsPerPage=1000,expanded=new Set();
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=v=>String(v??'').toLocaleLowerCase().replace(/\s+/g,'');
+function groupAssets(rows,heads){
+ const countIdx=heads.indexOf('개소수');if(countIdx<0)throw Error('개소수 열을 찾을 수 없습니다.');
+ const result=[];let current=null;
+ rows.forEach((row,index)=>{
+  if(!row.some(v=>String(v??'').trim()))return;
+  const raw=String(row[countIdx]??'').trim(),start=/^\d+$/.test(raw)&&Number(raw)>0;
+  if(start){current={key:index,head:row,rows:[],expected:Number(raw),orphan:false};result.push(current);}
+  else if(!current){current={key:index,head:row,rows:[],expected:null,orphan:true};result.push(current);}
+  current.rows.push(row);
+ });return result;
+}
+async function fetchData(){
+ try{const data=await api('assets');if(!Array.isArray(data)||!Array.isArray(data[0]))throw Error('자산자료 형식 오류');headers=data[0].map(x=>String(x).trim());allRows=data.slice(1);groups=groupAssets(allRows,headers);
+ const mgmt=new URLSearchParams(location.search).get('mgmt');if(mgmt){document.getElementById('searchInput').value=mgmt;appliedQuery=norm(mgmt);}
+ createFilterHeader();applyFilters();document.getElementById('status-box').textContent='동기화 완료 · '+new Date().toLocaleTimeString('ko-KR');
+ }catch(e){document.getElementById('status-box').textContent='자료 조회 실패: '+e.message;document.getElementById('tableBody').innerHTML='<tr><td>자료를 불러오지 못했습니다. 새로고침해 다시 확인하세요.</td></tr>';}
+}
+function filterAllowed(h){const n=norm(h);return !['순번','개소수','관리번호','개소명','번지','위도','경도','위/경도','모델명','개소최초설치','개소최초설치일','개소설치일','비상벨설치여부','비상벨설치유무'].includes(n)&&!/(성능개선)/.test(n);}
+function createFilterHeader(){document.getElementById('columnFilter').innerHTML='<option value="">검색 항목 선택</option>'+headers.map((h,i)=>filterAllowed(h)?'<option value="'+i+'">'+esc(h)+'</option>':'').join('');}
+let appliedColumn='',appliedValue='',appliedMonth='',appliedQuery='';
+function baseMatches(row,group){const idx=headers.indexOf('준공여부'),status=String(row[idx]||group.head[idx]||'').trim();return (selectedStatus==='전체'||status===selectedStatus)&&(!appliedQuery||row.some(v=>norm(v).includes(appliedQuery)));}
+function isDateColumn(column){return column!==''&&/설치/.test(headers[Number(column)]||'')&&!/여부|유무|거치/.test(headers[Number(column)]||'');}
+function dateParts(value){const text=String(value??'').trim(),m=text.match(/^(\d{4})(?:(?:\s*[.\-/년]\s*)(\d{1,2}))?/);if(!m)return {year:'미등록/형식 확인',month:''};const month=m[2]?Number(m[2]):0;return {year:m[1],month:month>=1&&month<=12?String(month).padStart(2,'0'):''};}
+function filterValue(row,g,column){return norm(headers[Number(column)]||'')==='최초설치'?field(g.head,'최초설치'):String(row[column]??'');}
+function matchesCondition(row,g,column,value,month){if(column===''||value==='')return true;const raw=filterValue(row,g,column),selected=JSON.parse(value);if(!isDateColumn(column))return raw===selected;const parts=dateParts(raw);return parts.year===selected&&(!month||parts.month===month);}
+function matchesRow(row,group){return baseMatches(row,group)&&matchesCondition(row,group,appliedColumn,appliedValue,appliedMonth);}
+function changeColumn(){
+ const column=document.getElementById('columnFilter').value,select=document.getElementById('valueFilter'),date=isDateColumn(column);select.disabled=column==='';
+ const values=new Set();groups.forEach(g=>g.rows.forEach(r=>{const value=filterValue(r,g,column);values.add(date?dateParts(value).year:value);}));
+ select.innerHTML='<option value="">'+(date?'연도 전체':'조건값 전체')+'</option>'+(column===''?'':[...values].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true})).map(v=>'<option value="'+esc(JSON.stringify(v))+'">'+esc(v||'(빈 값)')+(date&&/^\d{4}$/.test(v)?'년':'')+'</option>').join(''));
+ select.value='';select.setAttribute('aria-label',date?'설치 연도':'조건값');changeYear();
+}
+function changeYear(){
+ const column=document.getElementById('columnFilter').value,value=document.getElementById('valueFilter').value,month=document.getElementById('monthFilter');month.value='';month.hidden=!(isDateColumn(column)&&value!==''&&/^\d{4}$/.test(JSON.parse(value)));updateFacetCounts();
+}
+function collectFacets(column){
+ const counts=new Map(),sites=new Set();let cameras=0;
+ groups.forEach(g=>{if(!g.rows.some(areaMatches))return;g.rows.forEach(row=>{if(!baseMatches(row,g))return;cameras++;sites.add(g.key);const raw=filterValue(row,g,column),value=isDateColumn(column)?dateParts(raw).year:raw;if(!counts.has(value))counts.set(value,{value,cameras:0,sites:new Set()});const c=counts.get(value);c.cameras++;c.sites.add(g.key);});});return {counts,cameras,sites};
+}
+function selectedCount(column,value,month){let cameras=0;const sites=new Set();groups.forEach(g=>{if(!g.rows.some(areaMatches))return;g.rows.forEach(r=>{if(baseMatches(r,g)&&matchesCondition(r,g,column,value,month)){cameras++;sites.add(g.key);}});});return {cameras,sites};}
+function updateFacetCounts(){
+ const column=document.getElementById('columnFilter').value,value=document.getElementById('valueFilter').value,month=document.getElementById('monthFilter').hidden?'':document.getElementById('monthFilter').value,summary=document.getElementById('facet-summary'),panel=document.getElementById('facet-panel');
+ const pending=column!==appliedColumn||value!==appliedValue||month!==appliedMonth;document.getElementById('detailSearch').disabled=!pending;
+ const applied=appliedColumn===''?'전체':headers[Number(appliedColumn)]+' · '+(appliedValue===''?'전체 값':JSON.parse(appliedValue)||'(빈 값)')+(appliedMonth?' / '+Number(appliedMonth)+'월':'');
+ document.getElementById('filter-state').textContent='목록 적용 조건: '+applied+(pending?' · 선택 조건은 세부사항 검색을 눌러 적용하세요.':'');
+ if(column===''){summary.textContent='';panel.hidden=true;panel.innerHTML='';return;}
+ const stats=collectFacets(column),selected=selectedCount(column,value,month);summary.textContent='카메라 '+selected.cameras.toLocaleString()+'대 · '+selected.sites.size.toLocaleString()+'개소';panel.hidden=value!=='';
+ panel.innerHTML='<p>'+(isDateColumn(column)?'연도별':'값별')+' 수량 · 현재 통합검색·준공여부·지도 선택 범위 기준 <span>같은 개소가 여러 값에 포함될 수 있습니다.</span></p><div class="facet-values">'+[...stats.counts.values()].sort((a,b)=>isDateColumn(column)?a.value.localeCompare(b.value,'ko',{numeric:true}):b.cameras-a.cameras||a.value.localeCompare(b.value,'ko',{numeric:true})).map(c=>'<button type="button" class="facet-chip" data-facet="'+esc(JSON.stringify(c.value))+'"><span>'+esc(c.value||'(빈 값)')+(isDateColumn(column)&&/^\d{4}$/.test(c.value)?'년':'')+'</span><b>'+c.cameras.toLocaleString()+'대</b><small>'+c.sites.size.toLocaleString()+'개소</small></button>').join('')+(stats.counts.size?'':'<span>집계할 자료가 없습니다.</span>')+'</div>';
+}
+function applyDetailSearch(){appliedColumn=document.getElementById('columnFilter').value;appliedValue=appliedColumn===''?'':document.getElementById('valueFilter').value;appliedMonth=document.getElementById('monthFilter').hidden?'':document.getElementById('monthFilter').value;resetAndFilter();}
+
+function applyFilters(){
+ filteredGroups=groups.map(g=>({...g,matches:g.rows.filter(r=>matchesRow(r,g))})).filter(g=>g.matches.length&&g.rows.some(areaMatches));
+ filteredRows=filteredGroups.flatMap(g=>g.matches);currentPage=Math.min(currentPage,Math.max(1,Math.ceil(filteredGroups.length/rowsPerPage)));
+ updateAreaSummary();updateDisplay();updateFacetCounts();
+}
+function resetAndFilter(){currentPage=1;expanded.clear();applyFilters();}
+function filterByStatus(value){selectedStatus=value;document.querySelectorAll('[data-status]').forEach(b=>b.classList.toggle('active',b.dataset.status===value));resetAndFilter();}
+function cell(row,name){return String(row[headers.indexOf(name)]??'').trim();}
+function isSearching(){return !!appliedQuery||appliedValue!==''||selectedStatus!=='전체';}
+function field(row,...names){for(const name of names){const i=headers.findIndex(h=>norm(h)===norm(name));if(i>=0&&String(row[i]??'').trim())return String(row[i]).trim();}return '';}
+function meaningful(v){return !!String(v??'').trim()&&!['-','미상','없음','미설치','확인필요','미확인','N','X','0'].includes(String(v).replace(/\s/g,'').toUpperCase());}
+function dateKey(v){const m=String(v).trim().match(/^(\d{4})\s*[.\-/년]\s*(\d{1,2})(?:\s*[.\-/월]\s*(\d{1,2}))?/);if(!m)return 0;const y=+m[1],mo=+m[2],d=m[3]?+m[3]:1;if(mo<1||mo>12||d<1||d>31)return 0;return y*10000+mo*100+d;}
+function installationHistory(rows,kind){
+ const entries=[];
+ rows.forEach(row=>headers.forEach((h,i)=>{const n=norm(h);let label='',rank=0;
+ if(kind==='camera'){if(n==='최초설치'||n==='카메라최초설치'){label=n==='최초설치'?'개소 최초설치':'최초 설치';}else if(n==='카메라설치일'||n==='카메라설치일자'){label='현재 설치일';rank=10000;}else if(/^성능개선설치(?:\d+차?)?$/.test(n)){label='성능개선';rank=Number(n.match(/\d+/)?.[0]||1);}}
+ else {if(['비상벨설치년월','비상벨설치일','비상벨설치일자'].includes(n)){label='최초 설치';}else if(/^비상벨성능개선(?:설치)?(?:\d+차?)?$/.test(n)){label='성능개선';rank=Number(n.match(/\d+/)?.[0]||1);}}
+ const date=String(row[i]??'').trim();if(label&&meaningful(date)&&!entries.some(x=>x.date===date&&x.label===label))entries.push({date,label,rank,key:dateKey(date)});
+ }));return entries.sort((a,b)=>a.key&&b.key?a.key-b.key||a.rank-b.rank:a.rank-b.rank);
+}
+function bellInfo(g,includeHistory=true){const manufacturer=[...new Set(g.rows.map(r=>field(r,'비상벨제조사')).filter(meaningful))].join(' / ');return {status:manufacturer?'설치':'미설치',manufacturer,history:includeHistory?installationHistory(g.rows,'bell'):[]};}
+function dateButton(history,key,row,kind){if(!history.length)return '<span class="muted">미등록</span>';const latest=history[history.length-1];return '<button class="date-link" data-history="'+kind+'" data-group="'+key+'" data-row="'+row+'" aria-label="'+esc(latest.date)+' 설치 이력 보기">'+esc(latest.date)+' <span aria-hidden="true">↗</span></button>';}
+function siteDate(g){return field(g.head,'최초설치')||'미등록';}
+function groupValue(g,...names){return [...new Set(g.rows.map(r=>field(r,...names)).filter(meaningful))].join(' / ')||'미등록';}
+function infoPair(label,value){return '<div class="info-pair"><dt>'+esc(label)+'</dt><dd>'+esc(value||'미등록')+'</dd></div>';}
+function badge(value){return '<span class="status-badge '+(['준공','설치'].includes(value)?'positive':'neutral')+'">'+esc(value)+'</span>';}
+function assetMapLink(g){const id=cell(g.head,'관리번호');if(!id)return '';const href=(window.ASSET_MAP_PAGE||'map.html')+'#site='+encodeURIComponent(id);return '<a class="site-map-link" href="'+esc(href)+'" title="'+esc(id)+' 지도에서 보기" aria-label="'+esc(id)+' 지도에서 상세정보 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1116 0z"/><circle cx="12" cy="10" r="2.5"/></svg></a>';}
+
+function renderTable(){
+ document.getElementById('tableHead').innerHTML='<tr><th class="chevron-col" aria-label="펼치기"></th><th>준공여부</th><th>관리번호</th><th>개소명</th><th>주소</th><th>최초설치</th><th>카메라수량</th><th>비상벨설치여부</th></tr>';
+ const page=filteredGroups.slice((currentPage-1)*rowsPerPage,currentPage*rowsPerPage);
+ document.getElementById('tableBody').innerHTML=page.length?page.map(g=>{
+ const open=expanded.has(g.key),bell=bellInfo(g,open),mismatch=g.expected!==null&&g.expected!==g.rows.length;
+ const address=field(g.head,'주소')||['구','행정동','동/리','번지'].map(n=>cell(g.head,n)).filter(meaningful).join(' ');
+ const summary='<tr class="site-row '+(open?'site-open':'')+'" data-key="'+g.key+'"><td><button class="expand-btn" data-expand="'+g.key+'" aria-expanded="'+open+'" aria-controls="cameras-'+g.key+'" aria-label="'+esc(cell(g.head,'개소명'))+' 카메라 '+(open?'접기':'펼치기')+'">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'+'</button></td><td>'+badge(cell(g.head,'준공여부')||'미등록')+'</td><td class="site-id">'+esc(cell(g.head,'관리번호'))+assetMapLink(g)+'</td><td class="site-name">'+esc(cell(g.head,'개소명'))+(g.orphan?'<small class="warning">개소 시작행 확인 필요</small>':'')+'</td><td>'+esc(address||'미등록')+'</td><td>'+esc(siteDate(g))+'</td><td><span class="count-pill">'+(g.expected??g.rows.length)+'대</span>'+(mismatch?'<small class="warning">등록 '+g.expected+'대 / 자산 '+g.rows.length+'행</small>':'')+(isSearching()?'<small class="match-note">일치 '+g.matches.length+'대</small>':'')+'</td><td>'+badge(bell.status)+'</td></tr>';
+ if(!open)return summary;
+ const matches=new Set(g.matches),cameraHeaders=['카메라 관리번호','종류','제조사 / 모델명','화소','설치일자','AI / 선별관제'];
+ const cameras=g.rows.map((r,i)=>{
+ const currentMaker=field(r,'제조사','현재제조사'),originalMaker=field(r,'제조사(최초)');
+ const maker=currentMaker||(originalMaker?originalMaker+' (최초 기록)':'미등록');
+ const values=[esc(cell(r,'관리번호')||'미등록'),esc(cell(r,'CCTV종류')||'미등록'),esc(maker)+'<small class="model-name">'+esc(field(r,'모델명')||'모델 미등록')+'</small>',esc(field(r,'화소')||'미등록'),dateButton(installationHistory([r],'camera'),g.key,i,'camera'),esc(field(r,'AI카메라')||'미등록')+' / '+esc(field(r,'지능형선별관제')||'미등록')];
+ return '<tr class="'+(isSearching()&&matches.has(r)?'matched':'')+'">'+values.map((v,j)=>'<td data-label="'+cameraHeaders[j]+'">'+v+'</td>').join('')+'</tr>';
+ }).join('');
+ const facilities=[['통신망','통신망'],['거치방식','거치방식'],['목적구분','목적구분'],['행안부폴번호','행안부폴번호'],['차수','차수'],['동/서','동/서'],['위도','위도'],['경도','경도']].map(([label,name])=>infoPair(label,groupValue(g,name))).join('');
+ return summary+'<tr class="camera-detail" id="cameras-'+g.key+'"><td colspan="8"><section class="detail-shell"><h2>카메라 상세정보 <small>'+g.rows.length+'대'+(isSearching()?' · 검색 일치 행 강조':'')+'</small></h2><table class="camera-table"><thead><tr>'+cameraHeaders.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+cameras+'</tbody></table><div class="detail-cards"><section class="info-card"><h3>비상벨 상세정보</h3><dl>'+infoPair('설치여부',bell.status)+infoPair('제조사',bell.manufacturer)+'<div class="info-pair"><dt>설치일자</dt><dd>'+dateButton(bell.history,g.key,0,'bell')+'</dd></div></dl></section><section class="info-card"><h3>시설 상세정보</h3><dl class="facility-grid">'+facilities+'</dl></section></div></section></td></tr>';
+ }).join(''):'<tr><td colspan="8" class="empty">검색 결과가 없습니다. 검색어나 필터를 변경해 주세요.</td></tr>';
+}
+function openHistory(key,index,kind){
+ const group=groups.find(g=>g.key===key);if(!group)return;
+ const row=group.rows[index];if(kind==='camera'&&!row)return;
+ const history=installationHistory(kind==='bell'?group.rows:[row],kind);
+ document.getElementById('history-title').textContent=kind==='bell'?'비상벨 설치·성능개선 이력':'카메라 설치·성능개선 이력';
+ document.getElementById('history-subtitle').textContent=kind==='bell'?cell(group.head,'개소명'):cell(row,'관리번호');
+ document.getElementById('history-content').innerHTML=history.length?'<ol class="history-list">'+history.map((x,i)=>'<li><time>'+esc(x.date)+'</time><span>'+esc(x.label)+(i===history.length-1?' <b>최근 기록</b>':'')+'</span></li>').join('')+'</ol>':'등록된 설치 이력이 없습니다.';
+ document.getElementById('history-dialog').showModal();
+}
+
+function updateDisplay(){renderTable();const pages=Math.max(1,Math.ceil(filteredGroups.length/rowsPerPage));document.getElementById('pageInfo').textContent=currentPage+' / '+pages;document.getElementById('prevBtn').disabled=currentPage<=1;document.getElementById('nextBtn').disabled=currentPage>=pages;document.getElementById('resultCount').textContent=filteredGroups.length.toLocaleString()+'개소 · 검색 일치 '+filteredRows.length.toLocaleString()+'대';}
+function toggleGroup(key){expanded.has(key)?expanded.delete(key):expanded.add(key);renderTable();document.querySelector('[data-expand="'+key+'"]')?.focus({preventScroll:true});}
+function changePage(offset){currentPage+=offset;updateDisplay();document.querySelector('.table-wrapper').scrollTop=0;}
+document.getElementById('tableBody').addEventListener('click',e=>{const date=e.target.closest('[data-history]');if(date){e.stopPropagation();openHistory(Number(date.dataset.group),Number(date.dataset.row),date.dataset.history);return;}const b=e.target.closest('[data-expand]');if(b)toggleGroup(Number(b.dataset.expand));});
+document.getElementById('tableBody').addEventListener('dblclick',e=>{if(e.target.closest('button,a'))return;const row=e.target.closest('.site-row');if(row)toggleGroup(Number(row.dataset.key));});
+document.getElementById('searchForm').onsubmit=e=>{e.preventDefault();appliedQuery=norm(document.getElementById('searchInput').value);resetAndFilter();};
+document.getElementById('collapseAll').onclick=()=>{expanded.clear();renderTable();};
+document.getElementById('clearSearch').onclick=()=>{appliedColumn='';appliedValue='';appliedMonth='';appliedQuery='';document.getElementById('monthFilter').value='';document.getElementById('monthFilter').hidden=true;document.getElementById('searchInput').value='';document.getElementById('columnFilter').value='';document.getElementById('valueFilter').innerHTML='<option value="">조건값 전체</option>';document.getElementById('valueFilter').disabled=true;filterByStatus('전체');};
+
+document.getElementById('facet-panel').addEventListener('click',e=>{const chip=e.target.closest('[data-facet]');if(chip){document.getElementById('valueFilter').value=chip.dataset.facet;changeYear();}});
+document.getElementById('history-close').onclick=()=>document.getElementById('history-dialog').close();
+document.getElementById('history-dialog').addEventListener('click',e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.currentTarget.close();}});
+
+let areaIds=null,areaExpectedCount=null,areaFilterError='';
+function loadAreaFilter(){
+ const fragment=new URLSearchParams(location.hash.slice(1)).get('area');if(fragment===null)return;
+ areaIds=new Set();try{if(fragment.length>700000)throw Error('선택 자료가 너무 큽니다.');const data=JSON.parse(fragment);if(data.v!==1||!Array.isArray(data.ids)||data.ids.length>20000||data.ids.some(x=>typeof x!=='string'||x.length>100))throw Error('영역 선택 자료 형식 오류');areaIds=new Set(data.ids.map(x=>x.trim()));areaExpectedCount=Number(data.cameras);}catch(e){areaFilterError=e.message;}
+ const box=document.createElement('div');box.id='area-filter-banner';box.style.cssText='padding:12px 20px;background:#123b39;color:#d8faf4;flex-shrink:0;font-size:13px;display:flex;gap:18px;align-items:center';
+ const label=document.createElement('span');label.id='area-filter-label';label.textContent=areaFilterError||'지도 선택 영역을 불러오는 중…';const reset=document.createElement('button');reset.textContent='영역 필터 해제';reset.onclick=()=>{areaIds=null;areaFilterError='';history.replaceState(null,'',location.pathname+location.search);box.remove();currentPage=1;applyFilters();};box.append(label,reset);document.querySelector('header').after(box);
+}
+function areaParentId(raw){const id=String(raw||'').trim();if(!areaIds||areaIds.has(id))return id;const cut=id.lastIndexOf('-');return cut>0&&/^\d+$/.test(id.slice(cut+1))&&areaIds.has(id.slice(0,cut))?id.slice(0,cut):id;}
+function areaMatches(row){if(areaIds===null)return true;if(areaFilterError)return false;const idx=headers.findIndex(x=>String(x).trim()==='관리번호');if(idx<0){areaFilterError='자산자료의 관리번호 열이 없습니다.';return false;}return areaIds.has(areaParentId(row[idx]));}
+function updateAreaSummary(){if(areaIds===null)return;const label=document.getElementById('area-filter-label');if(!label)return;if(areaFilterError){label.textContent=areaFilterError;return;}
+ const idx=headers.findIndex(x=>String(x).trim()==='관리번호'),scope=allRows.filter(areaMatches),matched=new Set(scope.map(r=>areaParentId(r[idx]))),missing=[...areaIds].filter(x=>!matched.has(x));
+ label.textContent='지도 선택 '+areaIds.size+'개소 · 자산자료 '+scope.length.toLocaleString()+'대 · 현재 표시 '+filteredRows.length.toLocaleString()+'대'+(missing.length?' · 미연결 '+missing.length+'개소':'')+(scope.length!==areaExpectedCount?' (지도 등록대수 '+areaExpectedCount+'대와 차이 있음)':'');}
+
+
+loadAreaFilter();authReady.then(fetchData).catch(e=>document.getElementById("status-box").textContent=e.message);</script></body></html>
