@@ -80,22 +80,31 @@ body.reduce-motion .card:hover,body.reduce-motion .card:focus-within,body.reduce
 .placeholder{background:linear-gradient(105deg,#edf2f9 30%,#f9fbff 50%,#edf2f9 70%);background-size:220% 100%;animation:shine 1.5s infinite;border-radius:9px;color:transparent!important;min-height:14px;width:62%;font-size:12px!important}
 .kpi-values.placeholder,.metric.placeholder{height:32px}.bars.placeholder{height:90px}.legend.placeholder{height:52px}
 @keyframes shine{to{background-position:-220% 0}}
-#towns,.zoomed #district-map{display:none}
+#towns{display:none}
+#district-map{transition:filter .42s,opacity .42s,transform .52s}
+.zoomed #district-map{pointer-events:none;filter:blur(4px);opacity:.46;transform:scale(.96)}
+.zoomed #district-map .district-path{opacity:1;transform:none;filter:none;stroke:white}
+.zoomed #district-map .map-label,.zoomed #district-map line{opacity:0}
+#district-map .map-label,#district-map line{transition:opacity .24s}
+#district-map .map-label .map-count{font-weight:600;fill:#46698e}
+#district-map .map-label:hover rect{stroke:#529bf5;fill:#f5faff}
+#map-stage{overflow:hidden}
+
 .zoomed #towns{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 #towns svg{width:100%;height:100%;min-height:0;filter:drop-shadow(0 8px 6px #17499024)}
-.zoomed.enter #towns svg{animation:rise .52s cubic-bezier(.2,.82,.22,1)}
-@keyframes rise{from{transform:translateY(24px) scale(.68);opacity:.35}75%{transform:translateY(-5px) scale(1.025)}}
 #towns path{stroke:white;stroke-width:1.6;cursor:pointer;transition:fill .2s}
 #towns path:hover{fill:#4597f4}
 
-#towns text{font:700 12px 'Malgun Gothic',sans-serif;text-anchor:middle;fill:#13345a;stroke:#ffffffef;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;cursor:pointer}
-#towns .sites,#towns .qty{font-size:10.8px;fill:#264967}
-#towns .qty{fill:#095bb1}
-#towns g[aria-pressed=true] text{stroke:#1260c4;fill:white}
+#towns g{cursor:pointer}
+#towns rect{fill:white;stroke:#d6e4f5;filter:drop-shadow(0 2px 3px #2443611c)}
+#towns text{font:700 12px 'Malgun Gothic',sans-serif;text-anchor:middle;fill:#344e70;pointer-events:none}
+#towns .sites,#towns .qty{font-size:10.6px;font-weight:600;fill:#46698e}
+#towns g:hover rect,#towns g[aria-pressed=true] rect{stroke:#2475e9;fill:#eef5ff;stroke-width:1.4}
+#towns g[aria-pressed=true] text{fill:#1769d1}
 #towns g:focus-visible{outline:2px solid #145abd;outline-offset:3px}
 #towns .unmapped{position:absolute;bottom:0;left:0;border:0;border-radius:9px;padding:5px 8px;background:#eff4fa;color:#52667f;font-size:11px}
 #towns .unmapped[aria-pressed=true]{background:#1260c4;color:white}
-@media(max-width:650px){#towns text{font-size:14px}#towns .sites,#towns .qty{font-size:12px}}
+@media(max-width:650px){#towns text{font-size:12.5px}#towns .sites,#towns .qty{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#towns svg,.placeholder{animation:none!important}}
 .reduce-motion #towns svg,.reduce-motion .placeholder{animation:none!important}
 </style></head><body>
@@ -129,7 +138,16 @@ function townOf(g,gu){
  const raw=normalizeDong(g.get(g.head,'행정동'));
  return boundaries[gu]?.some(([n])=>n===raw)?raw:'미분류';
 }
+let lastGu='전체',lift;
 function paintDistrict(gu){
+ const base=document.getElementById('district-map');
+ const changed=lastGu!==gu;lastGu=gu;
+ if(changed)lift?.cancel();
+ const origin=changed&&gu!=='전체'&&document.querySelector('.district-path[data-district="'+gu+'"]')?.getBoundingClientRect();
+ base.inert=gu!=='전체';
+ base.querySelectorAll('[data-district]').forEach(el=>el.setAttribute('tabindex',gu==='전체'?'0':'-1'));
+ if(base.contains(document.activeElement)&&gu!=='전체')document.getElementById('reset-map').focus({preventScroll:true});
+
  const focused=gu!=='전체';
  stage.classList.toggle('zoomed',focused);
  document.querySelector('.map-card h3').textContent=focused?gu+' · 읍면동별 현황':'구별 설치 현황';
@@ -147,10 +165,21 @@ function paintDistrict(gu){
  const fill=town===n?'#1260c4':'hsl(210 83% '+(94-24*b/peak)+'%)';
  return ['<path data-town="'+n+'" fill="'+fill+'" d="'+d+'" fill-rule="evenodd"/>',
 
- `<g data-town="${n}" role="button" tabindex="0" aria-pressed="${town===n}" transform="translate(${x} ${y})"><text y="-10">${n}</text><text y="4" class="sites">${value(a)}개소</text><text y="17" class="qty">${value(b)}대</text></g>`]
+ `<g data-town="${n}" role="button" tabindex="0" aria-pressed="${town===n}" transform="translate(${x} ${y})"><rect x="-31" y="-23" width="62" height="46" rx="7"/><text y="-9">${n}</text><text y="4" class="sites">${value(a)}개소</text><text y="17" class="qty">${value(b)}대</text></g>`]
  });
  const other=counts.get('미분류');
  detail.innerHTML='<svg viewBox="0 0 600 460" aria-label="'+gu+' 행정동별 개소 수와 카메라 대수">'+[0,1].map(j=>layer.map(a=>a[j]).join('')).join('')+'</svg>'+(other?'<button class="unmapped" data-town="미분류" aria-pressed="'+(town==='미분류')+'">미분류 · '+value(other[0])+'개소 · '+value(other[1])+'대</button>':'');
+ if(origin&&detail.animate&&!document.body.classList.contains('reduce-motion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const box=stage.getBoundingClientRect();
+ const dx=origin.left+origin.width/2-box.left-box.width/2;
+ const dy=origin.top+origin.height/2-box.top-box.height/2;
+ const scale=Math.min(.82,Math.max(.2,origin.height/box.height));
+ lift=detail.animate([
+ {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',opacity:.15},
+ {transform:'translateY(-7px) scale(1.015)',opacity:1,offset:.78},
+ {transform:'translateY(0) scale(1)',opacity:1}
+ ],{duration:600,easing:'cubic-bezier(.22,.68,.32,1)'});
+ }
 }
 detail.onclick=e=>{
  const t=e.target.closest('[data-town]');if(!t)return;
