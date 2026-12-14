@@ -97,14 +97,14 @@ body.reduce-motion .card:hover,body.reduce-motion .card:focus-within,body.reduce
 
 #towns g{cursor:pointer}
 #towns rect{fill:white;stroke:#d6e4f5;filter:drop-shadow(0 2px 3px #2443611c)}
-#towns text{font-family:inherit;font-size:12px;font-weight:500;text-anchor:middle;fill:#344e70;pointer-events:none}
-#towns .sites,#towns .qty{font-size:10.6px;font-weight:400;fill:#46698e}
+#towns text{font-family:inherit;font-size:var(--town-title,12px);font-weight:700;text-anchor:middle;fill:#344e70;pointer-events:none}
+#towns .sites,#towns .qty{font-size:var(--town-number,8px);font-weight:600;fill:#46698e}
 #towns g:hover rect,#towns g[aria-pressed=true] rect{stroke:#2475e9;fill:#eef5ff;stroke-width:1.4}
 #towns g[aria-pressed=true] text{fill:#1769d1}
 #towns g:focus-visible{outline:2px solid #145abd;outline-offset:3px}
 #towns .unmapped{position:absolute;bottom:0;left:0;border:0;border-radius:9px;padding:5px 8px;background:#eff4fa;color:#52667f;font-size:11px}
 #towns .unmapped[aria-pressed=true]{background:#1260c4;color:white}
-@media(max-width:650px){#towns text{font-size:12.5px}#towns .sites,#towns .qty{font-size:11px}}
+
 @media(prefers-reduced-motion:reduce){#towns svg,.placeholder{animation:none!important}}
 .reduce-motion #towns svg,.reduce-motion .placeholder{animation:none!important}
 </style></head><body>
@@ -138,6 +138,19 @@ function townOf(g,gu){
  const raw=normalizeDong(g.get(g.head,'행정동'));
  return boundaries[gu]?.some(([n])=>n===raw)?raw:'미분류';
 }
+function syncLabelSize(){
+ const city=document.getElementById('district-map'),townMap=detail.querySelector('svg');
+ if(!townMap)return;
+ const scale=svg=>Math.min(svg.clientWidth/svg.viewBox.baseVal.width,svg.clientHeight/svg.viewBox.baseVal.height);
+ const ratio=scale(city)/scale(townMap);
+ if(!Number.isFinite(ratio)||ratio<=0)return;
+ const title=Math.min(13,15*ratio);
+ detail.style.setProperty('--town-title',title+'px');
+ detail.style.setProperty('--town-number',(title*10/15)+'px');
+}
+const labelWatcher=new ResizeObserver(syncLabelSize);
+labelWatcher.observe(stage);
+labelWatcher.observe(document.getElementById('district-map'));
 let lastGu='전체',lift;
 function paintDistrict(gu){
  const base=document.getElementById('district-map');
@@ -165,10 +178,11 @@ function paintDistrict(gu){
  const fill=town===n?'#1260c4':'hsl(210 83% '+(94-24*b/peak)+'%)';
  return ['<path data-town="'+n+'" fill="'+fill+'" d="'+d+'" fill-rule="evenodd"/>',
 
- `<g data-town="${n}" role="button" tabindex="0" aria-pressed="${town===n}" transform="translate(${x} ${y})"><rect x="-31" y="-23" width="62" height="46" rx="7"/><text y="-9">${n}</text><text y="4" class="sites">${value(a)}개소</text><text y="17" class="qty">${value(b)}대</text></g>`]
+ `<g data-town="${n}" role="button" tabindex="0" aria-pressed="${town===n}" transform="translate(${x} ${y})"><rect x="-31" y="-23" width="62" height="46" rx="7"/><text y="-9">${n}</text><text y="4" class="sites">${value(a)}개소</text><text y="15" class="qty">${value(b)}대</text></g>`]
  });
  const other=counts.get('미분류');
  detail.innerHTML='<svg viewBox="0 0 600 460" aria-label="'+gu+' 행정동별 개소 수와 카메라 대수">'+[0,1].map(j=>layer.map(a=>a[j]).join('')).join('')+'</svg>'+(other?'<button class="unmapped" data-town="미분류" aria-pressed="'+(town==='미분류')+'">미분류 · '+value(other[0])+'개소 · '+value(other[1])+'대</button>':'');
+ syncLabelSize();
  if(origin&&detail.animate&&!document.body.classList.contains('reduce-motion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const box=stage.getBoundingClientRect();
  const dx=origin.left+origin.width/2-box.left-box.width/2;
