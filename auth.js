@@ -4,22 +4,33 @@ const key='hwaseong.session:'+new URL('.',location.href).pathname+':'+APP_CONFIG
 let token='',resolve,active=false,timer;
 window.authReady=new Promise(r=>resolve=r);
 function read(){try{return sessionStorage.getItem(key)||''}catch{return ''}}
-function clear(){try{sessionStorage.removeItem(key)}catch{}}
+const metaKey=key+':ui';
+function cachedUser(){
+ try{
+ const u=JSON.parse(sessionStorage.getItem(metaKey));
+ if(['admin','success'].includes(u?.role))return u;
+ }catch{}
+ return null;
+}
+const shield=document.createElement('style');
+shield.textContent='body{visibility:hidden!important}';
+if(expires(read())<=Date.now())document.head.append(shield);
+function clear(){try{sessionStorage.removeItem(metaKey);sessionStorage.removeItem(key)}catch{}}
 function expires(t){
  try{const value=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
  const exp=Number(JSON.parse(atob(value.padEnd(Math.ceil(value.length/4)*4,'='))).exp);
  return Number.isFinite(exp)?exp*1000:0}catch{return 0}
 }
-function exit(){active=false;clearTimeout(timer);token='';clear();window.currentUser=null;location.reload()}
+function exit(){document.head.append(shield);active=false;clearTimeout(timer);token='';clear();window.currentUser=null;location.reload()}
 window.api=async(action,values={})=>{
  if(!token||expires(token)<=Date.now()){if(active)exit();throw Error('로그인 시간이 만료되었습니다.')}
  const res=await fetch(APP_CONFIG.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...values,action,token})});
  if(!res.ok)throw Error('서버 연결 실패 ('+res.status+')');
  const data=await res.json();
- if(data.error){if(active&&/인증 실패|다시 로그인|관리자 승인이 필요|로그인이 만료/.test(data.error))exit();throw Error(data.error)}
+ if(data.error){if(active&&/인증 실패|다시 로그인|관리자 승인이 필요|로그인이 만료|관리자 전용 기능|관리자만 위치/.test(data.error))exit();throw Error(data.error)}
  return data;
 };
-window.addEventListener('pageshow',e=>{if(e.persisted&&active&&(read()!==token||expires(token)<=Date.now()))location.reload()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&((active&&(read()!==token||expires(token)<=Date.now()))||(!active&&read()))){document.head.append(shield);location.reload()}});
 function memberPanel(nav,count){
  const icon=document.createElement('button');
  icon.type='button';icon.title='회원관리';icon.setAttribute('aria-label','회원관리');
@@ -27,7 +38,7 @@ function memberPanel(nav,count){
  icon.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg><b style="position:absolute;right:-3px;top:-5px;background:#e53552;color:white;border-radius:14px;font:bold 11px/18px sans-serif;min-width:18px"></b>';
  nav.append(icon);const fit=()=>{nav.style.overflowY=nav.scrollHeight>nav.clientHeight+1?'auto':'visible'};window.addEventListener('resize',fit);requestAnimationFrame(fit);
  const badge=icon.querySelector('b');
- function update(n){badge.hidden=!n;badge.textContent=n>99?'99+':n;icon.title='회원관리 · 승인 대기 '+n+'명'}
+ function update(n){try{if(read()===token)sessionStorage.setItem(metaKey,JSON.stringify({role:'admin',pending:n}))}catch{}badge.hidden=!n;badge.textContent=n>99?'99+':n;icon.title='회원관리 · 승인 대기 '+n+'명'}
  update(count);
  const dialog=document.createElement('dialog');
  dialog.id='hc-members';dialog.setAttribute('aria-label','회원관리');
@@ -95,19 +106,28 @@ function memberPanel(nav,count){
 
 
 window.addEventListener('DOMContentLoaded',async()=>{
- const cover=document.createElement('div');
- cover.style.cssText='position:fixed;inset:0;z-index:99999;background:#101b2d;color:white;display:grid;place-content:center;gap:20px;text-align:center';
- cover.innerHTML='<h2>CCTV 관리 시스템</h2><p id="login-status">로그인 확인 중…</p><div id="google-login"></div><p id="auth-error" role="alert"></p>';
+ const cover=document.createElement('dialog');
+ cover.style.cssText='position:fixed;inset:0;margin:0;border:none;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;z-index:99999;background:#101b2d;color:white;display:grid;place-content:center;gap:20px;text-align:center';
+ cover.innerHTML='<h2>CCTV 관리 시스템</h2><p id="login-status">승인된 Google 계정으로 로그인하세요.</p><div id="google-login"></div><p id="auth-error" role="alert"></p>';
+ function lock(){
+ if(cover.open)return;
  document.body.append(cover);
+ cover.oncancel=e=>e.preventDefault();
+ cover.showModal();shield.remove();
+ }
  const status=cover.querySelector('#login-status'),error=cover.querySelector('#auth-error');
- async function login(t){
+ async function login(t,cached){
  token=t;
- const user=await window.api('login');
+ const user=cached||await window.api('login');
  const notice={pending:'승인 요청이 접수되었습니다. 관리자 승인 후 다시 로그인해 주세요.',blocked:'접근이 차단된 계정입니다. 관리자에게 문의하세요.',rejected:'승인 요청이 거절되었습니다. 관리자에게 문의하세요.'};
  if(Object.hasOwn(notice,user?.role))throw Error(notice[user.role]);
  if(!['admin','success'].includes(user?.role))throw Error('로그인 응답을 확인하세요.');
- try{sessionStorage.setItem(key,t)}catch{}
- active=true;window.currentUser=user;cover.remove();resolve(user);
+ if(!cached)try{
+ sessionStorage.removeItem(metaKey);
+ sessionStorage.setItem(key,t);
+ sessionStorage.setItem(metaKey,JSON.stringify({role:user.role,pending:user.pending}));
+ }catch{}
+ active=true;window.currentUser=user;if(cover.open)cover.close();cover.remove();shield.remove();resolve(user);
  timer=setTimeout(exit,Math.max(0,expires(t)-Date.now()));
  const nav=document.querySelector('.app-rail, .rail');
  if(user.role==='success'){
@@ -129,9 +149,11 @@ window.addEventListener('DOMContentLoaded',async()=>{
  }
  const saved=read();
  if(saved&&expires(saved)>Date.now()){
- try{await login(saved);return}catch(e){error.textContent=e.message}
+ const cached=cachedUser();
+ if(!cached){lock();status.textContent='기존 로그인 연결 중…'}
+ try{await login(saved,cached);return}catch(e){error.textContent=e.message}
  }
- clear();token='';status.textContent='승인된 Google 계정으로 로그인하세요.';
+ lock();clear();token='';status.textContent='승인된 Google 계정으로 로그인하세요.';
  const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';
  script.onload=()=>{
  google.accounts.id.initialize({client_id:APP_CONFIG.clientId,callback:async result=>{
