@@ -745,15 +745,53 @@ function openFacility(item){
  if(s.fish||s.other){const extra=document.createElement('p');extra.className='facility-extra';extra.textContent=[s.fish?'어안카메라 '+s.fish+'대':'',s.other?'기타/미분류 '+s.other+'대':''].filter(Boolean).join(' · ');el.append(extra);}
  document.getElementById('facility-pole').innerHTML=poleSVG(s);
  }).catch(e=>{if(version!==facilityVersion)return;const el=document.getElementById('facility-summary');el.textContent=e.message;const retry=document.createElement('button');retry.textContent='다시 조회';retry.onclick=()=>openFacility(item);el.append(retry);});
- loadFacilityRoadview(item,version);requestAnimationFrame(()=>{fitFacilityAboveMarker();facilityRoadview?.relayout();});
+ openMedia40(item,version);requestAnimationFrame(()=>{fitFacilityAboveMarker();facilityRoadview?.relayout();});
 }
-function loadFacilityRoadview(item,version){
- facilityPano=null;const label=document.getElementById('facility-rv-status'),container=document.getElementById('facility-roadview'),expand=document.getElementById('facility-rv-expand');label.hidden=false;label.textContent='주변 로드뷰를 찾는 중…';container.style.visibility='hidden';expand.disabled=true;
- const pos=item.marker.getPosition();let settled=false;const timer=setTimeout(()=>{if(version===facilityVersion&&!settled){label.textContent='로드뷰 연결이 지연되고 있습니다. 다시 열어 확인하세요.';}},12000);
- rvc.getNearestPanoId(pos,100,pano=>{settled=true;clearTimeout(timer);if(version!==facilityVersion)return;
- if(!pano){label.textContent='주변 로드뷰가 없습니다.';return;}facilityPano={id:pano,pos};
- if(!facilityRoadview)facilityRoadview=new kakao.maps.Roadview(container);container.style.visibility='visible';facilityRoadview.relayout();facilityRoadview.setPanoId(pano,pos);label.hidden=true;expand.disabled=false;
- });
+function aim40(from,to){
+ const rad=Math.PI/180,a=from.getLat()*rad,b=to.getLat()*rad,dl=(to.getLng()-from.getLng())*rad;
+ const pan=(Math.atan2(Math.sin(dl)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(dl))/rad+360)%360;
+ return {pan,tilt:8,zoom:0};
+}
+function loadFacilityRoadview(item,version,pin){
+ const label=document.getElementById('facility-rv-status'),container=document.getElementById('facility-roadview'),expand=document.getElementById('facility-rv-expand');
+ const pos=item.marker.getPosition();
+ let attempt=0;
+ const active=()=>version===facilityVersion;
+ function nearby(){
+  const req=++attempt;
+  const guard=setTimeout(()=>{if(active()&&req===attempt)label.textContent='로드뷰 연결이 지연되고 있습니다.'},10000);
+  rvc.getNearestPanoId(pos,100,pano=>{
+   clearTimeout(guard);if(!active()||req!==attempt)return;
+   if(!pano){label.textContent='주변 로드뷰가 없습니다. 현장사진을 확인하세요.';return}
+   show(pano,pos,null);
+  });
+ }
+ function show(id,point,saved){
+  const request=++attempt;
+  if(!facilityRoadview)facilityRoadview=new kakao.maps.Roadview(container);
+  const r=facilityRoadview;
+  let done=false;
+  function stop(){
+   done=true;clearTimeout(timeout);
+   for(const evt of ['init','panoid_changed','position_changed'])kakao.maps.event.removeListener(r,evt,ready);
+  }
+  function fallback(){
+   stop();if(!active()||request!==attempt)return;
+   if(saved){label.textContent='저장된 위치를 찾지 못해 주변을 조회합니다.';nearby()}
+   else label.textContent='로드뷰를 열 수 없습니다. 현장사진을 확인하세요.';
+  }
+  function ready(){
+   if(done)return;
+   if(!active()||request!==attempt){stop();return}
+   if(String(r.getPanoId())!==String(id)||!r.getPosition())return;
+   const actual=r.getPosition(),v=saved?{pan:saved.pan,tilt:saved.tilt,zoom:saved.zoom}:aim40(actual,pos);
+   r.setViewpoint(v);stop();container.style.visibility='visible';label.hidden=true;expand.disabled=false;facilityPano={id,pos:actual};r.relayout();
+  }
+  const timeout=setTimeout(fallback,7500);
+  for(const evt of ['init','panoid_changed','position_changed'])kakao.maps.event.addListener(r,evt,ready);
+  try{r.relayout();const same=String(r.getPanoId())===String(id);r.setPanoId(id,point);if(same)requestAnimationFrame(ready)}catch(e){fallback()}
+ }
+ if(pin)show(pin.id,new kakao.maps.LatLng(pin.lat,pin.lng),pin);else nearby();
 }
 function constrainFacility(){
  const p=document.getElementById('facility-panel');if(p.hidden||!facilityItem)return;
@@ -774,14 +812,21 @@ function installFacilityPanel(){
  const panel=document.createElement('section');panel.id='facility-panel';panel.hidden=true;panel.setAttribute('aria-label','시설 상세');panel.innerHTML='<div id="facility-dragbar"><strong>시설 상세</strong><button id="facility-close" aria-label="시설 상세 닫기">×</button></div><div class="facility-body"><div class="facility-left"><button id="facility-link" title="이 개소의 자산 상세보기"><span><small id="facility-id"></small><strong id="facility-name"></strong></span><span class="facility-arrow">'+lineIcon('<path d="M9 5l7 7-7 7"/>')+'</span></button><div id="facility-summary" aria-live="polite"></div><div class="facility-rv-heading"><strong>주변 로드뷰</strong><button id="facility-rv-expand" disabled>크게 보기 ↗</button></div><div class="facility-rv-wrap"><div id="facility-roadview"></div><div id="facility-rv-status"></div></div></div><div class="facility-right"><strong>설치 구성도</strong><div id="facility-pole"></div></div></div>';
  document.body.append(panel);document.getElementById('facility-close').onclick=closeFacility;
  document.getElementById('facility-link').onclick=()=>{if(!facilityItem)return;if(window.previewRealCSV){alert('실제 자산 상세는 운영 사이트에서 확인하세요.');return;}location.href=(window.AREA_ASSET_PAGE||'list.html')+'#area='+encodeURIComponent(JSON.stringify({v:1,ids:[facilityItem.mgmtId],cameras:Number(facilityItem.info[2])||0}));};
- document.getElementById('facility-rv-expand').onclick=()=>{if(facilityPano)openRV(facilityPano.id,facilityPano.pos,true);};
+ document.getElementById('facility-rv-expand').onclick=()=>{if(!facilityPano)return;
+ const id=facilityRoadview.getPanoId(),point=facilityRoadview.getPosition(),angle=facilityRoadview.getViewpoint();
+ function orient(){if(String(rv.getPanoId())!==String(id))return;rv.setViewpoint(angle);cleanup()}
+ function cleanup(){for(const e of ['init','panoid_changed'])kakao.maps.event.removeListener(rv,e,orient)}
+ for(const e of ['init','panoid_changed'])kakao.maps.event.addListener(rv,e,orient);
+ const same=rv.getPanoId()===id;openRV(id,point,true);if(same)requestAnimationFrame(orient);setTimeout(cleanup,9000);};
  window.addEventListener('resize',constrainFacility);
  kakao.maps.event.addListener(map,'bounds_changed',constrainFacility);
  new ResizeObserver(()=>{facilityRoadview?.relayout();constrainFacility();}).observe(document.getElementById('facility-roadview'));
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!document.body.classList.contains('roadview-maximized'))closeFacility();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('roadview-maximized'))closeFacility();});
 }
 
 installFacilityPanel();
+const openMedia40=window.media40?.popup()||((item,version)=>loadFacilityRoadview(item,version,null));
+window.media40?.index().catch(()=>{});
 let assetLinkMapReady=false;
 function openLinkedAsset(){
  if(!assetLinkMapReady)return;
