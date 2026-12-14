@@ -4,18 +4,19 @@ const key='hwaseong.session:'+new URL('.',location.href).pathname+':'+APP_CONFIG
 let token='',resolve,active=false,timer;
 window.authReady=new Promise(r=>resolve=r);
 function read(){try{return sessionStorage.getItem(key)||''}catch{return ''}}
+const prefsKey=key+':light36';
 const metaKey=key+':ui';
 function cachedUser(){
  try{
  const u=JSON.parse(sessionStorage.getItem(metaKey));
- if(['admin','success'].includes(u?.role))return u;
+ if(['admin','success'].includes(u?.role)&&sessionStorage.getItem(prefsKey))return {...u,options:JSON.parse(sessionStorage.getItem(prefsKey))};
  }catch{}
  return null;
 }
 const shield=document.createElement('style');
 shield.textContent='body{visibility:hidden!important}';
 if(expires(read())<=Date.now())document.head.append(shield);
-function clear(){try{sessionStorage.removeItem(metaKey);sessionStorage.removeItem(key)}catch{}}
+function clear(){try{sessionStorage.removeItem(prefsKey);sessionStorage.removeItem(metaKey);sessionStorage.removeItem(key)}catch{}}
 function expires(t){
  try{const value=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
  const exp=Number(JSON.parse(atob(value.padEnd(Math.ceil(value.length/4)*4,'='))).exp);
@@ -127,6 +128,18 @@ window.addEventListener('DOMContentLoaded',async()=>{
  sessionStorage.setItem(key,t);
  sessionStorage.setItem(metaKey,JSON.stringify({role:user.role,pending:user.pending}));
  }catch{}
+ window.applyLightOptions=opts=>{
+ window.lightOptions=opts||{};
+ try{sessionStorage.setItem(prefsKey,JSON.stringify(window.lightOptions))}catch{}
+ const o=window.lightOptions;
+ if(!o.org)return;
+ document.title=document.title.replace(/^화성(특례)?시/,o.org);
+ document.querySelectorAll('.title-city,.app-brand-city,h1').forEach(el=>{for(const n of el.childNodes)if(n.nodeType===3)n.nodeValue=n.nodeValue.replace('화성시',o.org)});
+ const link=document.querySelector('a.rail-bottom');if(link&&/^https:\/\//.test(o.home)){
+ link.href=o.home;link.setAttribute('aria-label',o.org+' 홈페이지');link.querySelector('span').textContent=o.org+' 홈페이지';
+ }
+ };
+ window.applyLightOptions(user.options);
  active=true;window.currentUser=user;if(cover.open)cover.close();cover.remove();shield.remove();resolve(user);
  timer=setTimeout(exit,Math.max(0,expires(t)-Date.now()));
  const nav=document.querySelector('.app-rail, .rail');
@@ -134,6 +147,12 @@ window.addEventListener('DOMContentLoaded',async()=>{
  const edit=document.querySelector('#editBtn');if(edit)edit.style.setProperty('display','none','important');
  }
  if(nav&&user.role==='admin'&&typeof user.pending==='number')memberPanel(nav,user.pending);
+ if(nav&&user.role==='admin'){
+ const gear=document.createElement('a');gear.href='settings.html';gear.title='환경설정';gear.setAttribute('aria-label','환경설정');
+ if(location.pathname.endsWith('/settings.html'))gear.className='active';
+ gear.innerHTML='<svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2 .9 2.5-1.2 2.6 3.6-1.8 2.3v3.6l1.8 2.3-2.6 3.6-2.5-1.2-2 .9L14 22h-4l-.7-2.6-2-.9-2.5 1.2-2.6-3.6L4 13.8v-3.6L2.2 7.9l2.6-3.6 2.5 1.2 2-.9z"/><circle cx="12" cy="12" r="3.5"/></svg><span>환경설정</span>';
+ nav.append(gear);
+ }
  if(user.role==='success'){
  let checking=false;
  async function check(){

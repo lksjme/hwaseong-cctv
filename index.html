@@ -72,7 +72,7 @@ body.reduce-motion .card:hover,body.reduce-motion .card:focus-within,body.reduce
 @media(min-width:1101px) and (max-width:1350px){.kpi{gap:11px;padding:17px 15px}.kpi .symbol{width:40px;height:40px}.kpi .big{font-size:28px}.kpi .camera-count{font-size:25px;padding-left:10px}.kpi-values{gap:10px}}
 @media(min-width:651px) and (max-width:1100px){.kpi{padding:15px;gap:10px}.kpi .symbol{display:none}.kpi .big{font-size:27px}.kpi .camera-count{font-size:23px;padding-left:10px}.kpi-values{gap:8px}}
 @media(max-width:650px){.kpi{padding:16px;min-height:120px}.kpi .big{font-size:29px}.kpi .camera-count{display:block;font-size:26px;margin:0;padding-left:12px}.kpi .kpi-progress{display:flex}}
-</style><style>.chart-card{overflow:auto}.bar-line{grid-template-columns:minmax(55px,auto) 1fr auto}</style><script src="config.js"></script><script src="auth.js?v=29"></script><style>#district-map [data-district]:focus{outline:none}
+</style><style>.chart-card{overflow:auto}.bar-line{grid-template-columns:minmax(55px,auto) 1fr auto}</style><script src="config.js"></script><script src="auth.js?v=36"></script><style>#district-map [data-district]:focus{outline:none}
 #district-map [data-district]:focus-visible{filter:drop-shadow(0 0 5px #1765c9);stroke:#0959ba}
 #charts .donut circle{stroke-width:18}
 #charts .bar-line .track{height:17px}
@@ -215,7 +215,7 @@ function loading(){
 let inventory=[];
 function aggregate(name,sub){
  const d={sites:0,cameras:0,pendingSites:0,pendingCameras:0,doneSites:0,doneCameras:0,aged:0,unknown:0,ai:0},bells=new Map(),nets=new Map();
- const now=new Date(Date.now()+9*3600000),limit=(now.getUTCFullYear()-8)*12+now.getUTCMonth()+1;
+ const now=new Date(Date.now()+9*3600000),limit=(now.getUTCFullYear()-(window.lightOptions?.years||8))*12+now.getUTCMonth()+1;
  const add=(m,k)=>m.set(k,(m.get(k)||0)+1);
  for(const g of inventory){const v=n=>g.get(g.head,n);if(name!=='전체'&&v('구')!==name)continue;if(sub&&townOf(g,name)!==sub)continue;
  d.sites++;d.cameras+=g.rows.length;
@@ -226,7 +226,7 @@ function aggregate(name,sub){
  for(const r of g.rows){
  if(['O','Y','적용','1','○','유'].includes(g.get(r,'AI카메라').toUpperCase()))d.ai++;
  const dates=[v('최초설치'),...upgradeCols.map(n=>g.get(r,n))].filter(x=>x&&x!=='-').map(x=>{const m=x.match(/^(\d{4})\s*[년.\/-]\s*(\d{1,2})/);return m&&+m[2]>=1&&+m[2]<=12?+m[1]*12+ +m[2]:NaN});
- const latest=Math.max(...dates);if(!Number.isFinite(latest)||latest>limit+96)d.unknown++;else if(latest<limit)d.aged++;
+ const latest=Math.max(...dates);if(!Number.isFinite(latest)||latest>limit+(window.lightOptions?.years||8)*12)d.unknown++;else if(latest<limit)d.aged++;
  }}
  const safe=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  d.bell=[...bells.values()];d.network=[...nets.values()];d.makers=[...bells.keys()].map(safe);d.nets=[...nets.keys()].map(safe);return d;
@@ -248,7 +248,7 @@ function render(name,sub=''){stage.classList.toggle('enter',selected!==name);tow
  document.getElementById('kpis').innerHTML=kpi('전체',d.sites,d.cameras,'all',d.sites)+kpi('준공',d.doneSites,d.doneCameras,'done',d.sites)+kpi('미준공',d.pendingSites,d.pendingCameras,'pending',d.sites);
  document.getElementById('charts').innerHTML='<article class="card chart-card"><h3>비상벨 제조사별 현황</h3><div class="metric">'+fmt(bells)+'<small>개소</small></div><div class="sub">비상벨 설치 개소</div><div class="chart-content">'+donut(d.bell,colors,fmt(bells))+legend(d.makers,d.bell,colors)+'</div><div class="card-foot">제조사 기록이 있는 개소 기준</div></article>'+
  '<article class="card chart-card"><h3>통신망별 현황</h3><div class="metric">'+fmt(d.sites)+'<small>개소</small></div><div class="sub">시설의 통신망 구성</div><div class="bars">'+d.nets.map((label,i)=>'<div class="bar-line"><span>'+label+'</span><div class="track"><div class="fill" style="width:'+pct(d.network[i],d.sites)+'%;background:'+colors[i%colors.length]+'"></div></div><strong>'+fmt(d.network[i])+'</strong></div>').join('')+'</div><div class="card-foot">개소 기준으로 중복 없이 집계</div></article>'+
- '<article class="card chart-card"><h3>내구년수 8년 초과</h3><div class="metric">'+fmt(d.aged)+'<small>대</small></div><div class="sub">전체 카메라의 '+pct(d.aged,d.cameras)+'%</div><div class="chart-content">'+donut([d.aged,d.cameras-d.aged],['#dfa34c','#edf2f8'],pct(d.aged,d.cameras)+'%')+legend(['8년 초과','그 외'],[d.aged,d.cameras-d.aged],['#dfa34c','#dce5f0'])+'</div><div class="card-foot">최근 설치월 기준 · 날짜 확인 필요 '+fmt(d.unknown)+'대</div></article>'+
+ '<article class="card chart-card"><h3>내구년수 '+(window.lightOptions?.years||8)+'년 초과</h3><div class="metric">'+fmt(d.aged)+'<small>대</small></div><div class="sub">전체 카메라의 '+pct(d.aged,d.cameras)+'%</div><div class="chart-content">'+donut([d.aged,d.cameras-d.aged],['#dfa34c','#edf2f8'],pct(d.aged,d.cameras)+'%')+legend([(window.lightOptions?.years||8)+'년 초과','그 외'],[d.aged,d.cameras-d.aged],['#dfa34c','#dce5f0'])+'</div><div class="card-foot">최근 설치월 기준 · 날짜 확인 필요 '+fmt(d.unknown)+'대</div></article>'+
  '<article class="card chart-card"><h3>AI카메라</h3><div class="metric">'+fmt(d.ai)+'<small>대</small></div><div class="sub">전체 카메라의 '+pct(d.ai,d.cameras)+'%</div><div class="chart-content">'+donut([d.ai,d.cameras-d.ai],['#4798ef','#edf2f8'],pct(d.ai,d.cameras)+'%')+legend(['AI 적용','그 외'],[d.ai,d.cameras-d.ai],['#4798ef','#dce5f0'])+'</div><div class="card-foot">카메라별 AI 적용 여부 기준</div></article>';
  document.querySelectorAll('[data-district]').forEach(el=>{const on=el.dataset.district===name;el.classList.toggle('selected',on);el.setAttribute('aria-pressed',String(on));});document.getElementById('map-stage').classList.toggle('has-selection',name!=='전체');document.getElementById('selected-name').textContent=name==='전체'?'화성시 전체':name;document.getElementById('live').textContent=(name==='전체'?'화성시 전체':name)+' '+fmt(d.sites)+'개소, 카메라 '+fmt(d.cameras)+'대';
  paintDistrict(name);
