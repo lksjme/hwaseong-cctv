@@ -80,7 +80,7 @@ function mapRows(data){
 
     // 4. 필터 및 대시보드 (복구)
     function setCompletionFilter(type) {
-        currentFilter = type;
+        currentFilter = type;refreshSearchFilter?.();
         document.getElementById('btnFilterAll').className = 'filter-btn' + (type === '전체' ? ' active-all' : '');
         document.getElementById('btnFilterDone').className = 'filter-btn' + (type === '준공' ? ' active-done' : '');
         document.getElementById('btnFilterYet').className = 'filter-btn' + (type === '미준공' ? ' active-yet' : '');
@@ -152,23 +152,6 @@ function mapRows(data){
         list.appendChild(g);
     }
 }
-
-    // 5. 검색 기능 (복구)
-    function searchData(type) {
-        const kw = document.getElementById(type === 'name' ? 'keyword' : 'mgmtKeyword').value.trim().toLowerCase();
-        const resDiv = document.getElementById('cctvResults');
-        resDiv.innerHTML = "";
-        markers.filter(m => {
-            const matchFilter = (currentFilter === '전체') || (m.isDone === currentFilter);
-            return matchFilter && (type === 'name' ? m.name.toLowerCase().includes(kw) : m.mgmtId.toLowerCase().includes(kw));
-        }).forEach(item => {
-            const div = document.createElement('div');
-            div.className = "list-item";
-            div.innerHTML = `<b>[${item.mgmtId}]</b><br>${item.name}`;
-            div.onclick = () => { map.setCenter(item.marker.getPosition()); map.setLevel(2); item.openInfo(); };
-            resDiv.appendChild(div);
-        });
-    }
 
     // 6. 위치 및 기타 유틸
     let watchId = null; // 실시간 위치 추적 프로세스 ID 저장 변수
@@ -507,23 +490,100 @@ kakao.maps.event.addListener(map,'click',measureClick);
 kakao.maps.event.addListener(map,'mousemove',measureMove);
 kakao.maps.event.addListener(map,'rightclick',finishDistance);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&measureMode)setMeasureMode(null);});
-let unifiedSearchVersion=0;
-async function unifiedSearch(){
- const q=document.getElementById('unified-query').value.trim(),out=document.getElementById('unified-results');const version=++unifiedSearchVersion;out.replaceChildren();if(!q)return;
- const norm=v=>String(v??'').toLowerCase().replace(/\s+/g,'');const needle=norm(q);
- const local=markers.filter(m=>[m.name,m.mgmtId,m.info[5]].some(v=>norm(v).includes(needle)));
- const heading=document.createElement('p');heading.className='search-summary';heading.textContent='시설 '+local.length.toLocaleString()+'개 · 주소/장소 조회 중';out.append(heading);
- const add=(title,sub,fn)=>{const b=document.createElement('button');b.className='unified-result';const strong=document.createElement('strong');strong.textContent=title;const small=document.createElement('small');small.textContent=sub;b.append(strong,small);b.onclick=()=>{setMeasureMode(null);fn();};out.append(b);};
- const renderLocal=(count)=>local.slice(0,count).forEach(m=>add(m.name,'시설 · '+m.mgmtId+' · '+(m.info[5]||''),()=>{if(currentFilter!=='전체')setCompletionFilter('전체');map.setLevel(2);map.setCenter(m.marker.getPosition());m.openInfo();}));
- renderLocal(100);
- if(local.length>100){const note=document.createElement('p');note.textContent='시설 결과는 상위 100개입니다. 검색어를 더 입력해 주세요.';out.append(note);}
- const request=fn=>new Promise(resolve=>{let settled=false;const finish=x=>{if(!settled){settled=true;resolve(x);}};const timer=setTimeout(()=>finish({rows:[],failed:true}),8000);try{fn((rows,status)=>{clearTimeout(timer);finish({rows:status==='OK'?rows:[],failed:status!=='OK'&&status!=='ZERO_RESULT'});});}catch(err){clearTimeout(timer);finish({rows:[],failed:true});}});
- const [addresses,places]=await Promise.all([api('parcelSearch',{query:q}).then(rows=>({rows,failed:false})).catch(e=>({rows:[],failed:true,error:e.message})),request(cb=>new kakao.maps.services.Places().keywordSearch(q,cb))]);
- if(version!==unifiedSearchVersion)return;
- const seen=new Set();let count=0;
- for(const [kind,res]of [['필지 주소',addresses],['장소',places]])for(const x of res.rows){const address=x.address||x.address_name||'',key=[x.x,x.y,address].join('|');if(seen.has(key))continue;seen.add(key);count++;add(x.place_name||address,kind+' · '+(x.road||x.road_address_name||address),()=>moveToAddr(Number(x.y),Number(x.x),{pnu:x.pnu,address}));}
- heading.textContent='시설 '+local.length.toLocaleString()+'개 · 주소/장소 '+count+'개'+(addresses.failed||places.failed?' (외부 검색 일부 실패)':'');
- if(addresses.failed||places.failed){const p=document.createElement('p');p.textContent=addresses.failed?'필지 주소 검색 실패: '+addresses.error:'장소 검색 일부 실패. 필지 주소 및 시설 검색 결과를 이용해 주세요.';out.append(p);}else if(!local.length&&!count){const p=document.createElement('p');p.textContent='검색 결과가 없습니다. 주소 또는 시설명을 더 구체적으로 입력해 주세요.';out.append(p);}
+function quickLookup(k,query,emit){
+ const cache=quickLookup.cache||(quickLookup.cache=new Map());
+ function run(kind,call){
+  const key=kind+'|'+query.toLowerCase(),hit=cache.get(key);
+  if(hit&&Date.now()-hit.time<180000){emit(kind,hit.rows,false);return}
+  let settled=false;
+  const finish=(rows,failed)=>{
+   if(settled)return;settled=true;clearTimeout(timer);
+   if(!failed){if(cache.size>=50)cache.delete(cache.keys().next().value);cache.set(key,{rows,time:Date.now()})}
+   emit(kind,rows,failed);
+  };
+  const timer=setTimeout(()=>finish([],true),5500);
+  try{call((data,status)=>{
+   if(status!=='OK')return finish([],status!=='ZERO_RESULT');
+   const rows=[],seen=new Set();
+   for(const r of data||[]){
+    const x=Number(r.x),y=Number(r.y);if(!(y>=30&&y<=45&&x>=120&&x<=135))continue;
+    const addr=r.address?.address_name||r.address_name||'',road=r.road_address?.address_name||r.road_address_name||'';
+    const title=r.place_name||r.address_name||addr||road,key=title+'|'+x+'|'+y;
+    if(!title||seen.has(key))continue;seen.add(key);
+    rows.push({title,address:addr||road,sub:[road,addr].filter((s,i,all)=>s&&s!==title&&all.indexOf(s)===i).join(' · '),x,y});
+   }
+   finish(rows,false);
+  })}catch(e){finish([],true)}
+ }
+ run('address',cb=>new k.services.Geocoder().addressSearch(query,cb,{size:30}));
+ run('place',cb=>new k.services.Places().keywordSearch(query,cb,{size:15}));
+}
+
+
+let unifiedSearchVersion=0,refreshSearchFilter=null;
+const boundaryCache=new Map();
+async function getBoundary(p){
+ const key=p.pnu||p.address,hit=boundaryCache.get(key);
+ if(hit&&Date.now()-hit.time<300000)return hit.data;
+ const data=await api('parcelBoundary',{pnu:p.pnu||'',address:p.address||''});
+ if(data?.features?.length){if(boundaryCache.size>=25)boundaryCache.delete(boundaryCache.keys().next().value);boundaryCache.set(key,{data,time:Date.now()})}
+ return data;
+}
+function unifiedSearch(){
+ const q=document.getElementById('unified-query').value.trim(),out=document.getElementById('unified-results'),version=++unifiedSearchVersion;
+ out.replaceChildren();out.scrollTop=0;refreshSearchFilter=null;if(!q)return;
+ const norm=v=>String(v??'').toLowerCase().replace(/\s+/g,''),needle=norm(q);
+ const labels={all:'전체',camera:'CCTV',address:'주소',place:'장소'};
+ const icons={camera:'<path d="M2 7l16-4 3 8-16 4zM10 14l2 5h8m0-3v6"/>',address:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="3"/>',place:'<path d="M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3"/>'};
+ const make=(p,tag,cls,label='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=label;p.append(n);return n};
+ const button=(p,cls,label,fn)=>{const b=make(p,'button',cls,label);b.type='button';b.onclick=fn;return b};
+ const tabs=make(out,'div','qs-tabs'),extra=make(out,'div','qs-sub'),body=make(out,'div','qs-body');
+ let mode='all',field=0,limit=12,local=[];
+ const rows={address:null,place:null},failed={};
+ function facilities(){
+  local=markers.filter(m=>(currentFilter==='전체'||m.isDone===currentFilter)&&
+   (field===1?[m.name]:field===2?[m.mgmtId]:[m.name,m.mgmtId,m.info[5]]).some(s=>norm(s).includes(needle)));
+  const rank=m=>norm(m.mgmtId)===needle?0:norm(m.name)===needle?1:norm(m.name).startsWith(needle)?2:3;
+  local.sort((a,b)=>rank(a)-rank(b));
+ }
+ function draw(){
+  if(version!==unifiedSearchVersion)return;
+  const scroll=out.scrollTop;tabs.replaceChildren();extra.replaceChildren();body.replaceChildren();
+  for(const [kind,label] of Object.entries(labels)){
+   const n=kind==='all'?'':kind==='camera'?' '+local.length:rows[kind]===null?' …':' '+rows[kind].length;
+   const tab=button(tabs,kind===mode?'on':'',label+n,()=>{mode=kind;field=0;limit=12;facilities();draw();out.scrollTop=0});
+   tab.setAttribute('aria-pressed',String(kind===mode));
+  }
+  if(mode==='camera') ['전체 항목','개소명','관리번호'].forEach((name,i)=>button(extra,i===field?'on':'',name,()=>{field=i;limit=12;facilities();draw()}));
+  function result(kind,title,sub,go){
+   const b=button(body,'qs-row '+kind,'',()=>{setMeasureMode(null);go()});
+   const badge=make(b,'span','qs-badge');badge.innerHTML=lineIcon(icons[kind]);badge.append(labels[kind]);
+   const text=make(b,'span','qs-text');make(text,'strong','',title);if(sub)make(text,'small','',sub);make(b,'span','qs-arrow','›');
+  }
+  const localItem=m=>result('camera',m.name,'관리번호 '+m.mgmtId+' · '+(m.info[5]||''),()=>{parcelVersion++;parcelShapes.forEach(x=>x.setMap(null));parcelShapes=[];map.setLevel(2);map.setCenter(m.marker.getPosition());m.openInfo()});
+  if(mode==='all'||mode==='camera')local.slice(0,mode==='all'?3:limit).forEach(localItem);
+  for(const kind of ['address','place']){
+   if(mode!=='all'&&mode!==kind)continue;
+   if(rows[kind]===null){make(body,'p','qs-note',labels[kind]+' 검색 중…');continue}
+   if(failed[kind])make(body,'p','qs-note',labels[kind]+' 검색에 연결하지 못했습니다.');
+   rows[kind].slice(0,mode==='all'?3:Infinity).forEach(r=>result(kind,r.title,r.sub,()=>moveToAddr(r.y,r.x,r)));
+  }
+  if(mode==='all'&&local.length>3)button(body,'qs-more','CCTV '+local.length+'개소 모두 보기',()=>{mode='camera';draw();out.scrollTop=0});
+  if(mode==='camera'&&local.length>limit)button(body,'qs-more','다음 결과 보기',()=>{limit+=30;draw()});
+  if(!body.childElementCount)make(body,'p','qs-note','일치하는 결과가 없습니다.');
+  out.scrollTop=scroll;
+ }
+ facilities();refreshSearchFilter=()=>{facilities();draw()};draw();
+ quickLookup(kakao.maps,q,(kind,items,err)=>{
+  if(version!==unifiedSearchVersion)return;
+  if(kind==='address'&&!items.length&&q.length>=2){
+   api('parcelSearch',{query:q}).then(data=>{
+    if(version!==unifiedSearchVersion)return;
+    rows.address=data.map(r=>({...r,title:r.address,sub:r.road||''}));draw();
+   }).catch(()=>{if(version===unifiedSearchVersion){rows.address=[];failed.address=true;draw()}});return;
+  }
+  rows[kind]=items;failed[kind]=err;draw();
+ });
 }
 
 function escapeHTML(value) {
@@ -633,13 +693,14 @@ kakao.maps.event.addListener(rv,'position_changed',()=>{
     pageHeader.querySelector('.home-btn')?.remove();pageHeader.querySelector('.header-right')?.remove();
     const scroller=document.createElement('div');scroller.id='floating-menu-scroll';
     [...floatingSidebar.children].filter(x=>x.id!=='sidebarToggle').forEach(x=>scroller.append(x));
-    const searchBox=document.createElement('form');searchBox.className='unified-search';searchBox.innerHTML='<div class="unified-input"><input id="unified-query" aria-label="통합검색" placeholder="주소 · 개소명 · 관리번호 검색" autocomplete="off"><button aria-label="통합검색 실행">'+lineIcon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/>')+'</button></div><small>시설 정보와 주소·장소를 함께 검색합니다</small>';searchBox.onsubmit=e=>{e.preventDefault();unifiedSearch();};
+    const searchBox=document.createElement('form');searchBox.className='unified-search';searchBox.innerHTML='<div class="unified-input"><input id="unified-query" aria-label="통합검색" placeholder="주소 · 장소 · 개소명 · 관리번호" autocomplete="off"><button aria-label="통합검색 실행">'+lineIcon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/>')+'</button></div><small>CCTV · 주소 · 장소를 한 번에 검색합니다</small>';searchBox.onsubmit=e=>{e.preventDefault();unifiedSearch();};
+    searchBox.querySelector('input').addEventListener('input',()=>{unifiedSearchVersion++;refreshSearchFilter=null;unifiedResults.replaceChildren()});
     const unifiedResults=document.createElement('div');unifiedResults.id='unified-results';unifiedResults.setAttribute('aria-live','polite');
     const dashboard=scroller.querySelector('.dashboard');
     const regionSection=scroller.querySelector('#regionMenu').parentElement;
     dashboard.after(regionSection);regionSection.after(searchBox,unifiedResults);
     floatingSidebar.prepend(pageHeader);floatingSidebar.append(scroller);
-    const menuIcons={regionMenu:['지역 통계','<path d="M4 20h16M6 16v-5M12 16V4M18 16V8"/>'],addrMenu:['주소 검색','<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1114 0z"/><circle cx="12" cy="10" r="2.5"/>'],cctvMenu:['CCTV 검색','<path d="M3 7l14-2 2 8-14 2zM9 15v5h9M19 8l3-1v6l-3-1"/>']};
+    const menuIcons={regionMenu:['지역 통계','<path d="M4 20h16M6 16v-5M12 16V4M18 16V8"/>']};
     Object.entries(menuIcons).forEach(([id,[label,path]])=>{const button=document.getElementById(id).previousElementSibling;button.innerHTML='<span class="menu-label">'+lineIcon(path)+'<span>'+label+'</span></span>'+lineIcon('<path d="M8 10l4 4 4-4"/>');});
     const bannerArea=scroller.querySelector('.sidebar-extension');
     const sidebarButton=document.getElementById('sidebarToggle');sidebarButton.textContent='‹';sidebarButton.setAttribute('aria-label','메뉴 접기 또는 펼치기');sidebarButton.setAttribute('aria-expanded','true');
@@ -655,18 +716,12 @@ async function moveToAddr(y,x,parcel={}){
  if(searchCircle){searchCircle.setMap(null);searchCircle=null;}
  const pos=new kakao.maps.LatLng(Number(y),Number(x));map.setCenter(pos);map.setLevel(3);
  showMapLoadStatus('필지 경계를 조회하는 중…');
- try{const data=await api('parcelBoundary',{pnu:parcel.pnu||'',address:parcel.address||''});if(version!==parcelVersion)return;
+ try{const data=await getBoundary(parcel);if(version!==parcelVersion)return;
  const bounds=new kakao.maps.LatLngBounds();for(const f of data.features||[]){const g=f.geometry;if(!['Polygon','MultiPolygon'].includes(g?.type))throw Error('지원하지 않는 경계 형식');
  const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
  for(const poly of polys){const path=poly.map(ring=>ring.map(([lng,lat])=>{if(!Number.isFinite(lng)||!Number.isFinite(lat))throw Error('잘못된 경계 좌표');const point=new kakao.maps.LatLng(lat,lng);bounds.extend(point);return point;}));parcelShapes.push(new kakao.maps.Polygon({map,path,strokeWeight:3,strokeColor:'#e5484d',strokeOpacity:1,fillColor:'#ef4444',fillOpacity:.17,zIndex:2}));}}
  if(!parcelShapes.length)throw Error('필지 경계 없음');map.setBounds(bounds,50,70,70,window.innerWidth>650&&!document.body.classList.contains('menu-hidden')?430:50);showMapLoadStatus('필지 경계 · '+(data.features[0].properties.addr||parcel.address||''));
  }catch(e){if(version!==parcelVersion)return;parcelShapes.forEach(x=>x.setMap(null));parcelShapes=[];showMapLoadStatus('경계 표시 불가: '+e.message);}
-}
-async function searchAddr(){
- const query=document.getElementById('addrKeyword').value.trim(),out=document.getElementById('addrResults'),version=++parcelSearchVersion;out.textContent='주소 조회 중…';
- try{const rows=await api('parcelSearch',{query});if(version!==parcelSearchVersion)return;out.replaceChildren();
- rows.forEach(x=>{const b=document.createElement('button');b.className='unified-result';b.textContent=x.address;b.onclick=()=>moveToAddr(x.y,x.x,x);out.append(b);});if(!rows.length)out.textContent='주소 검색 결과가 없습니다.';
- }catch(e){if(version===parcelSearchVersion)out.textContent='주소 조회 실패: '+e.message;}
 }
 let areaMode=false,areaStart=null,areaRectangle=null,areaPopup=null,areaSelected=new Set();
 function selectedMarkerImage(){

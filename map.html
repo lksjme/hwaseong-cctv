@@ -889,7 +889,16 @@ body.roadview-maximized #sidebar,body.roadview-maximized #editBtn,body.roadview-
 body.menu-hidden #map-load-status{left:20px!important;max-width:calc(100vw - var(--app-rail-width) - 100px)!important}
 #facility-panel{max-width:calc(100vw - var(--app-rail-width) - 16px)!important}
 @media(max-width:600px){#sidebar{left:calc(var(--app-rail-width) + 10px)!important;width:min(350px,calc(100vw - var(--app-rail-width) - 50px))!important}#map-load-status{left:12px!important;max-width:calc(100vw - var(--app-rail-width) - 80px)!important}}
-</style><script defer src="media.js?v=41"></script><style>.facility-rv-heading [hidden],.facility-rv-wrap [hidden]{display:none!important}</style></head>
+</style><script defer src="media.js?v=41"></script><style>.facility-rv-heading [hidden],.facility-rv-wrap [hidden]{display:none!important}</style><style>#unified-results:not(:empty){max-height:min(48vh,520px);flex-shrink:0;padding:0 13px 8px;background:white;overscroll-behavior:contain}
+.qs-tabs,.qs-sub{display:flex;gap:4px;background:white;padding:9px 0}.qs-tabs{position:sticky;top:0;border-bottom:1px solid #e5ecf4;z-index:2}.qs-sub:empty{display:none}
+.qs-tabs button,.qs-sub button,.qs-more{border:0;background:#f1f5fa;color:#4e647f;font-weight:600;line-height:1.4;font-size:12px;padding:9px 3px;border-radius:9px;cursor:pointer;flex:1;white-space:nowrap}
+.qs-tabs button.on{background:#293f64;color:white}.qs-sub button.on,.qs-more{background:#eaf2ff;color:#1d5ec3}.qs-more{width:100%;margin-top:7px}
+.qs-row{display:flex;align-items:center;text-align:left;width:100%;gap:10px;color:#182c46;background:white;border:0;border-bottom:1px solid #edf1f7;padding:11px 2px;cursor:pointer}
+.qs-row:hover{background:#f6f9fe}.qs-badge{display:grid;place-items:center;gap:2px;min-width:46px;padding:6px 0;border-radius:11px;font:700 11px Arial,sans-serif}
+.qs-badge svg{height:18px;width:18px}.camera .qs-badge{color:#2456ba;background:#eaf1ff}.address .qs-badge{color:#007259;background:#def6ed}.place .qs-badge{color:#7445ac;background:#f2ebff}
+.qs-text{flex:1;overflow-wrap:anywhere}.qs-text strong,.qs-text small{display:block;line-height:1.5}.qs-text strong{font-size:14px}.qs-text small,.qs-note{color:#526881;font-size:12px;margin-top:3px}.qs-note{padding:8px 0}.qs-arrow{color:#8192ab;font-size:20px}
+</style>
+</head>
 <body>
 <nav class="app-rail" aria-label="페이지 이동"><div class="rail-brand" title="방범CCTV" aria-label="방범CCTV"><svg class="icon" viewBox="0 0 24 24"><path d="M3 8l13-3 3 9-13 3zM10 17v4h8M19 8l3-1v6l-2-1"/></svg></div><a href="index.html"  aria-label="현황판"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>현황판</span></a><a class="active" aria-current="page" href="map.html" aria-label="CCTV 지도"><svg class="icon" viewBox="0 0 24 24"><path d="M9 4L3 6v15l6-3 6 3 6-3V3l-6 3-6-2zM9 4v14M15 6v15"/></svg><span>CCTV 지도</span></a><a href="list.html" aria-label="자산관리"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>자산관리</span></a><a class="rail-bottom" href="https://www.hscity.go.kr/" target="_blank" rel="noopener" aria-label="화성시청"><svg class="icon" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 10v7M15 10v7"/></svg><span>화성시청</span></a></nav>
 
@@ -933,31 +942,6 @@ body.menu-hidden #map-load-status{left:20px!important;max-width:calc(100vw - var
             </div>
         </div>
 
-        <div class="menu-item">
-            <button class="menu-btn" onclick="toggleMenu('addrMenu')">📍 주소 검색 <span>▼</span></button>
-            <div id="addrMenu" class="menu-content">
-                <div class="search-box">
-                    <input type="text" id="addrKeyword" placeholder="주소 입력" onkeypress="if(event.keyCode==13) searchAddr()">
-                    <button onclick="searchAddr()">검색</button>
-                </div>
-                <div id="addrResults" class="results-container"></div>
-            </div>
-        </div>
-
-        <div class="menu-item">
-            <button class="menu-btn active" onclick="toggleMenu('cctvMenu')">🎥 CCTV 검색 <span>▼</span></button>
-            <div id="cctvMenu" class="menu-content show">
-                <div class="search-box">
-                    <input type="text" id="keyword" placeholder="CCTV 이름 검색" onkeypress="if(event.keyCode==13) searchData('name')">
-                    <button onclick="searchData('name')">검색</button>
-                </div>
-                <div class="search-box">
-                    <input type="text" id="mgmtKeyword" placeholder="관리번호 검색" onkeypress="if(event.keyCode==13) searchData('mgmt')">
-                    <button onclick="searchData('mgmt')">검색</button>
-                </div>
-                <div id="cctvResults" class="results-container"></div>
-            </div>
-        </div>
         <div class="sidebar-extension">
     <button class="kgeop-btn" onclick="window.open('https://kgeop.go.kr/info/infoMap.do', '_blank')">
         <div class="btn-content">
@@ -1013,7 +997,7 @@ authReady.then(()=>{
  const fail=()=>{const warn=document.createElement('div');warn.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);background:white;color:#a22;padding:18px;z-index:50000';warn.textContent='지도 로드 실패 · 카카오 JavaScript 키, 사이트 주소, map-app.js를 확인하세요.';document.body.append(warn)};
  const sdk=document.createElement('script');
  sdk.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services,clusterer&appkey='+encodeURIComponent(lightOptions.kakao||'d6ac13dbec76f46fd8d06ff83c394a5f');
- sdk.onerror=fail;sdk.onload=()=>{if(!window.kakao?.maps?.load)return fail();kakao.maps.load(()=>{const app=document.createElement('script');app.src='map-app.js?v=40';app.onerror=fail;document.body.append(app)})};document.head.append(sdk);
+ sdk.onerror=fail;sdk.onload=()=>{if(!window.kakao?.maps?.load)return fail();kakao.maps.load(()=>{const app=document.createElement('script');app.src='map-app.js?v=45';app.onerror=fail;document.body.append(app)})};document.head.append(sdk);
 });
 </script>
 </body>
