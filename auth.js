@@ -273,7 +273,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  async function check(){
  if(checking||!active||document.hidden)return;
  checking=true;
- try{if((await window.api('login')).role!=='success')exit()}catch{if(active)exit()}finally{checking=false}
+ try{const next=await window.api('login');if(next.role!=='success')exit();else window.dispatchEvent(new CustomEvent('permissions192',{detail:next}))}catch{if(active)exit()}finally{checking=false}
  }
  setInterval(check,120000);
  window.addEventListener('pageshow',e=>{if(e.persisted)check()});
@@ -299,3 +299,27 @@ window.addEventListener('DOMContentLoaded',async()=>{
  document.head.append(script);
 });
 })();
+
+;window.authReady.then(async user=>{
+ const nav=document.querySelector('.app-rail,.rail');if(!nav)return
+ const style=document.createElement('style');style.textContent='#incident192{color:white!important;background:linear-gradient(140deg,#ff8a41,#ed4636)!important;box-shadow:0 4px 12px #ed563438}#incident192.active{outline:3px solid #ffd4b9;outline-offset:2px}';document.head.append(style)
+ let generation=0
+ async function refresh(known){
+ const g=++generation
+ const here=location.pathname.endsWith('/dispatch.html')
+ const ok=user.role==='admin'||(known??await window.api('dispatchAccess191').then(r=>r.allowed===true).catch(()=>false))
+ if(g!==generation)return
+ const old=document.getElementById('incident192')
+ if(!ok){old?.remove();return}
+ const anchor=nav.querySelector('a[aria-label="자산관리"],a[href*="list.html"]')
+ if(!old&&anchor)anchor.insertAdjacentHTML('afterend','<a href="dispatch.html?v=192" id="incident192" aria-label="장애관리" title="장애관리"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17v-6a8 8 0 0 1 16 0v6M2 17h20v4H2zM12 7v4M12 14v.2"/></svg><span>장애관리</span></a>')
+ if(here)document.getElementById('incident192')?.classList.add('active')
+ }
+ window.addEventListener('permissions192',e=>{
+ refresh(e.detail.dispatchAllowed===true)
+ if(location.pathname.endsWith('/dispatch.html')&&(!e.detail.dispatchAllowed||(window.team192&&window.team192!==e.detail.dispatchTeam)))location.replace('index.html')
+ })
+ refresh()
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+})

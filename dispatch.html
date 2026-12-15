@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>방범CCTV 장애관리 · 업무 시안</title>
+<!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>현장 장애관리</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#162e4d;font:15px/1.6 "Malgun Gothic",sans-serif;letter-spacing:-.4px}header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#112e52;color:white;padding:16px 5%}header select{color:#122e50}header b{font-size:19px}header small{color:#9fe2ff}main{max-width:1260px;margin:26px auto;padding:0 4%}button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #dbe4ef;padding:10px 13px;border-radius:10px;max-width:100%}button{cursor:pointer;font-size:14px;font-weight:bold}button:hover{border-color:#3474df;color:#1764c9}.pri,.pri:hover,nav .on{background:#1767d9;color:white;border-color:#1767d9}.push{margin-left:auto}nav{margin:20px 0;gap:5px}nav button{background:transparent;border-color:transparent}h1{font-size:27px;margin:12px 0 4px}h2{font-size:20px;margin:8px 0 14px}p,small{color:#586e88;margin:4px 0 12px}header small{margin:0}.wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.tile{text-align:left;padding:15px 20px;border-radius:15px;box-shadow:0 3px 12px #163b6206}.tile b{display:block;font-size:29px}.tile.on{box-shadow:inset 0 0 0 2px #3076ee;background:#f5faff}.card,article{background:white;border-radius:16px;padding:18px;margin:12px 0;border:1px solid #dfe7f2}article{display:flex;align-items:center;gap:15px;flex-wrap:wrap}article b{display:block;font-size:17px}article small{margin:0}article div{flex:1;min-width:175px}.tag{background:#e8f2ff;color:#2058b6;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:bold}.warn{color:#b84124;background:#fff0eb}.ok{color:#0b795f;background:#e3f8ef}label{display:block;margin:12px 0;font-size:14px;font-weight:bold}label input,label textarea,label select{display:block;width:100%;font-weight:400;margin-top:4px}dialog{width:min(620px,96vw);border:none;border-radius:20px;max-height:91dvh;padding:23px;color:inherit}dialog::backdrop{background:#0e254a88}.hint{background:#edf5ff;padding:12px;border-radius:10px;font-size:14px}.log{font-size:14px;border-left:3px solid #bbd6f7;padding:6px 10px;margin:5px 0}.pick{display:block;width:100%;text-align:left;margin:5px 0}.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.photos img{max-width:100%;max-height:175px;object-fit:contain;display:block;margin:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #c7d4e3;padding:8px;text-align:left}th{background:#eaf1fb}#paper{display:none}#body{overflow-wrap:anywhere}.sel{background:#e7f1ff;border-color:#3874e0}button:disabled{opacity:.5;cursor:default}
 @media(max-width:680px){.wrap{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:9px 13px}.tile b{font-size:23px}header{padding:12px}header b{font-size:16px}main{margin:14px auto}nav button{padding:7px}article{gap:6px;padding:12px}article div{min-width:65%}.photos{grid-template-columns:1fr}input,select,textarea{font-size:16px}dialog{padding:16px}}
@@ -16,7 +16,31 @@ nav{gap:13px}nav button{padding:13px 9px}nav .notice4,nav .notice5{border-radius
 @media(max-width:850px){
 #setup,.detail19,.routeView{display:block}#app header{gap:6px}header b{font-size:15px}header .new{padding:7px}#app nav{gap:1px;padding:0 8px;flex-wrap:wrap}nav button{padding:8px 6px;font-size:12px}nav button svg{display:none}nav i{margin-left:4px}main{padding:8px}.controls{padding:9px}.tools select{padding:6px;font-size:11px;max-width:110px}.tools{gap:4px;margin-top:6px}.lookup input{font-size:12px}.lookup button{height:36px}.scroll{max-height:none;overflow:visible}.bar .push{margin:0}.bar select{max-width:110px;padding:6px}.bar strong{font-size:13px}
 #grid,#grid tbody{display:block}#grid thead{display:none}#grid tr.site{display:grid;grid-template-columns:25px 1fr auto;gap:5px;border-top:1px solid #d4e0ec;padding:12px 9px;align-items:center}#grid .site td{border:none!important;width:auto!important;max-width:none!important;min-width:0!important;white-space:normal;text-align:left;padding:0!important;overflow-wrap:anywhere}#grid .site td:nth-child(1){grid-row:1;grid-column:1}#grid .site td:nth-child(2),#grid .site td:nth-child(3),#grid .site td:nth-child(7),#grid .site td:nth-child(12){display:none}#grid .site td:nth-child(4){grid-row:3;grid-column:2;color:#69819f}#grid .site td:nth-child(5){grid-row:1;grid-column:3}#grid .site td:nth-child(6){grid-row:3;grid-column:3}#grid .site td:nth-child(8){grid-row:1;grid-column:2}#grid .site td:nth-child(8) b{font-size:15px}#grid .site td:nth-child(9){grid-row:2;grid-column:2/4;font-size:14px;font-weight:600;color:#1461bd}#grid .site td:nth-child(10){grid-row:4;grid-column:2}#grid .site td:nth-child(11){grid-row:4;grid-column:3}#grid tr.expand19,#grid td.drawer{display:block;padding:5px}#grid .drawer>div{max-width:100%}.part{padding:12px;margin:6px 0}.mapbox{min-height:300px;position:relative;margin-bottom:8px}.routeView{display:flex;flex-direction:column-reverse}.foot{font-size:11px}.pgr{padding:7px}#grid .addr{font-weight:500}#grid td.drawer{white-space:normal}.routeView .part{width:100%}.stack{flex-wrap:wrap}.card{overflow-wrap:anywhere}#app .stack button{padding:7px 9px}}
-</style><style>#grid input[type=file]{display:block;width:100%;max-width:218px;height:auto;padding:6px}.site{scroll-margin-top:45px}.scroll{max-height:calc(100vh - 388px)}@media(max-width:850px){.scroll{max-height:none}.site{scroll-margin-top:8px}}.mapbox img{max-width:none}.part label{white-space:normal}</style><script src="config.js"></script><script src="auth.js?v=49"></script><script src="exceljs.min.js"></script><style>#app{margin-left:0!important;width:100%!important}#grid .fresh19 td,#grid .fresh19 td b{font-weight:800!important;color:#113e77}#grid .fresh19{background:#f1f7ff}#grid .site:not(.fresh19) td b{font-weight:500}.today19{display:inline-block;background:#126ae3;color:white;padding:2px 6px;border-radius:6px;font-size:11px;margin-right:5px;font-weight:700;white-space:nowrap}.seen19{color:#536e94;background:#e8eff8}#actions{flex-wrap:wrap}</style><div id=app><header><b><strong>화성시</strong>현장 장애관리</b><small id=badge>연결 중</small><div class="push stack" id=top></div></header><nav id=nav></nav><main><div id=notice></div><div id=body>자료를 준비하고 있습니다…</div><div class=foot id=foot></div></main></div><div id=paper></div><script>
+</style><style>#grid input[type=file]{display:block;width:100%;max-width:218px;height:auto;padding:6px}.site{scroll-margin-top:45px}.scroll{max-height:calc(100vh - 388px)}@media(max-width:850px){.scroll{max-height:none}.site{scroll-margin-top:8px}}.mapbox img{max-width:none}.part label{white-space:normal}</style><script defer src="weather.js?v=39"></script><script src="config.js"></script><script src="auth.js?v=192"></script><script src="exceljs.min.js"></script><style>#app{margin-left:0!important;width:100%!important}#grid .fresh19 td,#grid .fresh19 td b{font-weight:800!important;color:#113e77}#grid .fresh19{background:#f1f7ff}#grid .site:not(.fresh19) td b{font-weight:500}.today19{display:inline-block;background:#126ae3;color:white;padding:2px 6px;border-radius:6px;font-size:11px;margin-right:5px;font-weight:700;white-space:nowrap}.seen19{color:#536e94;background:#e8eff8}#actions{flex-wrap:wrap}</style><style>:root{--app-rail-width:66px}
+.app-rail{position:fixed;inset:0 auto 0 0;width:var(--app-rail-width);box-sizing:border-box;background:white;border-right:1px solid #e1e8f1;z-index:20000;display:flex;align-items:center;flex-direction:column;gap:15px;padding:20px 8px;font-family:'Malgun Gothic',sans-serif}
+.app-rail .rail-brand{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#2475e9,#59a9ee);color:white;margin:0 0 20px;box-shadow:0 6px 14px #2475e924}
+.app-rail a{position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;border-radius:13px;color:#8593a8;text-decoration:none;transition:background .2s,color .2s,transform .2s}
+.app-rail a:hover{background:#eef5ff;color:#2475e9;transform:translateY(-3px)}.app-rail a.active{background:#e8f1ff;color:#2475e9}.app-rail a:focus-visible{outline:3px solid #78aaff;outline-offset:3px}
+.app-rail svg.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.app-rail .rail-brand svg{width:25px;height:25px}
+.app-rail a span{position:absolute;left:52px;background:#24364b;color:white;white-space:nowrap;padding:7px 10px;border-radius:7px;font-size:12px;opacity:0;pointer-events:none;transform:translateX(-5px);transition:.2s}
+.app-rail a:hover span,.app-rail a:focus span{opacity:1;transform:translateX(0)}.app-rail .rail-bottom{margin-top:auto}
+@media(max-width:650px){:root{--app-rail-width:50px}.app-rail{padding:15px 4px}.app-rail a{width:38px}.app-rail .rail-brand{width:34px;height:34px}.app-rail a span{left:40px}}
+@media(prefers-reduced-motion:reduce){.app-rail a,.app-rail a span{transition:none}.app-rail a:hover{transform:none}}
+
+#incident192{color:white!important;background:linear-gradient(140deg,#ff8a41,#ed4636)!important;box-shadow:0 4px 12px #ed563438}#incident192.active{outline:3px solid #ffd4b9;outline-offset:2px}body #app{margin-left:var(--app-rail-width)!important;width:calc(100% - var(--app-rail-width))!important}@media print{.app-rail{display:none!important}}</style><div class="app-rail" aria-label="페이지 이동"><div class="rail-brand" title="방범CCTV" aria-label="방범CCTV"><svg class="icon" viewBox="0 0 24 24"><path d="M3 8l13-3 3 9-13 3zM10 17v4h8M19 8l3-1v6l-2-1"/></svg></div><a href="index.html" aria-label="현황판"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>현황판</span></a><a href="map.html" aria-label="CCTV 지도"><svg class="icon" viewBox="0 0 24 24"><path d="M9 4L3 6v15l6-3 6 3 6-3V3l-6 3-6-2zM9 4v14M15 6v15"/></svg><span>CCTV 지도</span></a><a href="list.html" aria-label="자산관리"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>자산관리</span></a><a class="rail-bottom" href="https://www.hscity.go.kr/" target="_blank" rel="noopener" aria-label="화성시청"><svg class="icon" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 10v7M15 10v7"/></svg><span>화성시청</span></a></div><div id=app><header><b><strong>화성시</strong>현장 장애관리</b><small id=badge>연결 중</small><div class="push stack" id=top></div></header><nav id=nav></nav><style>
+#teams192{display:flex;gap:12px;padding:12px 24px 0;background:#f3f6fb}
+#teams192 article{flex:1;min-width:0;padding:11px 15px;background:white;border:1px solid #dfe8f3;border-radius:14px}
+#teams192 strong{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+#teams192 em{font:700 18px Arial;color:#234a81}
+#teams192 small{display:flex;flex-wrap:wrap;gap:2px 10px;color:#546b85;font-size:11px}
+#teams192 i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+#teams192 .track{display:flex;overflow:hidden;height:9px;background:#edf2fa;border-radius:8px;margin:6px 0}
+#teams192 .track span{transform-origin:left;animation:bar192 .48s ease-out both}
+@keyframes bar192{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#teams192 .track span{animation:none}}
+@media(min-width:851px){#app .scroll{max-height:max(250px,calc(100vh - 500px))}}
+@media(max-width:850px){#teams192{padding:7px 9px 0;gap:6px;flex-wrap:wrap}#teams192 article{padding:7px 9px;flex-basis:40%}#teams192 strong{font-size:12px}#teams192 em{font-size:15px}#teams192 small{font-size:10px;gap:2px 5px}}
+</style><div id=teams192></div><main><div id=notice></div><div id=body>자료를 준비하고 있습니다…</div><div class=foot id=foot></div></main></div><div id=paper></div><script>
 const ico=(i)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+[
 'M4 4H20V20H4ZM4 10H20M10 10V20','M9 4H5V21H19V4H15M9 3H15V6H9ZM8 13L11 16L16 10','M3 6H21M3 12H21M3 18H21M7 4V20','M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12M12 6V12L16 14','M5 3H15L20 8V21H5ZM14 3V9H20M9 13H16M9 17H14','M4 5H20V21H4ZM4 10H20M9 3V7M15 3V7M8 14H10M14 14H16M8 17H10','M3 5L9 3L15 6L21 4V19L15 21L9 18L3 20ZM9 3V18M15 6V21','M4 12A8 8 0 1 0 20 12A8 8 0 1 0 4 12M12 8V13M12 16V17','M5 10V4H19V10M6 17H3V10H21V17H18M6 14H18V21H6Z','M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3M15 15L21 21','M4 11A8 8 0 1 1 6 18M4 5V11H10','M5 12H19M12 5V19','M9 5L16 12L9 19','M5 9L12 16L19 9','M4 5H20V17H10L5 21V17H4Z','M3 6H21M3 12H21M3 18H21M8 4V8M16 10V14M9 16V20','M4 5H20V16H4ZM8 20H16M12 16V20M9 9H15V12H9Z','M4 12L10 18L20 6'][i]+'"/></svg>'
 
@@ -33,7 +57,7 @@ if(q.op==='settings'){
  for(let k of ['zones','users']){
  let obj=Object.create(null)
  for(let [name,v] of Object.entries(q[k]||{})){
- check(name&&name.length<160&&teams.includes(v)&&!['__proto__','constructor','prototype'].includes(name))
+ check(name&&name.length<160&&(teams.includes(v)||(k==='users'&&v==='지원관리팀'))&&!['__proto__','constructor','prototype'].includes(name))
  obj[name]=v
  }db[k]=obj
  }db.rev++
@@ -45,7 +69,7 @@ if(q.op==='settings'){
  check(a.code&&a.issue&&((!manual&&a.date==='등록일 미기재')||/^\d{4}-\d\d-\d\d/.test(a.date))&&['','개소이설','민원'].includes(a.special),'관리번호, 발생일 또는 장애내용을 확인하세요.')
  a.lat=+row.lat||0;a.lng=+row.lng||0
  a.cat=a.special==='개소이설'?4:a.special==='민원'?5:manual?0:classify(a.raw)
- a.team=manual&&!boss?role:teams.includes(a.team)?a.team:db.zones[a.town]||'미배정'
+ a.team=manual&&!boss&&role!=='지원관리팀'?role:teams.includes(a.team)?a.team:db.zones[a.town]||'미배정'
  const k=key(a),old=find.get(k)
  if(seen.has(k)){dups++;continue}seen.add(k)
  if(old&&manual)throw Error('같은 관리번호·발생일시·내용으로 등록된 내역이 있습니다. 기존 건을 확인하세요.')
@@ -66,7 +90,7 @@ if(q.op==='settings'){
  if(q.op==='note'||q.op==='photo')check(ids.length===1)
  const lookup=new Map(db.items.map(a=>[a.id,a]))
  for(const [id,rev] of ids){
- const a=lookup.get(id);check(a&&(boss||a.team===role))
+ const a=lookup.get(id);check(a&&(boss||role==='지원관리팀'||a.team===role))
  if(q.op==='photo'){check(a.notes.some(m=>m[3]===q.file&&q.file));return {file:q.file}}
  check(a.rev===rev,'다른 사용자가 변경했습니다. 새로고침 후 다시 선택하세요.')
  if(q.op==='assign'){check(boss&&!a.done&&teams.includes(q.team));a.team=q.team;a.override=true;record(a,'담당 변경 · '+a.team)}
@@ -89,27 +113,55 @@ function local(q){
  if(q.op==='preview')return {...r,changed:r.changes.length}
  copy.newId=r.newId;return copy
 }
-async function call(q){return demo?local(q):mobile?rpc(q):window.api('dispatch19',{request:q})}
+const wide192=()=>boss()||db.role==='지원관리팀'
+function graph192(items){
+ const list=items.filter(a=>!a.done),groups=wide192()?[...teams,...(list.some(a=>!teams.includes(a.team))?['미배정']:[])]:[db.role]
+ const colors=['#2778ee','#e65443','#889ab3','','#ef9c24','#9c58d8']
+ const counts=groups.map(t=>list.filter(a=>t==='미배정'?!teams.includes(a.team):a.team===t))
+ const max=Math.max(1,...counts.map(a=>a.length))
+ $('teams192').innerHTML=groups.map((t,i)=>{
+ const rows=counts[i],ks=[0,1,2,4,5].map(k=>({n:rows.filter(a=>a.cat===k).length,c:colors[k],t:['접수','장기','기타','','이설','민원'][k]})).filter(a=>a.n)
+ return '<article><strong>'+esc(t)+' · 미처리<em>'+rows.length+'건</em></strong><div class="track">'+ks.map(x=>'<span style="width:'+100*x.n/max+'%;background:'+x.c+'"></span>').join('')+'</div><small>'+(ks.map(x=>'<span><i style="background:'+x.c+'"></i>'+x.t+' '+x.n+'</span>').join('')||'미처리 없음')+'</small></article>'
+ }).join('')
+}
+let assets192,users192
+function deferred192(fn,needUsers=false){
+ if(demo||mobile)return fn()
+ const jobs=[]
+ if(!sites.length)jobs.push(assets192??=window.api('assets').then(webSites).catch(e=>{assets192=null;throw e}))
+ if(needUsers)jobs.push(users192??=window.api('members').then(r=>{members=r.users.filter(x=>x.status==='approved').map(x=>x.email)}).catch(e=>{users192=null;throw e}))
+ const prev=cat
+ message('필요한 자료를 불러오는 중…')
+ Promise.all(jobs).then(()=>{if(cat===prev){message('');fn()}}).catch(e=>message(e.message))
+}
+async function call(q){
+ if(demo)return local(q)
+ const id=q.op==='read'?q.id:q.targets?.length===1?q.targets[0][0]:null
+ if(id&&item(id)?.row192)Object.assign(q,{v:192,role:db.role,row:item(id).row192})
+ const r=await (mobile?rpc(q):window.api('dispatch19',{request:q}))
+ if(r.patch){db.items=db.items.map(a=>a.id===r.patch.id?r.patch:a);return db}
+ return r
+}
 async function run(fn){if(busy)return;busy=true;message('처리 중…');try{await fn();if($('notice').textContent==='처리 중…')message('')}catch(e){message(e.message);alert(e.message)}finally{busy=false}}
-const item=id=>db.items.find(a=>a.id===id),target=ids=>ids.map(id=>[id,item(id).rev]),catOf=a=>a.done?3:a.cat,accessible=()=>db.items.filter(a=>boss()||a.team===db.role)
+const item=id=>db.items.find(a=>a.id===id),target=ids=>ids.map(id=>[id,item(id).rev]),catOf=a=>a.done?3:a.cat,accessible=()=>db.items.filter(a=>wide192()||a.team===db.role)
 function go(k){cat=k;filter={};query='';focus='';page=1;view='list';message('');draw()}
 function reset(){checks.clear();go(cat)}
 function draw(){
- const items=accessible()
+ window.team192=db.role;const items=accessible();graph192(items)
  $('badge').textContent=demo?'체험용 · 가상 자료':db.role
- $('top').innerHTML=(demo?sel('',['관리자',...teams],db.role,'db.role=this.value;checks.clear();go(0)'):'')+(env==='web'?'<a href="index.html">현황판</a>':'')+btn('새로고침','reload19()')+(boss()&&!mobile?btn('엑셀 업로드','importView()'):'')+btn('＋ 등록','newCase()','pri new')
+ $('top').innerHTML=(demo?sel('',['관리자','지원관리팀',...teams],db.role,'db.role=this.value;checks.clear();go(0)'):'')+btn('새로고침','reload19()')+(boss()&&!mobile?btn('엑셀 업로드','importView()'):'')+btn('＋ 등록','newCase()','pri new')
  const idx=boss()&&!mobile?[0,1,2,3,4,5,6]:[0,1,2,3,4,5],icons=[2,3,7,17,6,14,15]
  $('nav').innerHTML=idx.map(i=>{let n=items.filter(a=>catOf(a)===i).length;return btn(ico(icons[i])+tabs[i]+(i===6?'':'<i>'+n+'</i>'),'go('+i+')',(i===cat?'on ':'')+((i===4||i===5)&&n?'notice'+i:''))}).join('')
 
  $('foot').textContent=demo?'체험용 · 가상 계정 전환 가능 · 자료와 사진은 창을 새로 열면 초기화됩니다.':'목록은 새로고침 시 동기화됩니다. · 완료 건은 처리이력에서 복구할 수 있습니다.'
- if(cat===6)return settings()
+ if(cat===6){$('body').innerHTML='';users192=null;return deferred192(settings,true)}
  let list=items.filter(a=>catOf(a)===cat)
  let dropdown=(k,title)=>sel(title,[...new Set(list.map(a=>a[k]).filter(Boolean))].sort(),filter[k],'filter.'+k+'=this.value;page=1;rows()')
- $('body').innerHTML='<section class="controls"><div class="lookup"><div>'+ico(9)+'<input type="search" placeholder="관리번호, 개소명, 상세주소, 장애내용, 메모 검색" value="'+esc(query)+'" oninput="query=this.value;page=1;rows()"></div>'+btn('검색','rows()','pri')+'</div><div class="tools">'+(boss()?dropdown('team','전체 팀'):'')+dropdown('gu','구 전체')+dropdown('town','행정동 전체')+dropdown('raw','장애구분')+dropdown('origin','등록 경로')+sel('', ['최근순','오래된 순','주소순'],filter.order,'filter.order=this.value;page=1;rows()')+btn(ico(10)+'초기화','reset()','push')+'</div></section><section><div class="bar row"><strong>'+tabs[cat]+'</strong><b id=count></b><div id=actions class="push stack"></div></div><div class="scroll" id=sc><table id=grid></table></div><div id=pages class=pgr></div></section>'
+ $('body').innerHTML='<section class="controls"><div class="lookup"><div>'+ico(9)+'<input type="search" placeholder="관리번호, 개소명, 상세주소, 장애내용, 메모 검색" value="'+esc(query)+'" oninput="query=this.value;page=1;rows()"></div>'+btn('검색','rows()','pri')+'</div><div class="tools">'+(wide192()?dropdown('team','전체 팀'):'')+sel('', ['최근순','오래된 순','주소순'],filter.order,'filter.order=this.value;page=1;rows()')+btn(ico(10)+'초기화','reset()','push')+'</div></section><section><div class="bar row"><strong>'+tabs[cat]+'</strong><b id=count></b><div id=actions class="push stack"></div></div><div class="scroll" id=sc><table id=grid></table></div><div id=pages class=pgr></div></section>'
  rows()
 }
 function current(){let date=a=>cat===3?a.finished:a.date;return accessible().filter(a=>catOf(a)===cat&&Object.keys(filter).every(k=>k==='today'?(!filter.today||fresh19(a)):k==='order'||!filter[k]||a[k]===filter[k])&&query.trim().toLowerCase().split(/\s+/).every(s=>[a.code,a.name,a.addr,a.issue,a.detail,a.note,a.team,a.result,a.maker,a.by,...a.notes.map(m=>m[2])].join(' ').toLowerCase().includes(s))).sort((a,b)=>filter.order==='주소순'?a.addr.localeCompare(b.addr,'ko',{numeric:true}):date(b).localeCompare(date(a))*(filter.order==='오래된 순'?-1:1))}
-function selected(){return [...checks].map(item).filter(a=>a&&catOf(a)!==3&&(boss()||a.team===db.role))}
+function selected(){return [...checks].map(item).filter(a=>a&&catOf(a)!==3&&(wide192()||a.team===db.role))}
 function actions(){
  let n=selected().length
  $('actions').innerHTML=(cat===3?'':btn((filter.today?'전체 보기':'오늘 신규')+' '+accessible().filter(a=>catOf(a)===cat&&fresh19(a)).length,'filter.today=!filter.today;page=1;rows()',filter.today?'pri':''))+(cat===3?'':(n?btn(n+'건 선택 해제','checks.clear();rows()'):'')+(boss()&&n?btn('팀 배정','assign()'):'')+btn(ico(6)+'코스 짜기 '+(n||''),'plan()','pri'))+(!mobile?btn(ico(8)+'인쇄','printList()'):'')
@@ -153,11 +205,11 @@ function see(id,i){run(async()=>{const r=await call({op:'photo',targets:target([
 
 
 function settings(){
- const block=(title,key,keys)=>'<div class=part><h3>'+title+'</h3>'+keys.map((k,i)=>'<label>'+esc(k)+sel('미지정',teams,db[key][k],'').replace('<select ','<select data-set="'+key+'" data-key="'+esc(k)+'" ' )+'</label>').join('')+'</div>'
- $('body').innerHTML='<div class="row nav19"><b>계정에 팀을 지정하면 장애관리 접근이 허용됩니다. 미배정으로 저장하면 권한이 해제됩니다.</b>'+btn('설정 저장','saveSettings()','pri push')+'</div><div id=setup>'+block('행정동별 담당팀','zones',[...new Set([...Object.keys(db.zones),...sites.map(s=>s.town),...db.items.map(a=>a.town)])].filter(Boolean).sort())+block('승인 회원별 담당팀','users',members)+'</div>'
+ const block=(title,key,keys)=>'<div class=part><h3>'+title+'</h3>'+keys.map((k,i)=>'<label>'+esc(k)+sel('미지정',key==='users'?[...teams,'지원관리팀']:teams,db[key][k],'').replace('<select ','<select data-set="'+key+'" data-key="'+esc(k)+'" ' )+'</label>').join('')+'</div>'
+ $('body').innerHTML='<div class="row nav19"><b>계정에 팀을 지정하면 장애관리 접근이 허용됩니다. 지원관리팀은 전 팀 조회·처리가 가능합니다. 미지정은 접근 해제입니다.</b>'+btn('설정 저장','saveSettings()','pri push')+'</div><div id=setup>'+block('행정동별 담당팀','zones',[...new Set([...Object.keys(db.zones),...sites.map(s=>s.town),...db.items.map(a=>a.town)])].filter(Boolean).sort())+block('승인 회원별 담당팀','users',members)+'</div>'
 }
 function saveSettings(){let users={},zones={};document.querySelectorAll('[data-set]').forEach(e=>{if(e.value)(e.dataset.set==='users'?users:zones)[e.dataset.key]=e.value});mutate('settings',[],{zones,users,rev:db.rev})}
-function importView(){
+function importView(){deferred192(importView192)}function importView192(){
  view='import';$('body').innerHTML='<section id=importBox><h2>금일 전체 장애현황 업로드</h2><p>모든 팀 시트에서 장애구분을 읽습니다. 처리중은 접수장애, 고장은 장기장애, 나머지는 기타장애로 보냅니다.</p><input type=file accept=".xlsx" onchange="inspectFile(this)"><div id=importStats></div><div class=hint>관리번호, 등록일시, 접수내용으로 같은 건을 찾습니다. 기존 메모와 완료 상태, 수동 배정을 유지합니다. 오늘 파일에 없는 미처리 건도 계속 남습니다. IP 주소는 가져오지 않습니다.</div>'+btn('목록으로','go(0)')+'</section>'
 }
 function toDate(v){
@@ -197,7 +249,7 @@ function inspectFile(el){$('importStats').textContent='';run(async()=>{
 })}
 function upload(){if(confirm('확인한 자료를 팀별 목록에 반영할까요?'))mutate('import',[],{rows:temp},()=>go(0))}
 let members=[],byCode=new Map(),gps=null
-function newCase(){
+function newCase(){deferred192(newCase192)}function newCase192(){
  picked=null;view='new'
  $('body').innerHTML='<section class="part"><div class=row><h2>현장 업무 등록</h2>'+btn('목록으로','go(cat)','push')+'</div><div class=detail19><div><div class=row>'+btn('내 주변 개소 찾기','locate()')+'<input id=search placeholder="개소명, 관리번호, 주소" oninput="searchSites()" style="flex:1"></div><p id=gps></p><div id=near style="max-height:340px;overflow:auto"></div></div><div><div class=hint id=selection>개소를 선택하세요.</div><label>등록 메뉴<select id=kind>'+options(['접수장애','개소이설','민원'],[4,5].includes(cat)?tabs[cat]:tabs[0])+'</select></label><label>발생일시<input type=datetime-local id=date value="'+now().replace(' ','T')+'"></label><label>내용<textarea id=issue maxlength=500></textarea></label>'+btn('등록','create19(false)','pri')+' '+btn('등록 후 바로 완료','create19(true)')+'</div></div></section>';searchSites();if(!boss()||demo)locate()
 }
@@ -212,7 +264,7 @@ function searchSites(){
  let arr=sites.filter(a=>(a.code+a.name+a.addr).toLowerCase().includes(q));if(gps)arr.sort((a,b)=>distance(gps,a)-distance(gps,b))
  $('near').innerHTML=arr.slice(0,30).map(a=>btn((gps?'약 '+Math.round(distance(gps,a))+'m　':'')+esc(a.name)+'　'+esc(a.code)+'<div class=meta>'+esc(a.addr)+'</div>','pick19('+a.index+')','pick')).join('')||'검색 결과 없음'
 }
-function pick19(i){picked=sites[i];$('selection').textContent=picked.name+' / '+picked.addr+' / '+(boss()?db.zones[picked.town]||'미배정':db.role)+(accessible().some(a=>a.code===picked.code&&!a.done)?' · 기존 미처리 건 확인 필요':'')}
+function pick19(i){picked=sites[i];$('selection').textContent=picked.name+' / '+picked.addr+' / '+(wide192()?db.zones[picked.town]||'미배정':db.role)+(accessible().some(a=>a.code===picked.code&&!a.done)?' · 기존 미처리 건 확인 필요':'')}
 function create19(complete){
  if(!picked||!$('issue').value.trim()||!$('date').value)return alert('개소와 발생일시 및 내용을 확인하세요.')
  const special=$('kind').value==='접수장애'?'':$('kind').value
@@ -226,7 +278,7 @@ function printList(){
 
 function coord(a){let s=byCode.get(a.code)||a;return {...a,lat:+s.lat,lng:+s.lng}}
 function valid(a){return a.lat>30&&a.lat<45&&a.lng>120&&a.lng<135}
-function plan(){route=selected().map(coord);if(!route.length)return alert('왼쪽 체크박스로 방문할 대상을 선택하세요.');view='map';paint()}
+function plan(){deferred192(plan192)}function plan192(){route=selected().map(coord);if(!route.length)return alert('왼쪽 체크박스로 방문할 대상을 선택하세요.');view='map';paint()}
 function shift(i,j){if(j<0||j>=route.length)return;[route[i],route[j]]=[route[j],route[i]];paint()}
 function optimize(){const a=route.filter(valid),sorted=[];if(!a.length)return;sorted.push(a.shift());while(a.length){let last=sorted.at(-1);a.sort((x,y)=>distance(last,x)-distance(last,y));sorted.push(a.shift())}route=sorted.concat(route.filter(x=>!valid(x)));paint()}
 function paint(){
@@ -259,11 +311,10 @@ function initDemo(){
 }
 async function boot(){try{
  if(demo)return initDemo()
- if(mobile){window.addEventListener('message',e=>{if(port||!e.ports.length)return;port=e.ports[0];let cfg=JSON.parse(e.data);initSites(cfg.sites);loadMap(cfg.key);port.onmessage=e=>{let {args:[id,result]}=JSON.parse(e.data),p=pending[id];if(p){delete pending[id];result.error?p.fail(Error(result.error)):p.ok(result)}};reload19()});return}
+ if(mobile){window.addEventListener('message',e=>{if(port||!e.ports.length)return;port=e.ports[0];let cfg=JSON.parse(e.data);initSites(cfg.sites);loadMap(cfg.key);port.onmessage=e=>{if(JSON.parse(e.data).op==="resume"){if(!busy&&!focus&&view==="list"&&$("grid"))reload19();return}let {args:[id,result]}=JSON.parse(e.data),p=pending[id];if(p){delete pending[id];result.error?p.fail(Error(result.error)):p.ok(result)}};reload19()});return}
  await window.authReady
  db=await call({op:'list'});loadMap(window.lightOptions?.kakao||'d6ac13dbec76f46fd8d06ff83c394a5f')
- if(boss())members=(await window.api('members')).users.filter(x=>x.status==='approved').map(x=>x.email)
- draw();message('자산 주소와 좌표를 연결 중입니다…');webSites(await window.api('assets'));message('')
+ draw();message('')
  }catch(e){message(e.message);if(!$('nav').innerHTML)$('body').textContent='접속 권한과 서버 배포 상태를 확인하세요.'}}
 boot()
 </script></html>
