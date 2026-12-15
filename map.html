@@ -898,6 +898,37 @@ body.menu-hidden #map-load-status{left:20px!important;max-width:calc(100vw - var
 .qs-badge svg{height:18px;width:18px}.camera .qs-badge{color:#2456ba;background:#eaf1ff}.address .qs-badge{color:#007259;background:#def6ed}.place .qs-badge{color:#7445ac;background:#f2ebff}
 .qs-text{flex:1;overflow-wrap:anywhere}.qs-text strong,.qs-text small{display:block;line-height:1.5}.qs-text strong{font-size:14px}.qs-text small,.qs-note{color:#526881;font-size:12px;margin-top:3px}.qs-note{padding:8px 0}.qs-arrow{color:#8192ab;font-size:20px}
 </style>
+<style>#regionMenu.menu-content{background:#fff!important;padding:0 13px 13px!important}
+#floating-menu-scroll>.menu-item>.menu-btn[aria-controls="regionMenu"]{height:44px;padding:10px 16px!important}
+[aria-controls=regionMenu]>svg{transition:transform .18s}
+[aria-controls=regionMenu][aria-expanded=true]>svg{transform:rotate(180deg)}
+#regionList{margin:0;border:0;max-height:none;overflow:visible;background:#fff}
+.rg-panel{display:grid;grid-template-columns:minmax(0, .85fr) minmax(166px,1.15fr);gap:8px;align-items:center}
+.rg-visual{border-radius:14px;background:linear-gradient(155deg,#f6faff,#eaf2ff);padding:12px 6px 10px;text-align:center}
+.rg-visual svg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 4px #203f7221)}
+.rg-visual path{stroke:white;stroke-width:5;stroke-linejoin:round;cursor:pointer;transition:opacity .17s}
+.rg-name{font-size:11px;color:#57708d;margin-top:9px}
+.rg-count{display:block;font-size:16px;color:#173961;margin-top:2px;font-variant-numeric:tabular-nums}
+#sidebar .rg-gu{display:grid;width:100%;box-sizing:border-box;grid-template-columns:8px auto 1fr 42px;align-items:center;text-align:left;gap:5px;padding:6px 5px;border:none;background:white;cursor:pointer;border-radius:9px;color:#283e59;font:inherit;font-size:12px}
+#sidebar .rg-gu:hover,#sidebar .rg-gu[aria-pressed=true]{background:#eff5fd}
+.rg-dot{width:7px;height:7px;border-radius:50%;background:var(--tone)}
+.rg-label{font-weight:600;white-space:nowrap}
+.rg-value,.rg-share{text-align:right;font-variant-numeric:tabular-nums}
+.rg-value{font-size:13px}.rg-share{font-size:11px;color:#526983}
+.rg-track{display:block;grid-column:2/-1;height:5px;background:#edf2f8;border-radius:8px;overflow:hidden}
+.rg-track i{display:block;background:var(--tone);height:100%;border-radius:8px;animation:rgGrow .38s ease-out;transform-origin:left}
+@keyframes rgGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rg-town-title{display:flex;align-items:center;justify-content:space-between;color:#324b68;font-size:12px;font-weight:600;padding:12px 0 6px}
+.rg-all,.rg-town,#regionMenu .reset-btn{cursor:pointer;color:#3c5e89;background:#f4f8fd;border:none;font-size:12px;border-radius:9px;padding:7px 9px}
+.rg-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:159px;overflow-y:auto}
+.rg-town{display:flex;align-items:center;justify-content:space-between;gap:3px;color:#314968}
+.rg-town[aria-pressed=true],.rg-town:hover,.rg-all:hover{background:#e0edff;color:#185aba}
+#regionMenu .reset-btn{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:500;padding:8px;margin-top:9px;border:1px solid #e3eaf4;background:white}
+#regionMenu .reset-btn:hover{background:#f1f6fd}
+#regionMenu .reset-btn svg{width:14px;height:14px}
+@media(max-width:430px){.rg-panel{grid-template-columns:minmax(0,1fr) minmax(145px,1.6fr);gap:3px}#sidebar .rg-gu{gap:3px;padding:6px 2px;grid-template-columns:7px auto 1fr 37px}.rg-count{font-size:13px}.rg-value{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.rg-track i{animation:none}}
+</style>
 </head>
 <body>
 <nav class="app-rail" aria-label="페이지 이동"><div class="rail-brand" title="방범CCTV" aria-label="방범CCTV"><svg class="icon" viewBox="0 0 24 24"><path d="M3 8l13-3 3 9-13 3zM10 17v4h8M19 8l3-1v6l-2-1"/></svg></div><a href="index.html"  aria-label="현황판"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>현황판</span></a><a class="active" aria-current="page" href="map.html" aria-label="CCTV 지도"><svg class="icon" viewBox="0 0 24 24"><path d="M9 4L3 6v15l6-3 6 3 6-3V3l-6 3-6-2zM9 4v14M15 6v15"/></svg><span>CCTV 지도</span></a><a href="list.html" aria-label="자산관리"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>자산관리</span></a><a class="rail-bottom" href="https://www.hscity.go.kr/" target="_blank" rel="noopener" aria-label="화성시청"><svg class="icon" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 10v7M15 10v7"/></svg><span>화성시청</span></a></nav>
@@ -934,10 +965,10 @@ body.menu-hidden #map-load-status{left:20px!important;max-width:calc(100vw - var
                 <div class="stat-card">카메라<b id="totalCams">0</b></div>
             </div>
             <div class="menu-item">
-                <button class="menu-btn" onclick="toggleMenu('regionMenu')">📊 지역 통계 <span>▼</span></button>
-                <div id="regionMenu" class="menu-content">
+                <button class="menu-btn" aria-expanded="true" aria-controls="regionMenu" onclick="toggleMenu('regionMenu')">📊 지역 통계 <span>▼</span></button>
+                <div id="regionMenu" class="menu-content show">
                     <div id="regionList"></div>
-                    <button class="reset-btn" onclick="resetMarkers()">필터 초기화</button>
+                    <button class="reset-btn" onclick="resetMarkers()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>지역 선택 초기화</button>
                 </div>
             </div>
         </div>
@@ -997,7 +1028,7 @@ authReady.then(()=>{
  const fail=()=>{const warn=document.createElement('div');warn.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);background:white;color:#a22;padding:18px;z-index:50000';warn.textContent='지도 로드 실패 · 카카오 JavaScript 키, 사이트 주소, map-app.js를 확인하세요.';document.body.append(warn)};
  const sdk=document.createElement('script');
  sdk.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services,clusterer&appkey='+encodeURIComponent(lightOptions.kakao||'d6ac13dbec76f46fd8d06ff83c394a5f');
- sdk.onerror=fail;sdk.onload=()=>{if(!window.kakao?.maps?.load)return fail();kakao.maps.load(()=>{const app=document.createElement('script');app.src='map-app.js?v=45';app.onerror=fail;document.body.append(app)})};document.head.append(sdk);
+ sdk.onerror=fail;sdk.onload=()=>{if(!window.kakao?.maps?.load)return fail();kakao.maps.load(()=>{const app=document.createElement('script');app.src='map-app.js?v=46';app.onerror=fail;document.body.append(app)})};document.head.append(sdk);
 });
 </script>
 </body>
