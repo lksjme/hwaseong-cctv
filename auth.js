@@ -312,7 +312,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  const old=document.getElementById('incident192')
  if(!ok){old?.remove();return}
  const anchor=nav.querySelector('a[aria-label="자산관리"],a[href*="list.html"]')
- if(!old&&anchor)anchor.insertAdjacentHTML('afterend','<a href="dispatch.html?v=192" id="incident192" aria-label="장애관리" title="장애관리"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17v-6a8 8 0 0 1 16 0v6M2 17h20v4H2zM12 7v4M12 14v.2"/></svg><span>장애관리</span></a>')
+ if(!old&&anchor)anchor.insertAdjacentHTML('afterend','<a href="dispatch.html?v=193" id="incident192" aria-label="장애관리" title="장애관리"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17v-6a8 8 0 0 1 16 0v6M2 17h20v4H2zM12 7v4M12 14v.2"/></svg><span>장애관리</span></a>')
  if(here)document.getElementById('incident192')?.classList.add('active')
  }
  window.addEventListener('permissions192',e=>{
