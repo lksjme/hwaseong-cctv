@@ -134,6 +134,7 @@ function memberPanel(nav,count){
  const labels={pending:'승인 대기',approved:'승인 완료',blocked:'차단',rejected:'거절',admin:'관리자'};
  for(const [k,v] of Object.entries(labels))filter.add(new Option(v,k));
  let users=[],busy=false;
+ let canManageCapture=false;
  function render(){
  list.replaceChildren();
  const q=search.value.trim().toLowerCase();
@@ -153,17 +154,29 @@ function memberPanel(nav,count){
  row.append(b);
  }
  if(u.status==='pending'){action('승인','approved');action('거절','rejected')}
- if(u.status==='approved')action('차단','blocked');
+ if(u.status==='admin'){const tip=document.createElement('small');tip.textContent='앱 캡처 허용';row.append(tip)}
+ if(u.status==='approved'){
+  if(canManageCapture){
+   const allowed=u.captureAllowed===true;
+   const btn=document.createElement('button');
+   btn.textContent=allowed?'앱 캡처 회수':'앱 캡처 허용';
+   btn.className=allowed?'':'primary';
+   btn.onclick=()=>{if(!busy&&confirm(u.email+' 계정의 안드로이드 화면 캡처 권한을 '+(allowed?'회수':'허용')+'할까요?'))load({email:u.email,previous:allowed,enabled:!allowed},'captureAccess')};
+   row.append(btn);
+  }
+  action('차단','blocked');
+ }
  if(['blocked','rejected'].includes(u.status))action('재승인','approved');
  list.append(row);
  }
  }
- async function load(change){
+ async function load(change,operation){
  if(busy)return;
  busy=true;refresh.disabled=filter.disabled=search.disabled=true;
  note.textContent='처리 중…';list.replaceChildren();users=[];
  try{
- const data=await window.api(change?'changeMember':'members',change);
+ const data=await window.api(operation||(change?'changeMember':'members'),change);
+ canManageCapture=data.captureSupport===true;
  users=data.users.sort((a,b)=>Number(b.status==='pending')-Number(a.status==='pending'));
  update(data.pending);render();
  }catch(e){note.textContent=e.message+' · 새로고침해 주세요.'}
