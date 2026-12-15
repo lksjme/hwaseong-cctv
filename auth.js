@@ -23,16 +23,70 @@ function expires(t){
  return Number.isFinite(exp)?exp*1000:0}catch{return 0}
 }
 function exit(){document.head.append(shield);active=false;clearTimeout(timer);token='';clear();window.currentUser=null;location.reload()}
+
+let layer47, pending47=0, timer47, bar47;
+function stop47(){
+ clearTimeout(timer47);clearTimeout(bar47);
+ if(layer47){if(layer47.open)layer47.close();layer47.remove();layer47=null}
+}
+function stage47(label){
+ if(layer47)layer47.querySelector('span').textContent=label;
+}
+function begin47(full){
+ if(layer47)return;
+ const el=layer47=document.createElement(full?'dialog':'div');
+ el.id='hw-load47';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+ el.innerHTML=`<style>
+ #hw-load47{position:fixed;inset:0 0 auto;z-index:2147483647;width:100%;margin:0;padding:0;border:none;max-width:none;max-height:none;font:500 15px/1.6 system-ui,sans-serif;color:#203754;text-align:center;pointer-events:none}
+ dialog#hw-load47[open]{height:100%;display:grid;place-content:center;background:radial-gradient(ellipse at 50% 38%,#fff 12%,#eef5ff 78%);pointer-events:auto}
+ #hw-load47 svg{display:block;margin:0 auto 22px;width:130px;height:108px}
+ #hw-load47 strong{display:block;font-size:23px;letter-spacing:-1px;margin-bottom:6px}
+ #hw-load47 span{color:#547092}
+ #hw-load47 i{display:block;height:4px;background:#dce8f8;overflow:hidden}
+ dialog#hw-load47 i{width:min(278px,80vw);margin:24px auto 0;border-radius:8px}
+ #hw-load47 i:after{content:"";display:block;width:44%;height:100%;border-radius:8px;background:linear-gradient(90deg,#8bc9ff,#2568d6,#53aafc);animation:hw47 1.45s ease-in-out infinite alternate}
+ #hw-load47 g{animation:pin47 1.45s ease-in-out infinite alternate}
+ div#hw-load47 span{position:absolute;clip-path:inset(50%)}
+ @keyframes hw47{from{transform:translateX(-10%)}to{transform:translateX(139%)}}
+ @keyframes pin47{to{transform:translateY(-7px)}}
+ @media(prefers-reduced-motion:reduce){#hw-load47 g,#hw-load47 i:after{animation:none;width:100%}}
+ </style>`+(full?`<svg viewBox="0 0 130 108" aria-hidden="true">
+ <path fill="#deecff" stroke="#a6caff" stroke-width="2" d="M5 87L28 57L66 65L100 54L125 84L84 101L46 94Z"/>
+ <path stroke="white" stroke-width="4" fill="none" d="M18 71L84 85L112 69M49 61L37 93M84 100L80 61"/>
+ <ellipse cx="65" cy="83" rx="14" ry="4" fill="#4685c8" opacity=".25"/>
+ <g><path fill="#2868cd" d="M65 80Q36 55 36 39A29 29 0 1 1 94 39Q94 56 65 80"/>
+ <rect x="48" y="29" width="24" height="19" rx="4" fill="white"/><path fill="white" d="M75 35L83 30V47L75 42Z"/></g></svg>
+ <strong>시설 현황을 준비하고 있어요</strong>`:'')+'<span>시설 자료를 불러오는 중입니다</span><i></i>';
+ document.body.append(el);
+ if(full){el.oncancel=e=>e.preventDefault();el.showModal();
+ timer47=setTimeout(()=>stage47('평소보다 조금 더 걸리고 있어요'),12000)}
+}
+function complete47(){
+ if(--pending47)return;
+ clearTimeout(bar47);clearTimeout(timer47);
+ stage47('화면에 표시할 자료를 정리하고 있어요');
+ const finish=()=>{if(!pending47)stop47()};
+ timer47=setTimeout(finish,900);
+ requestAnimationFrame(()=>requestAnimationFrame(finish));
+}
 window.api=async(action,values={})=>{
  if(!token||expires(token)<=Date.now()){if(active)exit();throw Error('로그인 시간이 만료되었습니다.')}
  const assets=action==='assets'||action==='assets37';
+ let timeout47;
+ const controller47=assets?new AbortController():null;
+ if(assets){
+  if(!pending47++&&!layer47)bar47=setTimeout(()=>begin47(false),180);
+  timeout47=setTimeout(()=>controller47.abort(),90000);
+ }
+ try{
  if(assets&&typeof DecompressionStream==='function'){
  const fresh=performance.getEntriesByType('navigation')[0]?.type==='reload';
  values={...values,pack38:true,fresh};
  }
- const res=await fetch(APP_CONFIG.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...values,action,token})});
+ const res=await fetch(APP_CONFIG.apiUrl,{signal:controller47?.signal,method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...values,action,token})});
  if(!res.ok)throw Error('서버 연결 실패 ('+res.status+')');
  const data=await res.json();
+ if(assets)stage47("개소와 카메라 정보를 정리하고 있어요");
  if(data.error){if(active&&/인증 실패|다시 로그인|관리자 승인이 필요|로그인이 만료|관리자 전용 기능|관리자만 위치/.test(data.error))exit();throw Error(data.error)}
  if(assets&&data.packed38){
  const raw=atob(data.packed38),bytes=new Uint8Array(raw.length);
@@ -44,6 +98,7 @@ window.api=async(action,values={})=>{
  }
  if(action==='assets'&&Array.isArray(data.data))return data.data;
  return data;
+ }finally{if(assets){clearTimeout(timeout47);complete47()}}
 };
 window.addEventListener('pageshow',e=>{if(e.persisted&&((active&&(read()!==token||expires(token)<=Date.now()))||(!active&&read()))){document.head.append(shield);location.reload()}});
 function memberPanel(nav,count){
@@ -131,7 +186,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  cover.showModal();shield.remove();
  }
  const status=cover.querySelector('#login-status'),error=cover.querySelector('#auth-error');
- async function login(t,cached){
+ async function login(t,cached,first=false){
  token=t;
  const user=cached||await window.api('login');
  const notice={pending:'승인 요청이 접수되었습니다. 관리자 승인 후 다시 로그인해 주세요.',blocked:'접근이 차단된 계정입니다. 관리자에게 문의하세요.',rejected:'승인 요청이 거절되었습니다. 관리자에게 문의하세요.'};
@@ -154,6 +209,10 @@ window.addEventListener('DOMContentLoaded',async()=>{
  }
  };
  window.applyLightOptions(user.options);
+ if(first&&/(?:\/|\/(?:index|map|list)\.html)$/.test(location.pathname)){
+  begin47(true);
+  setTimeout(()=>{if(!pending47&&layer47?.open)stop47()},15000);
+ }
  active=true;window.currentUser=user;if(cover.open)cover.close();cover.remove();shield.remove();resolve(user);
  timer=setTimeout(exit,Math.max(0,expires(t)-Date.now()));
  const nav=document.querySelector('.app-rail, .rail');
@@ -190,7 +249,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';
  script.onload=()=>{
  google.accounts.id.initialize({client_id:APP_CONFIG.clientId,callback:async result=>{
- error.textContent='';try{await login(result.credential)}catch(e){token='';clear();error.textContent=e.message}
+ error.textContent='';status.textContent='계정을 확인하고 있어요…';try{await login(result.credential,null,true)}catch(e){stop47();status.textContent='다시 로그인해 주세요.';token='';clear();error.textContent=e.message}
  }});
  google.accounts.id.renderButton(cover.querySelector('#google-login'),{theme:'outline',size:'large'});
  };
