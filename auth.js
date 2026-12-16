@@ -317,6 +317,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
 
 ;window.authReady.then(async user=>{
  const nav=document.querySelector('.app-rail,.rail');if(!nav)return
+ mountNotice198(nav)
  const style=document.createElement('style');style.textContent='#incident192{color:white!important;background:linear-gradient(140deg,#ff8a41,#ed4636)!important;box-shadow:0 4px 12px #ed563438}#incident192.active{outline:3px solid #ffd4b9;outline-offset:2px}';document.head.append(style)
  let generation=0
  async function refresh(known){
@@ -326,7 +327,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  if(g!==generation)return
  const old=document.getElementById('incident192')
  if(!ok){old?.remove();return}
- const anchor=nav.querySelector('a[aria-label="자산관리"],a[href*="list.html"]')
+ const anchor=document.getElementById('split198')
  if(!old&&anchor)anchor.insertAdjacentHTML('afterend','<a href="dispatch.html?v=194" id="incident192" aria-label="장애관리" title="장애관리"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17v-6a8 8 0 0 1 16 0v6M2 17h20v4H2zM12 7v4M12 14v.2"/></svg><span>장애관리</span></a>')
  if(here)document.getElementById('incident192')?.classList.add('active')
  }
@@ -354,6 +355,7 @@ window.authReady.then(()=>{
  running=true
  try{
  const r=await window.api('pulse194')
+ window.news198?.(r.bulletin,r.account)
  if(!r.team){document.getElementById('incident192')?.remove();window.ack194();return}
  const e=r.notice
  if(!e||e.kind!=='done')return
@@ -373,3 +375,78 @@ window.authReady.then(()=>{
  }
  pulse();setInterval(pulse,30000);document.addEventListener('visibilitychange',pulse)
 })
+
+
+function mountNotice198(nav){
+ const asset=nav.querySelector('a[href*="list.html"]')
+ if(!asset)return
+ asset.insertAdjacentHTML('afterend','<div id="split198" role="separator" style="width:55%;flex:none;border-top:1px solid #c6d4e5;margin:4px auto"></div><a href="#notices" id="bell198" title="공지사항" aria-label="공지사항" style="position:relative"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7M10 20q2 2 4 0M12 2v1"/></svg><span>공지사항</span><b hidden style="position:absolute;right:-4px;top:-4px;border-radius:15px;padding:3px 5px;background:#e33b50;color:white;font:700 11px Arial"></b></a>')
+ const bell=document.getElementById('bell198'),badge=bell.querySelector('b')
+ const host=document.createElement('div');document.body.append(host)
+ const root=host.attachShadow({mode:'closed'})
+ root.innerHTML=`<style>
+ *{box-sizing:border-box}dialog{font:14px/1.6 "Malgun Gothic",sans-serif;color:#162e4c;background:#f4f7fc;padding:0;border:0;border-radius:20px;width:min(580px,94vw);max-height:88dvh;box-shadow:0 24px 90px #10234250}dialog::backdrop{background:#0c24476b;backdrop-filter:blur(3px)}
+ header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{position:sticky;top:0;background:white;border-bottom:1px solid #dee7f4;padding:16px 22px;z-index:1}strong{font-size:19px}main{padding:20px}button,input,select,textarea{font:inherit;border:1px solid #dae4f0;background:white;color:inherit;border-radius:10px;padding:10px 14px}button{cursor:pointer;font-weight:700}button:hover{border-color:#487bde;background:#eaf3ff}button:disabled{opacity:.6}button.primary{background:#2359b7;color:white;border:0}small{font-size:12px;color:#637a98}article,.item{background:white;border:1px solid #dfe8f5;border-radius:14px;margin:10px 0;padding:17px;overflow-wrap:anywhere}.item{width:100%;text-align:left;display:block;margin:10px 0}.item div,h2{font-size:17px;margin:6px 0}em{font:700 12px sans-serif;color:#c13044;background:#fff0ed;padding:4px 8px;border-radius:7px}i{font:700 12px sans-serif;color:#2359b7}p{white-space:pre-wrap;line-height:1.85}label{display:block;font-weight:bold;margin:13px 0 5px}input:not([type=checkbox]),select,textarea{width:100%;font-weight:400;margin-top:5px}footer{margin-top:18px}img{max-width:100%}summary{cursor:pointer;font-weight:bold}#msg{color:#aa3443}
+ </style><dialog><header><strong>공지사항</strong><button aria-label="닫기">닫기 ×</button></header><main></main></dialog>`
+ const $=s=>root.querySelector(s),dialog=$('dialog'),main=$('main'),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ const api=request=>window.api('notice198',{request})
+ let ver=0
+ $('header button').onclick=()=>dialog.close()
+ dialog.onclose=()=>{ver++;main.replaceChildren()}
+ function show(html){main.innerHTML=html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
+ function fail(e){show('<article>'+esc(e.message)+'</article><button>목록으로</button>');$('main button').onclick=()=>list()}
+ function count(x){if(!x)return;badge.hidden=!x.count;badge.textContent=x.count;bell.title='공지사항 · 미확인 '+x.count+'건'}
+ window.news198=(x,account)=>{
+ count(x);if(!x?.urgent||dialog.open)return
+ const k='urgent198:'+account+':'+x.urgent
+ if(sessionStorage.getItem(k))return
+ sessionStorage.setItem(k,'1')
+ show('<article><em>중요</em><h2>확인이 필요한 공지가 있습니다.</h2><button class="primary">공지 확인하기</button></article>')
+ $('main button').onclick=()=>list()
+ }
+ async function list(note=''){
+ const v=++ver;show('공지 불러오는 중…')
+ try{
+ const r=await api({op:'list'});if(v!==ver)return
+ count(r.bulletin)
+ show(`<div class="row"><b>게시 중 ${r.items.length}건　·　미확인 ${r.bulletin.count}건</b>${r.admin?'<button class="primary" id="new">＋ 공지 작성</button>':''}</div><small>${esc(note)}</small>`+(r.items.map(o=>`<button class="item"><small>${o.urgent?'<em>중요</em> ':''}${esc(o.target)}　·　${esc(o.date)} ${o.file?' · 첨부 '+esc(o.file):''}</small><div>${esc(o.title)} ${o.read?'':'<i>● NEW</i>'}</div></button>`).join('')||'<article>게시 중인 공지가 없습니다.</article>'))
+ if(r.admin)$('#new').onclick=compose
+ root.querySelectorAll('.item').forEach((b,i)=>b.onclick=()=>detail(r.items[i],r.admin))
+ }catch(e){if(v===ver)fail(e)}
+ }
+ async function detail(o,admin){
+ const v=++ver;show('공지 열기…')
+ try{
+ const r=await api({op:'open',id:o.id});if(v!==ver)return
+ count(r.bulletin)
+ show(`<button id="back">‹ 목록</button><article><small>${esc(o.target)}　·　${esc(o.date)} ~ ${esc(o.until)}</small><h2>${esc(o.title)}</h2><p>${esc(r.body)}</p>${r.file?'<button id="file">첨부 열기 · '+esc(r.file)+'</button>':''}</article>`+(admin?`<article><details><summary>읽음 ${r.people.filter(x=>x.read).length} / ${r.people.length}명 · 대상자 확인</summary>${r.people.map(x=>`<div>${x.read?'읽음':'미확인'}　${esc(x.name)} · ${esc(x.email)}</div>`).join('')}</details></article><button id="stop">게시 종료</button>`:''))
+ $('#back').onclick=()=>list()
+ if(admin)$('#stop').onclick=async()=>{if(confirm('모든 대상에게 게시를 종료할까요?'))try{await api({op:'close',id:o.id});if(v===ver)list()}catch(e){fail(e)}}
+ if(r.file)$('#file').onclick=async()=>{try{
+ const f=await api({op:'file',id:o.id});if(v!==ver)return
+ const el=document.createElement(f.file==='PDF'?'a':'img')
+ if(f.file==='PDF'){el.href='data:application/pdf;base64,'+f.bytes;el.download='notice.pdf';el.textContent='PDF 저장';$('#file').replaceWith(el);el.click()}
+ else{el.src='data:image/'+f.file.toLowerCase()+';base64,'+f.bytes;$('#file').replaceWith(el)}
+ }catch(e){fail(e)}}
+ }catch(e){if(v===ver)fail(e)}
+ }
+ function compose(){
+ const v=++ver
+ show(`<form><div class="row"><label>게시 대상<select name="target"><option>전체</option><option>1팀</option><option>2팀</option><option>3팀</option><option>지원관리팀</option></select></label><label>게시 종료일 (한국 시간)<input type="date" name="until" required value="${new Date(Date.now()+7*86400000+32400000).toISOString().slice(0,10)}"></label></div><label><input type="checkbox" name="urgent"> 중요 공지 · 상단 고정 및 확인 안내</label><label>제목<input name="title" maxlength="90" required></label><label>내용<textarea name="body" rows="6" required maxlength="4000"></textarea></label><label>첨부 1개 · JPG, PNG, PDF (1MB 이하)<input type="file" accept="image/jpeg,image/png,application/pdf"></label><small>게시하면 대상자의 앱에 알림이 발송됩니다.</small><div id="msg"></div><footer><button type="button">취소</button><button class="primary">게시 및 알림 발송</button></footer></form>`)
+ $('footer button').onclick=()=>list()
+ $('form').onsubmit=async e=>{
+ e.preventDefault()
+ const q=Object.fromEntries(new FormData(e.target)),f=$('input[type=file]').files[0],b=$('footer .primary')
+ b.disabled=true
+ try{
+ if(f){if(f.size>1048576||!f.size)throw Error('1MB 이하 파일을 선택하세요.')
+ q.bytes=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=()=>no(Error('파일 읽기 실패'));reader.readAsDataURL(f)})}
+ if(v!==ver)return
+ const r=await api({...q,op:'post',urgent:!!q.urgent})
+ if(v===ver)list('게시 완료 · '+r.push)
+ }catch(e){if(v===ver){$('#msg').textContent=e.message;b.disabled=false}}
+ }
+ }
+ bell.onclick=e=>{e.preventDefault();list()}
+}
+
