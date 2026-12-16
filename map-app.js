@@ -5,9 +5,22 @@
     const map = new kakao.maps.Map(document.getElementById('map'), { center: new kakao.maps.LatLng(lightOptions.lat??37.1995, lightOptions.lng??126.8312), level: lightOptions.level||4 });
     const clusterer=new kakao.maps.MarkerClusterer({map,averageCenter:true,minLevel:lightOptions.cluster||6,gridSize:65,minClusterSize:2,texts:n=>'<span class="cluster-count">'+n.toLocaleString()+'</span><span class="cluster-caption">CCTV</span>',styles:[{width:'54px',height:'54px',background:'linear-gradient(145deg,#2487eb,#155bc5)',color:'#fff',border:'3px solid #ffffff',borderRadius:'18px',textAlign:'center',lineHeight:'normal',fontSize:'12px',fontWeight:'700',boxShadow:'0 0 0 5px #2276d52b,0 4px 12px #12366055'}]});
     let visibleAssetMarkers=[];
+    const norm199=x=>String(x||'').replace(/\s/g,'').toLowerCase()
+    let active199=new Map(),faultSites199=new Set()
+    function update199(){
+      const codes=new Set((window.faults199||[]).map(norm199).filter(Boolean))
+      const next=new Set()
+      if(codes.size)for(const [id,keys] of active199)if(keys.some(k=>codes.has(k)))next.add(id)
+      const previous=faultSites199;faultSites199=next
+      for(const m of markers)if(previous.has(m.mgmtId)!==next.has(m.mgmtId)&&!areaSelected.has(m.mgmtId))
+        m.marker.setImage(cctvMarkerImage(next.has(m.mgmtId)?'fault':m.isDone==='준공'))
+    }
+    window.addEventListener('faults199',update199)
+    window.addEventListener('pagehide',()=>{window.faults199=[];update199()})
+
     function applyMarkerVisibility(items){
       visibleAssetMarkers=items;clusterer.clear();markers.forEach(item=>item.marker.setMap(null));
-      markers.forEach(m=>m.marker.setImage(areaSelected.has(m.mgmtId)?selectedMarkerImage():cctvMarkerImage(m.isDone==='준공')));
+      markers.forEach(m=>m.marker.setImage(areaSelected.has(m.mgmtId)?selectedMarkerImage():cctvMarkerImage(faultSites199.has(m.mgmtId)?'fault':m.isDone==='준공')));
       if(isEditMode)items.forEach(marker=>marker.setMap(map));else{const selectedMarkers=new Set(markers.filter(m=>areaSelected.has(m.mgmtId)).map(m=>m.marker));clusterer.addMarkers(items.filter(m=>!selectedMarkers.has(m)));items.filter(m=>selectedMarkers.has(m)).forEach(m=>m.setMap(map));}
     }
     const geocoder = new kakao.maps.services.Geocoder();
@@ -43,13 +56,13 @@ function masterGroups(data){
  return groups;
 }
 function mapRows(data){
- const groups=masterGroups(data);window.siteLookup=new Map();
+ const groups=masterGroups(data);window.siteLookup=new Map();active199.clear();
  const out=[['관리번호','개소명','수량','통신망','최초설치','주소','위도','경도','','거치방식','목적구분','구','행정동','준공여부']];
  for(const g of groups){const v=n=>g.get(g.head,n),lat=+v('위도'),lng=+v('경도');
  if(!g.id||!(lat>=30&&lat<=45&&lng>=120&&lng<=135))continue;
- window.siteLookup.set(g.id,g.rows);
+ window.siteLookup.set(g.id,g.rows);active199.set(g.id,g.rows.map(row=>norm199(g.get(row,'관리번호'))));
  out.push([g.id,v('개소명'),g.rows.length,v('통신망'),v('최초설치'),['구','행정동','동/리','번지'].map(v).filter(Boolean).join(' '),lat,lng,'',v('거치방식'),v('목적구분'),v('구'),v('행정동'),v('준공여부')]);}
- window.omittedSites=groups.length-out.length+1;return out;
+ update199();window.omittedSites=groups.length-out.length+1;return out;
 }
 
     function loadData() {
@@ -64,7 +77,7 @@ function mapRows(data){
 
                 const pos = new kakao.maps.LatLng(Number(lat), Number(lng));
                 const marker = new kakao.maps.Marker({position:pos, draggable:isEditMode,
-                    image: cctvMarkerImage(String(isDone).trim() === '준공')});
+                    image: cctvMarkerImage(faultSites199.has(String(mgmtId))?'fault':String(isDone).trim() === '준공')});
                 const openInfo = () => openFacility({mgmtId:String(mgmtId),name:String(name),marker,info:row});
 
                 kakao.maps.event.addListener(marker, 'click', openInfo);
@@ -615,8 +628,8 @@ function escapeHTML(value) {
 const cctvImageCache={};
 function cctvMarkerImage(done){
  if(cctvImageCache[String(done)])return cctvImageCache[String(done)];
- const stroke=done?'#475569':'#b7791f';
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="7" fill="white" fill-opacity=".96" stroke="#cbd5e1"/><g stroke="${stroke}" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10l11-2 2 6-11 2zM12 16v4h7M20 10l2-1v5l-2-1"/></g></svg>`;
+ const stroke=done==='fault'?'#fff':done?'#475569':'#b7791f';
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="7" fill="${done==='fault'?'#d92742':'white'}" fill-opacity=".96"  stroke="#cbd5e1"/><g stroke="${stroke}" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10l11-2 2 6-11 2zM12 16v4h7M20 10l2-1v5l-2-1"/></g></svg>`;
  return cctvImageCache[String(done)]=new kakao.maps.MarkerImage('data:image/svg+xml;base64,'+btoa(svg),new kakao.maps.Size(26,26),{offset:new kakao.maps.Point(13,13)});
 }
 function openRV(panoId,position,fullscreen=false) {

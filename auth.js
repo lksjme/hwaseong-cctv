@@ -69,6 +69,7 @@ function complete47(){
  timer47=setTimeout(finish,900);
  requestAnimationFrame(()=>requestAnimationFrame(finish));
 }
+let initial199=null;
 window.api=async(action,values={})=>{
  if(!token||expires(token)<=Date.now()){if(active)exit();throw Error('로그인 시간이 만료되었습니다.')}
  const assets=action==='assets'||action==='assets37';
@@ -80,12 +81,15 @@ window.api=async(action,values={})=>{
  }
  try{
  if(assets&&typeof DecompressionStream==='function'){
- const fresh=performance.getEntriesByType('navigation')[0]?.type==='reload';
+ const fresh=values.fresh===true;
  values={...values,pack38:true,fresh};
  }
+ let data;
+ if(assets&&initial199&&!values.fresh){data=initial199;initial199=null}
+ else{
  const res=await fetch(APP_CONFIG.apiUrl,{signal:controller47?.signal,method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...values,action,token})});
  if(!res.ok)throw Error('서버 연결 실패 ('+res.status+')');
- const data=await res.json();
+ data=await res.json();}
  if(assets)stage47("개소와 카메라 정보를 정리하고 있어요");
  if(data.error){if(active&&/인증 실패|다시 로그인|관리자 승인이 필요|로그인이 만료|관리자 전용 기능|관리자만 위치/.test(data.error))exit();throw Error(data.error)}
  if(assets&&data.packed38){
@@ -245,7 +249,9 @@ window.addEventListener('DOMContentLoaded',async()=>{
  const status=cover.querySelector('#login-status'),error=cover.querySelector('#auth-error');
  async function login(t,cached,first=false){
  token=t;
- const user=cached||await window.api('login');
+ const start199=typeof DecompressionStream==='function'&&/(?:\/|\/(?:index|map|list)\.html)$/.test(location.pathname)
+ const user=cached||await window.api('login',{start199});
+ if(user.assets199){initial199=user.assets199;delete user.assets199}
  const notice={pending:'승인 요청이 접수되었습니다. 관리자 승인 후 다시 로그인해 주세요.',blocked:'접근이 차단된 계정입니다. 관리자에게 문의하세요.',rejected:'승인 요청이 거절되었습니다. 관리자에게 문의하세요.'};
  if(Object.hasOwn(notice,user?.role))throw Error(notice[user.role]);
  if(!['admin','success'].includes(user?.role))throw Error('로그인 응답을 확인하세요.');
@@ -328,16 +334,15 @@ window.addEventListener('DOMContentLoaded',async()=>{
  const old=document.getElementById('incident192')
  if(!ok){old?.remove();return}
  const anchor=document.getElementById('split198')
- if(!old&&anchor)anchor.insertAdjacentHTML('afterend','<a href="dispatch.html?v=194" id="incident192" aria-label="장애관리" title="장애관리"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17v-6a8 8 0 0 1 16 0v6M2 17h20v4H2zM12 7v4M12 14v.2"/></svg><span>장애관리</span></a>')
+ if(!old&&anchor)anchor.insertAdjacentHTML('afterend','<a href="dispatch.html?v=199" id="incident192" aria-label="장애관리" title="장애관리"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17v-6a8 8 0 0 1 16 0v6M2 17h20v4H2zM12 7v4M12 14v.2"/></svg><span>장애관리</span></a>')
  if(here)document.getElementById('incident192')?.classList.add('active')
  }
  window.addEventListener('permissions192',e=>{
  refresh(e.detail.dispatchAllowed===true)
  if(location.pathname.endsWith('/dispatch.html')&&(!e.detail.dispatchAllowed||(window.team192&&window.team192!==e.detail.dispatchTeam)))location.replace('index.html')
  })
- refresh()
- window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+ if(user.role==='admin'||typeof user.dispatchAllowed==='boolean')refresh(user.dispatchAllowed)
+ window.addEventListener('role199',e=>refresh(!!e.detail))
 })
 
 ;const css194=document.createElement('style')
@@ -355,6 +360,9 @@ window.authReady.then(()=>{
  running=true
  try{
  const r=await window.api('pulse194')
+ window.dispatchEvent(new CustomEvent('role199',{detail:r.team}))
+ window.faults199=Array.isArray(r.faults199)?r.faults199:[]
+ window.dispatchEvent(new Event('faults199'))
  window.news198?.(r.bulletin,r.account)
  if(!r.team){document.getElementById('incident192')?.remove();window.ack194();return}
  const e=r.notice
@@ -365,15 +373,15 @@ window.authReady.then(()=>{
  if(icon){
  icon.classList.add('unread194')
  icon.title='새 처리완료 내역 확인'
- icon.onclick=ev=>{ev.preventDefault();window.ack194();location.href='dispatch.html?v=194&done='+Date.now()+'#history'}
+ icon.onclick=ev=>{ev.preventDefault();window.ack194();location.href='dispatch.html?v=199&done='+Date.now()+'#history'}
  }
  let a=document.getElementById('done194')
- if(!a){a=document.createElement('a');a.id='done194';a.href='dispatch.html?v=194#history';document.body.append(a)}
+ if(!a){a=document.createElement('a');a.id='done194';a.href='dispatch.html?v=199#history';document.body.append(a)}
  a.textContent='장애 처리완료 · '+new Date(e.time).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'  이력 보기 ›'
- a.onclick=ev=>{ev.preventDefault();window.ack194();location.href='dispatch.html?v=194&done='+Date.now()+'#history'}
- }catch{}finally{running=false}
+ a.onclick=ev=>{ev.preventDefault();window.ack194();location.href='dispatch.html?v=199&done='+Date.now()+'#history'}
+ }catch{window.faults199=[];window.dispatchEvent(new Event('faults199'))}finally{running=false}
  }
- pulse();setInterval(pulse,30000);document.addEventListener('visibilitychange',pulse)
+ if(location.pathname.endsWith('/dispatch.html'))setTimeout(pulse,1800);else pulse();setInterval(pulse,30000);document.addEventListener('visibilitychange',pulse)
 })
 
 
