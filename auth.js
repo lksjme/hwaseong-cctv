@@ -6,6 +6,18 @@ window.authReady=new Promise(r=>resolve=r);
 function read(){try{return sessionStorage.getItem(key)||''}catch{return ''}}
 const prefsKey=key+':light36';
 const metaKey=key+':ui';
+// Display hints only. All protected reads and writes still require server authorization.
+window.cacheMenu204=(allowed,count)=>{
+ try{
+  if(!active||!token||read()!==token)return
+  const m=JSON.parse(sessionStorage.getItem(metaKey))
+  if(!m||!['success','admin'].includes(m.role))return
+  m.dispatchAllowed=allowed===true
+  if(!allowed)m.chatCount=0
+  else if(Number.isSafeInteger(count)&&count>=0)m.chatCount=count
+  sessionStorage.setItem(metaKey,JSON.stringify(m))
+ }catch{}
+}
 function cachedUser(){
  try{
  const u=JSON.parse(sessionStorage.getItem(metaKey));
@@ -112,7 +124,7 @@ function memberPanel(nav,count){
  icon.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg><b style="position:absolute;right:-3px;top:-5px;background:#e53552;color:white;border-radius:14px;font:bold 11px/18px sans-serif;min-width:18px"></b>';
  nav.append(icon);const fit=()=>{nav.style.overflowY=nav.scrollHeight>nav.clientHeight+1?'auto':'visible'};window.addEventListener('resize',fit);requestAnimationFrame(fit);
  const badge=icon.querySelector('b');
- function update(n){try{if(read()===token)sessionStorage.setItem(metaKey,JSON.stringify({role:'admin',pending:n}))}catch{}badge.hidden=!n;badge.textContent=n>99?'99+':n;icon.title='인원관리 · 승인 대기 '+n+'명'}
+ function update(n){try{if(read()===token)sessionStorage.setItem(metaKey,JSON.stringify({...JSON.parse(sessionStorage.getItem(metaKey)||'{}'),role:'admin',pending:n}))}catch{}badge.hidden=!n;badge.textContent=n>99?'99+':n;icon.title='인원관리 · 승인 대기 '+n+'명'}
  update(count);
  const dialog=document.createElement('dialog');
  dialog.id='hc-members';dialog.setAttribute('aria-label','인원관리');
@@ -258,7 +270,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  if(!cached)try{
  sessionStorage.removeItem(metaKey);
  sessionStorage.setItem(key,t);
- sessionStorage.setItem(metaKey,JSON.stringify({role:user.role,pending:user.pending}));
+ sessionStorage.setItem(metaKey,JSON.stringify({role:user.role,pending:user.pending,dispatchAllowed:user.dispatchAllowed===true||user.role==='admin',chatCount:0}));
  }catch{}
  window.applyLightOptions=opts=>{
  window.lightOptions=opts||{};
@@ -339,9 +351,16 @@ window.addEventListener('DOMContentLoaded',async()=>{
  }
  window.addEventListener('permissions192',e=>{
  refresh(e.detail.dispatchAllowed===true)
+ window.cacheMenu204(e.detail.dispatchAllowed===true)
+ if(!e.detail.dispatchAllowed)window.schedule203?.({})
  if(location.pathname.endsWith('/dispatch.html')&&(!e.detail.dispatchAllowed||(window.team192&&window.team192!==e.detail.dispatchTeam)))location.replace('index.html')
  })
  if(user.role==='admin'||typeof user.dispatchAllowed==='boolean')refresh(user.dispatchAllowed)
+ if(user.role==='admin'||user.dispatchAllowed===true){
+ const initial={chatRooms:[],chatCount:user.chatCount||0,initial204:true}
+ window.chatBadge200?.(initial)
+ window.schedule203?.(initial)
+ }
  window.addEventListener('role199',e=>refresh(!!e.detail))
 })
 
@@ -365,8 +384,9 @@ window.authReady.then(()=>{
  window.faults199=Array.isArray(r.faults199)?r.faults199:[]
  window.dispatchEvent(new Event('faults199'))
  window.news198?.(r.bulletin,r.account)
- window.chatBadge200?.(r)
- window.schedule203?.(r)
+ const menu=r.team?{...r,chatRooms:r.chatRooms||[],chatCount:r.chatCount??window.currentUser?.chatCount??0}:{}
+ window.chatBadge200?.(menu)
+ window.schedule203?.(menu)
  if(!r.team){document.getElementById('incident192')?.remove();window.ack194();return}
  const e=r.notice
  if(!e||e.kind!=='done')return
@@ -467,6 +487,8 @@ function mountNotice198(nav){
  let dlg,btn
  window.closeChat200=()=>{if(location.pathname.endsWith('/workspace.html'))location.replace('index.html')}
  window.chatBadge200=r=>{
+ if(!r.initial204)window.cacheMenu204(!!r.chatRooms,r.chatCount)
+
  if(!r.chatRooms){
  btn?.remove();btn=null;if(location.pathname.endsWith("/workspace.html"))window.closeChat200();return
  }
@@ -499,6 +521,7 @@ function mountNotice198(nav){
  a.insertAdjacentHTML('afterend','<a id="schedule203" href="calendar.html" title="일정 캘린더" aria-label="일정 캘린더"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15l3 3 5-5"/></svg><span>일정</span></a>')
  link=document.getElementById('schedule203');if(here)link.classList.add('active')
  }
+ if(r.initial204)return
  const events=r.calendarAlerts||[],key='cal203:'+r.account+':',ids=new Set(events.map(x=>x.id))
  let zone=document.getElementById('reminder203')
  if(zone)for(const row of [...zone.children])if(!ids.has(row.dataset.event))row.remove()
