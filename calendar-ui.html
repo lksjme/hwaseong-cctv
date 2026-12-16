@@ -1,0 +1,117 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>일정 캘린더</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172e50;font:14px/1.5 system-ui,"Malgun Gothic",sans-serif}button,input,select{font:inherit;color:inherit;border:1px solid #dce4f0;background:white;border-radius:10px;padding:10px 13px;min-width:0}button{cursor:pointer;font-weight:650}button:hover{border-color:#5889e0}button:disabled{opacity:.45;cursor:default}.blue{background:#215ed2;color:white;border-color:#215ed2}header,.row,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{background:white;border-bottom:1px solid #dce6f2;padding:17px 3%}header svg{color:#235fc8;width:30px;height:30px}h1,h2,h3{margin:0;letter-spacing:-.6px}h1{font-size:22px}h2{font-size:21px}h3{font-size:16px}.space{flex:1}main{padding:20px 2.7%;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,24%);gap:18px}section,aside{background:white;border-radius:18px;box-shadow:0 3px 12px #24477807;border:1px solid #dfe7f4;min-width:0;overflow:hidden}nav{padding:18px}small,#msg{font-size:12px;color:#637999}#msg{min-height:18px;padding:0 18px 9px}#msg.bad,#err{color:#c33442}.week,#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.week{background:#f6f9fd;color:#627798;border-top:1px solid #e4ebf5}.week b{text-align:center;padding:10px}.week b:first-child,.day:nth-child(7n+1) strong{color:#db4956}.week b:last-child,.day:nth-child(7n) strong{color:#2467c5}.day{background:white;height:clamp(98px,13vh,175px);padding:6px;border:none;border-top:1px solid #e5ebf4;border-right:1px solid #e5ebf4;border-radius:0;text-align:left;display:flex;align-items:stretch;flex-direction:column;overflow:hidden;gap:3px;font-weight:500}.day:disabled{background:#f4f7fb}.day.on{background:#f1f6ff;box-shadow:inset 0 0 0 2px #3f7ce9}.day:hover{background:#f0f6ff}.day strong{display:grid;place-items:center;width:26px;min-height:26px;font-weight:650}.day.now strong{color:white;background:#225dd0;border-radius:50%}.pill{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:2px 6px;font-size:12px;font-weight:650;border-radius:5px;background:#dbf6ee;color:#087561;flex:none}.work{background:#e3edff;color:#235ab6}.half{background:#fff0d5;color:#9a570e}aside{padding:19px;align-self:start}aside .row{margin:12px 0}#agenda{max-height:49vh;overflow:auto}.event{border:1px solid #dfe8f2;padding:13px;border-radius:13px;margin-bottom:10px;overflow-wrap:anywhere}.event button{font-size:12px;padding:6px 10px}.event strong{display:block;margin:5px 0}.empty{text-align:center;padding:28px 0;color:#6c809a}.note{border-top:1px solid #e5ebf4;margin-top:16px;padding-top:16px;color:#617794;font-size:13px}.note b{color:#2b4c76}.legend{display:flex;gap:6px}.filters{font-size:13px}dialog{width:min(430px,94vw);border:none;padding:21px;border-radius:19px;color:inherit;box-shadow:0 12px 55px #1a356244}dialog::backdrop{background:#14284677;backdrop-filter:blur(3px)}label{display:block;margin:13px 0;font-weight:650}label>*{display:block;width:100%;margin-top:5px;font-weight:400}#err{margin:12px 0;font-size:13px}.danger{color:#b92c45}#summary{padding:14px;background:#f1f6ff;border-radius:12px;color:#29528a;margin:12px 0}.day small{line-height:1.1}
+@media(max-width:870px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}aside{padding:14px}header{padding:12px;gap:6px}h1{font-size:17px}h2{font-size:17px}header svg{width:22px}button,select{padding:8px}nav{padding:12px 10px;gap:5px}.day{height:74px;padding:3px;gap:2px}.day strong{min-height:21px;width:21px;font-size:12px}.day .pill{font-size:10px;padding:1px 2px}.day small{font-size:10px}.week b{padding:6px}.legend{width:100%}.legend .pill{font-size:11px}#msg{padding:0 10px 7px}#agenda{max-height:none}#summary{padding:10px;margin:8px 0}.desktop{display:none}#filter{max-width:90px}#refresh{font-size:12px}}
+</style>
+<header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15l3 3 5-5"/></svg><h1>일정 캘린더</h1><div class="space"></div><button id="alerts" class="desktop" hidden>웹 알림 켜기</button><button id="create" class="blue" disabled>＋ 일정 등록</button><button id="close">닫기</button></header>
+<main><section><nav><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><button id="next" aria-label="다음 달">›</button><button id="today">오늘</button><div class="space"></div><select class="filters" id="filter" aria-label="유형"><option>전체</option><option>휴가자</option><option>업무</option><option>내 일정</option></select><select class="filters" id="team" aria-label="팀"><option>모든 팀</option><option>1팀</option><option>2팀</option><option>3팀</option><option>지원관리팀</option><option>관리자</option></select><div class="legend"><span class="pill">휴가·연차</span><span class="pill half">반차</span><span class="pill work">업무</span></div></nav><div id="msg" role="status">일정 불러오는 중…</div>
+<div class="week"><b>일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b>토</b></div><div id="grid"></div></section>
+<aside><h2 id="selected">선택한 날짜</h2><div id="summary"></div><div id="agenda"></div><button id="add" class="blue" disabled>이 날짜에 등록</button> <button id="refresh">새로고침</button><div class="note"><b>전체 업무방 공유</b><p>일정 등록·변경·취소 내역은 장애관리 권한자 전체에게 공유됩니다.</p><b>오전 9시 알림 · 한국 시간</b><p>시작 전날과 시작 당일에 한 번씩 알려드립니다. 이미 지난 알림은 건너뜁니다.</p></div></aside></main>
+<dialog id="form"><form><h2 id="heading">일정 등록</h2><label>대상자<select id="person"></select></label><label>종류<select id="kind"><option>연차</option><option>오전 반차</option><option>오후 반차</option><option>휴가</option><option>업무</option></select></label><label>시작일<input id="from" type="date" required></label><label>종료일<input id="to" type="date" required></label><div id="work" hidden><label>업무 제목<input id="title" maxlength="100" placeholder="예시 · 월간 현장 점검"></label><label>시작 시간 (선택)<input id="time" type="time"></label></div><small>대상자, 일정 종류와 기간, 업무 제목은 전체 업무방에 공개됩니다. 휴가 사유는 입력하지 않습니다.</small><div id="err"></div><div class="row"><button type="button" id="dismiss">돌아가기</button><div class="space"></div><button type="submit" class="blue" id="save">저장 및 공유</button></div></form></dialog>
+<dialog id="confirm"><h3>일정을 취소할까요?</h3><p>예정 알림이 중단되고 전체 업무방에 취소 내역이 공유됩니다.</p><div class="row"><button id="no">유지</button><button id="yes" class="danger">일정 취소</button></div></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),make=(tag,t,c)=>{const e=document.createElement(tag);e.textContent=t;e.className=c||'';return e}
+const mobile=parent===window,short=()=>innerWidth<=870,pad=n=>('0'+n).slice(-2),kst=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
+let port,serial=0,pending=new Map(),chosen=kst(),data,gen=0,edit=null,busy=false,month=chosen.slice(0,7)
+function api(request){
+ if(!mobile)return parent.api('calendar203',{request})
+ return new Promise((ok,no)=>{const id=++serial;pending.set(id,{ok,no});port.postMessage(JSON.stringify({id,request}))})
+}
+function show(text,bad=false){$('msg').textContent=text;$('msg').className=bad?'bad':''}
+function draw(){
+ const [y,m]=month.split('-').map(Number)
+ $('month').textContent=y+'년 '+m+'월'
+ const offset=new Date(Date.UTC(y,m-1,1)).getUTCDay(),days=new Date(Date.UTC(y,m,0)).getUTCDate()
+ const rows=(data?.month===month?data.items:[]).filter(x=>($('team').selectedIndex===0||x.team===$('team').value)&&[true,x.kind!=='업무',x.kind==='업무',x.mine][$('filter').selectedIndex]).sort((a,b)=>a.time.localeCompare(b.time)||a.person.localeCompare(b.person,'ko'))
+ $('grid').replaceChildren()
+ const at=d=>rows.filter(x=>x.start<=d&&x.end>=d)
+ const cls=x=>'pill'+(x.kind==='업무'?' work':x.kind.includes('반차')?' half':'')
+ const label=x=>x.kind==='업무'?x.title:x.person+(short()?'':' · '+x.kind)
+ for(let i=0;i<Math.ceil((offset+days)/7)*7;i++){
+ const n=i-offset+1,d=month+'-'+pad(n),b=make('button','','day'+(d===chosen?' on':'')+(d===kst()?' now':''))
+ if(n<1||n>days)b.disabled=true
+ else{
+ b.append(make('strong',n));const events=at(d)
+ b.onclick=()=>{chosen=d;draw()}
+ const limit=short()?2:innerHeight>900?3:2
+ for(const x of events.slice(0,limit))b.append(make('span',label(x),cls(x)))
+ if(events.length>limit)b.append(make('small','+'+(events.length-limit)+'건'))
+ b.setAttribute('aria-label',d+' 일정 '+events.length+'건')
+ }
+ $('grid').append(b)
+ }
+ $('selected').textContent=m+'월 '+Number(chosen.slice(-2))+'일 · '+'일월화수목금토'[new Date(chosen).getUTCDay()]+'요일'
+ const events=at(chosen),leave=events.filter(x=>x.kind!=='업무')
+ $('summary').textContent='휴가자 '+new Set(leave.map(x=>x.personKey)).size+'명　·　업무 '+(events.length-leave.length)+'건'
+ $('agenda').replaceChildren()
+ if(!events.length)$('agenda').append(make('div','등록된 일정이 없습니다.','empty'))
+ for(const x of events){
+ const block=make('div','','event'),r=make('div','','row')
+ r.append(make('span',x.kind,cls(x)),make('small',x.team+' · '+x.person))
+ block.append(r,make('strong',x.title||x.person+' '+x.kind),make('small',x.start+(x.start!==x.end?' ~ '+x.end:'')+' '+x.time))
+ if(x.can){
+ const actions=make('div','','row'),a=make('button','수정'),c=make('button','일정 취소','danger')
+ a.onclick=()=>openForm(x);c.onclick=()=>{if(busy)return;$('confirm').showModal();$('yes').onclick=()=>{$('confirm').close();write({op:'cancel',id:x.id,rev:x.rev})}}
+ actions.append(a,c);block.append(actions)}
+ $('agenda').append(block)
+ }
+}
+async function load(note=''){
+ const v=++gen;$('create').disabled=$('add').disabled=true;show('일정 확인 중…')
+ draw()
+ try{
+ const r=await api({op:'list',month});if(v!==gen)return
+ if(!r.items||!r.me)throw Error('서버 버전과 권한을 확인하세요.')
+ data=r;draw();$('create').disabled=$('add').disabled=false
+ const absent=!r.ready?'관리자가 setupCalendar203을 실행해야 예약 알림이 작동합니다.':''
+ show([note,absent].filter(Boolean).join(' · ')||'한국 시간 기준 · 날짜를 선택해 상세 일정을 확인하세요.',!!absent)
+ }catch(e){if(v===gen){data=null;draw();show(e.message,true)}}
+}
+function navigate(d){if(busy)return;chosen=d;month=d.slice(0,7);load()}
+for(const [k,n] of [['prev',-1],['next',1]])$(k).onclick=()=>navigate(new Date(Date.UTC(+month.slice(0,4),+month.slice(-2)-1+n,1)).toISOString().slice(0,10))
+$('today').onclick=()=>navigate(kst());$('filter').onchange=$('team').onchange=draw
+$('refresh').onclick=()=>load();$('no').onclick=()=>$('confirm').close()
+function adjust(){
+ const work=$('kind').value==='업무',half=$('kind').value.includes('반차')
+ $('work').hidden=!work;$('title').required=work;$('to').disabled=half
+ if(half||$('to').value<$('from').value)$('to').value=$('from').value
+ $('to').min=$('from').value
+}
+$('kind').onchange=$('from').onchange=adjust
+function openForm(x){
+ if(!data||busy)return
+ edit=x||{id:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),rev:0}
+ $('person').replaceChildren()
+ for(const p of data.people)$('person').append(new Option(p.team+' · '+p.name,p.key))
+ $('person').value=x?.personKey||data.me;$('person').disabled=!data.manager
+ $('kind').value=x?.kind||'연차';$('from').value=x?.start||chosen;$('to').value=x?.end||chosen;$('title').value=x?.title||'';$('time').value=x?.time||''
+ $('err').textContent='';$('heading').textContent=x?'일정 수정':'일정 등록';adjust();$('form').showModal()
+}
+$('add').onclick=$('create').onclick=()=>openForm(null)
+$('dismiss').onclick=()=>$('form').close()
+$('form').oncancel=e=>{if(busy)e.preventDefault()}
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ write({op:'save',id:edit.id,rev:edit.rev,kind:$('kind').value,personKey:$('person').value,start:$('from').value,end:$('to').value,time:$('time').value,title:$('title').value})
+}
+async function write(q){
+ if(busy)return
+ busy=$('save').disabled=$('dismiss').disabled=true;$('err').textContent='저장 중…'
+ try{const r=await api(q);if(!r.ok)throw Error('저장을 확인하세요.')
+ $('form').close()
+ if(q.start){chosen=q.start;month=chosen.slice(0,7)}
+ await load(r.duplicate?'이미 등록된 일정입니다.':r.shared?'저장 및 공유 완료 · 남은 알림 '+r.remaining+'회':'저장 완료 · 전체방 공유 실패')
+ }catch(e){if($('form').open)$('err').textContent=e.message;else show(e.message,true)}
+ finally{busy=$('save').disabled=$('dismiss').disabled=false}
+}
+$('close').onclick=()=>{if(mobile)port?.postMessage(JSON.stringify({request:{op:'close'}}));else parent.location.href='index.html'}
+if(mobile)window.addEventListener('message',e=>{if(port||!e.ports.length)return;port=e.ports[0];port.onmessage=e=>{const {args:[id,r]}=JSON.parse(e.data),p=pending.get(id);if(p){pending.delete(id);r.error?p.no(Error(r.error)):p.ok(r)}};load()})
+else{
+ const d=parent.calendarDate203
+ if(d&&/^\d{4}-\d\d-\d\d$/.test(d)){chosen=d;month=d.slice(0,7)}
+ load()
+ if(window.Notification&&Notification.permission==='default'){$('alerts').hidden=false;$('alerts').onclick=async()=>{const p=await Notification.requestPermission();$('alerts').hidden=p==='granted';show(p==='granted'?'브라우저 알림이 켜졌습니다.':'브라우저에서 알림을 허용해 주세요.')}}
+}
+setInterval(()=>{if(data&&!document.hidden&&!busy&&!$('form').open&&!$('confirm').open)load()},90000)
+</script></html>

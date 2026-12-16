@@ -356,7 +356,8 @@ window.authReady.then(()=>{
  document.getElementById('done194')?.remove()
  }
  async function pulse(){
- if(running||document.hidden||!window.currentUser)return
+ const utc203=new Date()
+ if(running||(document.hidden&&!(utc203.getUTCHours()===0&&utc203.getUTCMinutes()<3))||!window.currentUser)return
  running=true
  try{
  const r=await window.api('pulse194')
@@ -364,6 +365,8 @@ window.authReady.then(()=>{
  window.faults199=Array.isArray(r.faults199)?r.faults199:[]
  window.dispatchEvent(new Event('faults199'))
  window.news198?.(r.bulletin,r.account)
+ window.chatBadge200?.(r)
+ window.schedule203?.(r)
  if(!r.team){document.getElementById('incident192')?.remove();window.ack194();return}
  const e=r.notice
  if(!e||e.kind!=='done')return
@@ -457,4 +460,61 @@ function mountNotice198(nav){
  }
  bell.onclick=e=>{e.preventDefault();list()}
 }
+
+
+
+;(()=>{
+ let dlg,btn
+ window.closeChat200=()=>{if(location.pathname.endsWith('/workspace.html'))location.replace('index.html')}
+ window.chatBadge200=r=>{
+ if(!r.chatRooms){
+ btn?.remove();btn=null;if(location.pathname.endsWith("/workspace.html"))window.closeChat200();return
+ }
+ if(!btn?.isConnected){
+ const anchor=document.getElementById('bell198')
+ if(!anchor)return
+ anchor.insertAdjacentHTML('afterend','<a href="workspace.html" id="chat200" title="업무 채팅" aria-label="업무 채팅" style="position:relative"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6q0-3 3-3h12q3 0 3 3v10q0 3-3 3H9l-5 3v-4q-1-1-1-3zM8 9h8M8 13h5"/></svg><span>업무 채팅</span><b hidden style="position:absolute;right:-4px;top:-4px;border-radius:15px;padding:3px 5px;background:#e33b50;color:white;font:700 11px Arial"></b></a>')
+ btn=document.getElementById('chat200')
+ if(location.pathname.endsWith('/workspace.html'))btn.classList.add('active')
+ }
+ const badge=btn.querySelector('b')
+ badge.hidden=!r.chatCount;badge.style.display=r.chatCount?'inline-flex':'none';badge.style.alignItems='center';badge.style.gap='2px'
+ badge.innerHTML='<svg style="width:11px;height:11px;stroke:white;fill:none;stroke-width:2" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7M10 20q2 2 4 0M12 2v1"/></svg>'
+ badge.append(document.createTextNode(r.chatCount>99?'99+':String(r.chatCount)))
+ btn.title='업무 채팅 · 미확인 '+r.chatCount+'건'
+ }
+ window.addEventListener('permissions192',e=>{if(!e.detail.dispatchAllowed)window.chatBadge200({})})
+ 
+})()
+
+
+
+;(()=>{
+ const here=location.pathname.endsWith('/calendar.html')
+ window.schedule203=r=>{
+ let link=document.getElementById('schedule203')
+ if(!r.chatRooms){link?.remove();document.getElementById('reminder203')?.remove();if(here)location.replace('index.html');return}
+ const a=document.getElementById('bell198')
+ if(!link&&a){
+ a.insertAdjacentHTML('afterend','<a id="schedule203" href="calendar.html" title="일정 캘린더" aria-label="일정 캘린더"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15l3 3 5-5"/></svg><span>일정</span></a>')
+ link=document.getElementById('schedule203');if(here)link.classList.add('active')
+ }
+ const events=r.calendarAlerts||[],key='cal203:'+r.account+':',ids=new Set(events.map(x=>x.id))
+ let zone=document.getElementById('reminder203')
+ if(zone)for(const row of [...zone.children])if(!ids.has(row.dataset.event))row.remove()
+ for(const e of events){
+ const path='calendar.html?day='+encodeURIComponent(e.day),text=e.lead?'내일 일정이 있습니다.':'오늘 일정이 있습니다.'
+ if(localStorage.getItem(key+e.id))continue
+ localStorage.setItem(key+e.id,'1')
+ if(!zone){zone=document.createElement('div');zone.id='reminder203';zone.style.cssText='position:fixed;right:18px;top:18px;z-index:2147483646;max-height:55vh;overflow:auto;width:min(338px,80vw)';document.body.append(zone)}
+ const row=document.createElement('div');row.dataset.event=e.id
+ row.style.cssText='background:#16355e;color:white;padding:16px;margin-bottom:6px;display:flex;align-items:center;border-radius:15px;gap:10px;box-shadow:0 6px 16px #213c622b'
+ const b=document.createElement('a');b.href=path;b.style.cssText='flex:1;font:600 14px system-ui;color:white;text-decoration:none';b.textContent='일정 알림 · '+text+'  ›'
+ const x=document.createElement('button');x.textContent='×';x.style.cssText='border:0;background:none;color:white;font:20px system-ui;cursor:pointer';x.onclick=()=>row.remove();row.append(b,x);zone.append(row)
+ if(window.Notification&&Notification.permission==='granted')try{
+ const n=new Notification('일정 알림',{body:text,tag:e.id});n.onclick=()=>{window.focus();location.href=path;n.close()}
+ }catch{}
+ }
+ }
+})()
 
