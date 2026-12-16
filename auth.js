@@ -336,6 +336,14 @@ window.addEventListener('DOMContentLoaded',async()=>{
 ;window.authReady.then(async user=>{
  const nav=document.querySelector('.app-rail,.rail');if(!nav)return
  mountNotice198(nav)
+ function controls205(ok){
+ for(const id of ['bell198','split198']){
+ const el=document.getElementById(id)
+ if(el){if(ok)el.style.removeProperty('display');else el.style.setProperty('display','none','important')}
+ }
+ if(!ok)window.closeNotice205?.()
+ }
+ controls205(user.role==='admin'||user.dispatchAllowed===true)
  const style=document.createElement('style');style.textContent='#incident192{color:white!important;background:linear-gradient(140deg,#ff8a41,#ed4636)!important;box-shadow:0 4px 12px #ed563438}#incident192.active{outline:3px solid #ffd4b9;outline-offset:2px}';document.head.append(style)
  let generation=0
  async function refresh(known){
@@ -343,6 +351,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  const here=location.pathname.endsWith('/dispatch.html')
  const ok=user.role==='admin'||(known??await window.api('dispatchAccess191').then(r=>r.allowed===true).catch(()=>false))
  if(g!==generation)return
+ controls205(ok)
  const old=document.getElementById('incident192')
  if(!ok){old?.remove();return}
  const anchor=document.getElementById('split198')
@@ -424,7 +433,8 @@ function mountNotice198(nav){
  let ver=0
  $('header button').onclick=()=>dialog.close()
  dialog.onclose=()=>{ver++;main.replaceChildren()}
- function show(html){main.innerHTML=html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
+ window.closeNotice205=()=>{ver++;dialog.close();main.replaceChildren()}
+ function show(html){if(bell.style.display==='none')return;main.innerHTML=html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
  function fail(e){show('<article>'+esc(e.message)+'</article><button>목록으로</button>');$('main button').onclick=()=>list()}
  function count(x){if(!x)return;badge.hidden=!x.count;badge.textContent=x.count;bell.title='공지사항 · 미확인 '+x.count+'건'}
  window.news198=(x,account)=>{
