@@ -103,15 +103,15 @@ window.api=async(action,values={})=>{
 window.addEventListener('pageshow',e=>{if(e.persisted&&((active&&(read()!==token||expires(token)<=Date.now()))||(!active&&read()))){document.head.append(shield);location.reload()}});
 function memberPanel(nav,count){
  const icon=document.createElement('button');
- icon.type='button';icon.title='회원관리';icon.setAttribute('aria-label','회원관리');
+ icon.type='button';icon.title='인원관리';icon.id='members194';icon.setAttribute('aria-label','인원관리');
  icon.style.cssText='flex:none;position:relative;width:38px;height:38px;padding:8px;display:grid;place-items:center;color:#2269cd;background:#edf5ff;border:0;border-radius:12px;cursor:pointer';
  icon.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg><b style="position:absolute;right:-3px;top:-5px;background:#e53552;color:white;border-radius:14px;font:bold 11px/18px sans-serif;min-width:18px"></b>';
  nav.append(icon);const fit=()=>{nav.style.overflowY=nav.scrollHeight>nav.clientHeight+1?'auto':'visible'};window.addEventListener('resize',fit);requestAnimationFrame(fit);
  const badge=icon.querySelector('b');
- function update(n){try{if(read()===token)sessionStorage.setItem(metaKey,JSON.stringify({role:'admin',pending:n}))}catch{}badge.hidden=!n;badge.textContent=n>99?'99+':n;icon.title='회원관리 · 승인 대기 '+n+'명'}
+ function update(n){try{if(read()===token)sessionStorage.setItem(metaKey,JSON.stringify({role:'admin',pending:n}))}catch{}badge.hidden=!n;badge.textContent=n>99?'99+':n;icon.title='인원관리 · 승인 대기 '+n+'명'}
  update(count);
  const dialog=document.createElement('dialog');
- dialog.id='hc-members';dialog.setAttribute('aria-label','회원관리');
+ dialog.id='hc-members';dialog.setAttribute('aria-label','인원관리');
  dialog.innerHTML=`<style>
  #hc-members{margin:auto;padding:0;border:0;border-radius:20px;width:min(640px,94vw);max-height:84vh;background:white;color:#1a314e;box-shadow:0 20px 80px #10294640;font:14px/1.5 "Malgun Gothic",sans-serif}
  #hc-members::backdrop{background:#10233f70}
@@ -126,7 +126,7 @@ function memberPanel(nav,count){
  #hc-members article{padding:15px 20px;border-bottom:1px solid #edf1f7}
  #hc-members small{display:block;color:#617591;font-size:12px}
  #hc-members output{display:block;margin-top:12px;color:#2462ad;font-size:13px}
- </style><section><div class="line"><strong>회원관리</strong><button>새로고침</button><button aria-label="닫기">✕</button></div>
+ </style><section><div class="line"><strong>인원관리</strong><button>새로고침</button><button aria-label="닫기">✕</button></div>
  <div class="line" style="margin-top:16px"><input type="search" placeholder="이름 또는 이메일 검색" aria-label="회원 검색"><select aria-label="상태 필터"><option value="">전체 상태</option></select></div><output aria-live="polite"></output></section><div class="users"></div>`;
  document.body.append(dialog);
  const [refresh,close]=dialog.querySelectorAll('button'),find=s=>dialog.querySelector(s);
@@ -139,7 +139,7 @@ function memberPanel(nav,count){
  list.replaceChildren();
  const q=search.value.trim().toLowerCase();
  const matches=users.filter(u=>(!filter.value||filter.value===u.status)&&(u.name+' '+u.email).toLowerCase().includes(q));
- note.textContent='승인 대기 '+users.filter(u=>u.status==='pending').length+'명  ·  검색 결과 '+matches.length+'명';
+ note.textContent='접속 중 '+users.filter(u=>u.online).length+'명 · 승인 대기 '+users.filter(u=>u.status==='pending').length+'명  ·  검색 결과 '+matches.length+'명';
  for(const u of matches){
  const row=document.createElement('article');row.className='line';
  const name=document.createElement('div');name.style.cssText='flex:1;min-width:140px;overflow-wrap:anywhere;font-weight:600';
@@ -148,6 +148,20 @@ function memberPanel(nav,count){
  const state=document.createElement('span');state.textContent=labels[u.status]||'확인 필요';
  state.style.cssText='font-size:12px;margin-right:6px;color:'+({admin:'#285db0',approved:'#008462',pending:'#a85a00'}[u.status]||'#af364c');
  row.append(name,state);
+ const online=document.createElement('small')
+ online.textContent=u.online?'● 접속 중 · '+u.online:'최근 접속 신호 없음'
+ online.style.color=u.online?'#00826c':'#70849a';name.append(online)
+ if(u.status==='approved'&&typeof u.team194==='string'){
+ const select=document.createElement('select');select.setAttribute('aria-label',u.email+' 업무 권한')
+ for(const [id,title] of [['','기본권한'],['1팀','현장 1팀'],['2팀','현장 2팀'],['3팀','현장 3팀'],['지원관리팀','모든 장애권한 · 지원관리팀']]){
+ select.add(new Option(title,id,false,u.team194===id))
+ }
+ select.onchange=()=>{
+ if(!busy&&confirm(u.email+' 계정을 '+select.selectedOptions[0].text+'으로 변경할까요?'))load({email:u.email,previous:u.team194,team:select.value},'permissions194')
+ else select.value=u.team194
+ }
+ row.append(select)
+ }
  function action(title,status){
  const b=document.createElement('button');b.textContent=title;b.className=status==='approved'?'primary':'danger';
  b.onclick=()=>{if(!busy&&confirm(u.email+' 계정을 '+title+' 처리할까요?'))load({email:u.email,previous:u.status,status})};
@@ -182,6 +196,7 @@ function memberPanel(nav,count){
  }catch(e){note.textContent=e.message+' · 새로고침해 주세요.'}
  finally{busy=false;refresh.disabled=filter.disabled=search.disabled=false}
  }
+ setInterval(()=>{if(dialog.open&&!busy&&!document.hidden&&document.activeElement?.tagName!=='SELECT')load()},45000)
  icon.onclick=()=>{filter.value=search.value='';dialog.showModal();load()};
  close.onclick=()=>dialog.close();refresh.onclick=()=>load();filter.onchange=search.oninput=render;
  setInterval(async()=>{if(active&&!document.hidden&&!dialog.open&&!busy)try{const r=await window.api('login');if(r.role!=='admin')exit();else update(r.pending)}catch{}},120000);
@@ -261,7 +276,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  if(user.role==='success'){
  const edit=document.querySelector('#editBtn');if(edit)edit.style.setProperty('display','none','important');
  }
- if(nav&&user.role==='admin'&&typeof user.pending==='number')memberPanel(nav,user.pending);
+ if(nav&&user.role==='admin')memberPanel(nav,Number(user.pending)||0);
  if(nav&&user.role==='admin'){
  const gear=document.createElement('a');gear.href='settings.html';gear.title='환경설정';gear.setAttribute('aria-label','환경설정');
  if(location.pathname.endsWith('/settings.html'))gear.className='active';
@@ -312,7 +327,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  const old=document.getElementById('incident192')
  if(!ok){old?.remove();return}
  const anchor=nav.querySelector('a[aria-label="자산관리"],a[href*="list.html"]')
- if(!old&&anchor)anchor.insertAdjacentHTML('afterend','<a href="dispatch.html?v=193" id="incident192" aria-label="장애관리" title="장애관리"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17v-6a8 8 0 0 1 16 0v6M2 17h20v4H2zM12 7v4M12 14v.2"/></svg><span>장애관리</span></a>')
+ if(!old&&anchor)anchor.insertAdjacentHTML('afterend','<a href="dispatch.html?v=194" id="incident192" aria-label="장애관리" title="장애관리"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17v-6a8 8 0 0 1 16 0v6M2 17h20v4H2zM12 7v4M12 14v.2"/></svg><span>장애관리</span></a>')
  if(here)document.getElementById('incident192')?.classList.add('active')
  }
  window.addEventListener('permissions192',e=>{
@@ -322,4 +337,39 @@ window.addEventListener('DOMContentLoaded',async()=>{
  refresh()
  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+})
+
+;const css194=document.createElement('style')
+css194.textContent='@keyframes bell194{0%,40%,100%{transform:rotate(0)}8%,24%{transform:rotate(15deg)}16%,32%{transform:rotate(-15deg)}}#incident192.unread194 svg{animation:bell194 1.8s infinite}#incident192.unread194:after{content:"";position:absolute;right:0;top:0;width:11px;height:11px;background:#d9233d;border-radius:50%;border:2px solid white}@media(prefers-reduced-motion:reduce){#incident192.unread194 svg{animation:none}}#done194{position:fixed;bottom:18px;left:78px;z-index:100001;text-decoration:none;padding:13px 17px;background:#153758;color:white;border-radius:12px;box-shadow:0 6px 20px #20335636;font:600 13px sans-serif}'
+document.head.append(css194)
+window.authReady.then(()=>{
+ let running=false,last,key
+ window.ack194=()=>{
+ if(last&&key)localStorage.setItem(key,last.id)
+ const target194=document.getElementById('incident192');if(target194){target194.classList.remove('unread194');target194.onclick=null;target194.title='장애관리'}
+ document.getElementById('done194')?.remove()
+ }
+ async function pulse(){
+ if(running||document.hidden||!window.currentUser)return
+ running=true
+ try{
+ const r=await window.api('pulse194')
+ if(!r.team){document.getElementById('incident192')?.remove();window.ack194();return}
+ const e=r.notice
+ if(!e||e.kind!=='done')return
+ last=e;key='completed194:'+r.account
+ const icon=document.getElementById('incident192')
+ if(localStorage.getItem(key)===e.id){window.ack194();return}
+ if(icon){
+ icon.classList.add('unread194')
+ icon.title='새 처리완료 내역 확인'
+ icon.onclick=ev=>{ev.preventDefault();window.ack194();location.href='dispatch.html?v=194&done='+Date.now()+'#history'}
+ }
+ let a=document.getElementById('done194')
+ if(!a){a=document.createElement('a');a.id='done194';a.href='dispatch.html?v=194#history';document.body.append(a)}
+ a.textContent='장애 처리완료 · '+new Date(e.time).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'  이력 보기 ›'
+ a.onclick=ev=>{ev.preventDefault();window.ack194();location.href='dispatch.html?v=194&done='+Date.now()+'#history'}
+ }catch{}finally{running=false}
+ }
+ pulse();setInterval(pulse,30000);document.addEventListener('visibilitychange',pulse)
 })
