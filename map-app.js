@@ -4,7 +4,7 @@
     // 1. 기본 설정
     const map = new kakao.maps.Map(document.getElementById('map'), { center: new kakao.maps.LatLng(lightOptions.lat??37.1995, lightOptions.lng??126.8312), level: lightOptions.level||4 });
     const clusterer=new kakao.maps.MarkerClusterer({map,averageCenter:true,minLevel:lightOptions.cluster||6,gridSize:65,minClusterSize:2,texts:n=>'<span class="cluster-count">'+n.toLocaleString()+'</span><span class="cluster-caption">CCTV</span>',styles:[{width:'54px',height:'54px',background:'linear-gradient(145deg,#2487eb,#155bc5)',color:'#fff',border:'3px solid #ffffff',borderRadius:'18px',textAlign:'center',lineHeight:'normal',fontSize:'12px',fontWeight:'700',boxShadow:'0 0 0 5px #2276d52b,0 4px 12px #12366055'}]});
-    let visibleAssetMarkers=[];
+    let visibleAssetMarkers=[],last214=null;
     const norm199=x=>String(x||'').replace(/\s/g,'').toLowerCase()
     let active199=new Map(),faultSites199=new Set()
     function update199(){
@@ -12,7 +12,7 @@
       const next=new Set()
       if(codes.size)for(const [id,keys] of active199)if(keys.some(k=>codes.has(k)))next.add(id)
       const previous=faultSites199;faultSites199=next
-      for(const m of markers)if(previous.has(m.mgmtId)!==next.has(m.mgmtId)&&!areaSelected.has(m.mgmtId))
+      for(const m of markers)if(previous.has(m.mgmtId)!==next.has(m.mgmtId)&&m.marker!==last214&&!areaSelected.has(m.mgmtId))
         m.marker.setImage(cctvMarkerImage(next.has(m.mgmtId)?'fault':m.isDone==='준공'))
     }
     window.addEventListener('faults199',update199)
@@ -20,8 +20,8 @@
 
     function applyMarkerVisibility(items){
       visibleAssetMarkers=items;clusterer.clear();markers.forEach(item=>item.marker.setMap(null));
-      markers.forEach(m=>m.marker.setImage(areaSelected.has(m.mgmtId)?selectedMarkerImage():cctvMarkerImage(faultSites199.has(m.mgmtId)?'fault':m.isDone==='준공')));
-      if(isEditMode)items.forEach(marker=>marker.setMap(map));else{const selectedMarkers=new Set(markers.filter(m=>areaSelected.has(m.mgmtId)).map(m=>m.marker));clusterer.addMarkers(items.filter(m=>!selectedMarkers.has(m)));items.filter(m=>selectedMarkers.has(m)).forEach(m=>m.setMap(map));}
+      markers.forEach(m=>m.marker.setImage(image214(m)));
+      if(isEditMode)items.forEach(marker=>marker.setMap(map));else{const selectedMarkers=new Set(markers.filter(m=>m.marker===last214||areaSelected.has(m.mgmtId)).map(m=>m.marker));clusterer.addMarkers(items.filter(m=>!selectedMarkers.has(m)));items.filter(m=>selectedMarkers.has(m)).forEach(m=>m.setMap(map));}
     }
     const geocoder = new kakao.maps.services.Geocoder();
     const rv = new kakao.maps.Roadview(document.getElementById('roadview'));
@@ -688,9 +688,27 @@ function escapeHTML(value) {
 const cctvImageCache={};
 function cctvMarkerImage(done){
  if(cctvImageCache[String(done)])return cctvImageCache[String(done)];
- const stroke=done==='fault'?'#fff':done?'#475569':'#b7791f';
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="7" fill="${done==='fault'?'#d92742':'white'}" fill-opacity=".96"  stroke="#cbd5e1"/><g stroke="${stroke}" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10l11-2 2 6-11 2zM12 16v4h7M20 10l2-1v5l-2-1"/></g></svg>`;
- return cctvImageCache[String(done)]=new kakao.maps.MarkerImage('data:image/svg+xml;base64,'+btoa(svg),new kakao.maps.Size(26,26),{offset:new kakao.maps.Point(13,13)});
+ const selected=done==='last',color=selected?'#8b38da':done==='fault'?'#da3046':done?'#3266ca':'#db8425'
+ const size=selected?40:24
+ const halo=selected?'<circle cx="12" cy="12" r="12" fill="#963aff" opacity=".27"/>':''
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24">'+halo+'<g transform="'+(selected?'translate(2.4 2.4) scale(.8)':'translate(0 0)')+'"><rect x="2" y="2" width="20" height="20" rx="5" fill="'+color+'" stroke="white" stroke-width="2"/><g transform="translate(5 5) scale(.5833)"><path d="M2 8l15-4 3 9-15 4z" fill="white"/><path d="M10 16l2 4h8v-4" stroke="white" stroke-width="2.5" fill="none"/></g></g></svg>'
+ return cctvImageCache[String(done)]=new kakao.maps.MarkerImage('data:image/svg+xml;base64,'+btoa(svg),new kakao.maps.Size(size,size),{offset:new kakao.maps.Point(size/2,size/2)})
+}
+function image214(m){
+ if(areaSelected.has(m.mgmtId))return selectedMarkerImage()
+ return cctvMarkerImage(m.marker===last214?'last':faultSites199.has(m.mgmtId)?'fault':m.isDone==='준공')
+}
+function highlight214(marker){
+ if(last214===marker)return
+ const previous=markers.find(m=>m.marker===last214),next=markers.find(m=>m.marker===marker)
+ if(!next)return
+ last214=marker
+ if(previous){
+  previous.marker.setImage(image214(previous));previous.marker.setZIndex(0)
+  if(!isEditMode&&!areaSelected.has(previous.mgmtId)&&visibleAssetMarkers.includes(previous.marker))clusterer.addMarker(previous.marker)
+ }
+ if(!isEditMode&&!areaSelected.has(next.mgmtId))clusterer.removeMarker(marker)
+ marker.setImage(image214(next));marker.setZIndex(8);marker.setMap(map)
 }
 function openRV(panoId,position,fullscreen=false) {
  const panel=document.getElementById('roadview-container'); panel.style.display='block';
@@ -897,7 +915,7 @@ function poleSVG(s){
 }
 function closeFacility(){facilityVersion++;facilityItem=null;facilityPano=null;document.getElementById('facility-panel').hidden=true;}
 function openFacility(item){
- if(measureMode||areaMode)return;facilityItem=item;const version=++facilityVersion;const panel=document.getElementById('facility-panel');panel.hidden=false;infowindow.close();
+ if(measureMode||areaMode)return;highlight214(item.marker);facilityItem=item;const version=++facilityVersion;const panel=document.getElementById('facility-panel');panel.hidden=false;infowindow.close();
  document.getElementById('facility-id').textContent=item.mgmtId;document.getElementById('facility-name').textContent=item.name;document.getElementById('facility-summary').textContent='자산정보를 불러오는 중…';document.getElementById('facility-pole').replaceChildren();
  getFacilityAssets().then(data=>{if(version!==facilityVersion)return;const s=summarizeFacility(data,item.mgmtId),el=document.getElementById('facility-summary');el.innerHTML='<div><small>고정카메라</small><b>'+s.fixed+'대</b></div><div><small>회전카메라</small><b>'+s.ptz+'대</b></div><div><small>비상벨</small><b class="'+(s.bell==='설치'?'bell-installed':'bell-unknown')+'">'+s.bell+'</b></div>';
  if(s.fish||s.other){const extra=document.createElement('p');extra.className='facility-extra';extra.textContent=[s.fish?'어안카메라 '+s.fish+'대':'',s.other?'기타/미분류 '+s.other+'대':''].filter(Boolean).join(' · ');el.append(extra);}
