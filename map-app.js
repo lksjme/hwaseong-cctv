@@ -512,7 +512,18 @@ function finishDistance(){if(draft?.kind==='distance')saveMeasurement();}
 function clearMeasurements(){clearDraft();measurements.forEach(x=>{x.shape.setMap(null);x.label.setMap(null);});measurements.clear();updateMeasureHint();}
 kakao.maps.event.addListener(map,'click',measureClick);
 kakao.maps.event.addListener(map,'mousemove',measureMove);
-kakao.maps.event.addListener(map,'rightclick',finishDistance);
+kakao.maps.event.addListener(map,'rightclick',e=>{
+ if(measureMode||draft){finishDistance();return}
+ if(isEditMode||isRvMode||areaMode)return
+ clearParcel();const ver=parcelVersion,p=e.latLng
+ showMapLoadStatus('선택한 위치의 주소 조회 중…')
+ new kakao.maps.services.Geocoder().coord2Address(p.getLng(),p.getLat(),(rows,status)=>{
+ if(ver!==parcelVersion)return
+ const r=rows?.[0],address=r?.address?.address_name
+ if(status!=='OK'||!address){showMapLoadStatus('이 위치에는 지번 주소가 없습니다.');return}
+ moveToAddr(p.getLat(),p.getLng(),{address,pnu:kakaoLotId(r.address),picked:true})
+ })
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&measureMode)setMeasureMode(null);});
 function kakaoLotId(a){
  if(!a)return '';
@@ -552,20 +563,29 @@ function quickLookup(k,query,emit){
 
 
 let unifiedSearchVersion=0,refreshSearchFilter=null;
-const boundaryCache=new Map();
-async function getBoundary(p){
- const key=p.pnu||p.address,hit=boundaryCache.get(key);
- if(hit&&Date.now()-hit.time<300000)return hit.data;
- let data;
- try{data=await api('parcelBoundary',{pnu:p.pnu||'',address:p.address||''});}
- catch(e){
-  if(!p.pnu||!p.address||!String(e.message).includes('경계를 찾을 수 없습니다'))throw e;
-  data=await api('parcelBoundary',{pnu:'',address:p.address});
- }
+const boundaryCache=new Map(),inFlight206=new Map()
+function parcelLog206(timing){console.debug('[필지 ms]',timing)}
+function getBoundary(p){
+ const key=p.pnu||String(p.address||'').replace(/\s+/g,'')
+ if(!key)return Promise.reject(Error('지번 정보 없음'))
+ const hit=boundaryCache.get(key)
+ if(hit&&Date.now()-hit.time<300000){parcelLog206({cache:true});return Promise.resolve(hit.data)}
+ if(inFlight206.has(key))return inFlight206.get(key)
+ const start=performance.now()
+ const task=api('parcelBoundary',{pnu:p.pnu||'',address:p.address||''}).then(data=>{
+ parcelLog206({requestResponseMs:performance.now()-start,...data.timing})
  if(data?.features?.length){if(boundaryCache.size>=25)boundaryCache.delete(boundaryCache.keys().next().value);boundaryCache.set(key,{data,time:Date.now()})}
- return data;
+ return data
+ }).finally(()=>inFlight206.delete(key))
+ inFlight206.set(key,task);return task
 }
-function unifiedSearch(){
+function warm206(items,query){
+ const norm=x=>String(x||'').replace(/\s/g,'')
+ const exact=items.filter(x=>norm(x.address)===norm(query)||norm(x.title)===norm(query))
+ const row=items.length===1?items[0]:exact.length===1?exact[0]:null
+ if(row)getBoundary(row).catch(()=>{})
+}
+function unifiedSearch(){clearParcel();
  const q=document.getElementById('unified-query').value.trim(),out=document.getElementById('unified-results'),version=++unifiedSearchVersion;
  out.replaceChildren();out.scrollTop=0;refreshSearchFilter=null;if(!q)return;
  const norm=v=>String(v??'').toLowerCase().replace(/\s+/g,''),needle=norm(q);
@@ -615,10 +635,10 @@ function unifiedSearch(){
   if(kind==='address'&&!items.length&&q.length>=2){
    api('parcelSearch',{query:q}).then(data=>{
     if(version!==unifiedSearchVersion)return;
-    rows.address=data.map(r=>({...r,title:r.address,sub:r.road||''}));draw();
+    warm206(data,q);rows.address=data.map(r=>({...r,title:r.address,sub:r.road||''}));draw();
    }).catch(()=>{if(version===unifiedSearchVersion){rows.address=[];failed.address=true;draw()}});return;
   }
-  rows[kind]=items;failed[kind]=err;draw();
+  if(kind==='address')warm206(items,q);rows[kind]=items;failed[kind]=err;draw();
  });
 }
 
@@ -751,14 +771,17 @@ function clearParcel(){parcelVersion++;parcelShapes.forEach(x=>x.setMap(null));p
 async function moveToAddr(y,x,parcel={}){
  const version=++parcelVersion;parcelShapes.forEach(x=>x.setMap(null));parcelShapes=[];
  if(searchCircle){searchCircle.setMap(null);searchCircle=null;}
- const pos=new kakao.maps.LatLng(Number(y),Number(x));map.setCenter(pos);map.setLevel(3);
- showMapLoadStatus('필지 경계를 조회하는 중…');
- try{const data=await getBoundary(parcel);if(version!==parcelVersion)return;
+ const pressed=performance.now(),request=getBoundary(parcel)
+ const pos=new kakao.maps.LatLng(Number(y),Number(x));if(!parcel.picked){map.setCenter(pos);map.setLevel(3)}
+ showMapLoadStatus((parcel.address||'')+' · 필지 조회 중…');
+ try{const data=await request;if(version!==parcelVersion)return;const convert=performance.now(),paths=[];
  const bounds=new kakao.maps.LatLngBounds();for(const f of data.features||[]){const g=f.geometry;if(!['Polygon','MultiPolygon'].includes(g?.type))throw Error('지원하지 않는 경계 형식');
  const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
- for(const poly of polys){const path=poly.map(ring=>ring.map(([lng,lat])=>{if(!Number.isFinite(lng)||!Number.isFinite(lat))throw Error('잘못된 경계 좌표');const point=new kakao.maps.LatLng(lat,lng);bounds.extend(point);return point;}));parcelShapes.push(new kakao.maps.Polygon({map,path,strokeWeight:3,strokeColor:'#e5484d',strokeOpacity:1,fillColor:'#ef4444',fillOpacity:.17,zIndex:2}));}}
- if(!parcelShapes.length)throw Error('필지 경계 없음');map.setBounds(bounds,50,70,70,window.innerWidth>650&&!document.body.classList.contains('menu-hidden')?430:50);showMapLoadStatus('필지 경계 · '+(data.features[0].properties.addr||parcel.address||''));
- }catch(e){if(version!==parcelVersion)return;parcelShapes.forEach(x=>x.setMap(null));parcelShapes=[];showMapLoadStatus('경계 표시 불가: '+e.message);}
+ for(const poly of polys){const path=poly.map(ring=>ring.map(([lng,lat])=>{if(!Number.isFinite(lng)||!Number.isFinite(lat))throw Error('잘못된 경계 좌표');const point=new kakao.maps.LatLng(lat,lng);bounds.extend(point);return point;}));paths.push(path);}}
+ const render=performance.now();for(const path of paths)parcelShapes.push(new kakao.maps.Polygon({map,path,strokeWeight:3,strokeColor:'#e5484d',strokeOpacity:1,fillColor:'#ef4444',fillOpacity:.17,zIndex:2}));
+ if(!parcelShapes.length)throw Error('필지 경계 없음');map.setBounds(bounds,50,70,70,window.innerWidth>650&&!document.body.classList.contains('menu-hidden')?430:50);showMapLoadStatus('필지 경계 · '+(parcel.address||data.features[0].properties?.addr||''));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(version===parcelVersion)parcelLog206({waitMs:convert-pressed,convertMs:render-convert,renderToFrameMs:performance.now()-render})}));
+ }catch(e){if(version!==parcelVersion)return;parcelShapes.forEach(x=>x.setMap(null));parcelShapes=[];showMapLoadStatus((parcel.address||'')+' · 경계 표시 불가: '+e.message);}
 }
 let areaMode=false,areaStart=null,areaRectangle=null,areaPopup=null,areaSelected=new Set();
 function selectedMarkerImage(){

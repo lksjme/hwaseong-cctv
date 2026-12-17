@@ -39,8 +39,17 @@ nav button{min-height:36px;font-size:13px}#state{max-width:42vw}footer[hidden]{d
  .files button,.wide{width:100%;font-size:13px;text-align:left;margin-top:7px;white-space:normal;overflow-wrap:anywhere}.wide{margin-top:20px;text-align:center}
  #latest{position:fixed;left:50%}header strong{font-size:16px}#state{max-width:19vw}
 }
+</style><style>
+.mine .bubble{background:#ffea93!important;color:#302c24!important}.avatar.av206,.entry201 .avatar.av206{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border-radius:17px;color:#30445e;font-weight:700;font-size:17px}
+.entry201 .label201 small{font-size:12px;color:#758397}
+.entry201{padding:12px 10px;gap:12px;border-radius:14px}
+.entry201:hover,.entry201.here{background:#edf3fa}
+.entry201 b,nav b{background:#f25755!important;color:white!important;border-radius:30px!important;padding:2px 7px;font-size:11px}
+nav .leave206{color:#ac3140;background:#fff1f1;font-size:12px;padding:8px 10px;flex:none}
+#close{white-space:nowrap}
+@media(min-width:840px){body.rooms206:not(.talk) main.directory{display:block!important;max-width:800px;width:100%;justify-self:center;box-sizing:border-box;padding:18px}body.rooms206:not(.talk) #empty202{display:none!important}}
 </style>
-<aside id="side"><div class="line"><h2>업무 채팅</h2><button id="add202" class="on">＋ 새 대화</button></div><div class="modes"><button id="peopleTab">인원</button><button id="roomsTab">대화방</button></div><input id="filter" placeholder="이름 · 팀 · 대화방 검색"><div id="contacts"></div></aside>
+<aside id="side"><div class="line"><h2>업무 채팅</h2><button id="add202" class="on">＋ 새 대화</button></div><div class="modes"><button id="peopleTab">인원</button><button id="roomsTab">채팅방 목록</button></div><input id="filter" placeholder="이름 · 팀 · 대화방 검색"><div id="contacts"></div></aside>
 <div id="empty202"><strong>누구와 대화할까요?</strong><span>왼쪽에서 동료나 대화방을 선택하세요.</span></div><aside id="info"></aside><header><svg width="38" height="38" viewBox="0 0 40 40"><rect width="40" height="40" rx="14" fill="#dceaff"/><path d="M10 13q0-3 4-3h12q4 0 4 4v9q0 4-4 4h-9l-6 4v-6q-1-1-1-3z" fill="#255cc2"/><path d="M15 16h10m-10 5h6" stroke="white" stroke-width="2" stroke-linecap="round"/></svg><div><strong>업무 채팅</strong><small id="state">연결 중…</small></div><button id="live" hidden>실시간 연결</button><input type="search" id="find202" placeholder="대화 검색"><button id="close" aria-label="닫기">닫기 ×</button></header>
 <nav></nav><div hidden id="pin"></div><main></main><button id="latest" hidden>새 메시지 ↓</button>
 <footer><div id="pending"></div><div id="tray"></div><div id="err" role="alert"></div><div id="hint"></div>
@@ -70,7 +79,68 @@ async function register200(){
 'use strict'
 const $=s=>document.querySelector(s),node=(tag,cls,text)=>{const el=document.createElement(tag);el.className=cls||'';if(text)el.textContent=text;return el}
 const main=$('main'),editor=$('textarea'),err=$('#err'),nav=$('nav'),state=$('#state'),android=parent===window
-let initial205=null,flight205=null;let page201=1,directory201=[],opening201=false
+let initial205=null;let link206=null,db206=null,allow206=0,attempt206=0
+function off206(){
+ attempt206++
+ if(link206){link206.cancel?.();link206=null}
+}
+function status206(){
+ if(page201)return
+ state.textContent=(rooms.find(x=>x.room===room)?.title||'업무')+' · '+(link206?.ready?'실시간 연결':'일반 연결')
+}
+function request206(){
+ return link206&&Date.now()-link206.at<110000?link206.channel:true
+}
+async function connect206(opt){
+ if(!opt){off206();return}
+ if(opt.same||Date.now()<allow206)return
+ off206()
+ const n=attempt206,g=epoch,current=()=>n===attempt206&&epoch===g&&!page201
+ const fail=()=>{if(!current())return;off206();allow206=Date.now()+30000;status206();clearTimeout(timer);timer=setTimeout(syncSoon,2400)}
+ const l=link206={at:Date.now(),channel:opt.channel}
+ try{
+ if(!db206){
+ db206=Promise.all(['app','auth','firestore'].map(name=>import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+name+'.js'))).then(([A,B,C])=>{
+ const app=A.initializeApp({projectId:opt.projectId,apiKey:opt.apiKey},'field206')
+ return {B,C,auth:B.initializeAuth(app,{persistence:B.inMemoryPersistence}),db:C.initializeFirestore(app,{experimentalAutoDetectLongPolling:true})}
+ })
+ }
+ const {B,C,db,auth}=await db206
+ if(!current())return
+ await B.signInWithCustomToken(auth,opt.token)
+ if(!current())return
+ const query=C.query(C.collection(db,'live206',opt.channel,'messages'),C.where('seq','>',opt.floor),C.orderBy('seq'),C.limitToLast(40))
+ l.cancel=C.onSnapshot(query,{includeMetadataChanges:true},snap=>{
+ if(!current()||snap.metadata.fromCache)return
+ l.ready=true;status206()
+ let changed=false,bottom=near()
+ for(const doc of snap.docs){
+ const raw=doc.data()
+ if(raw.seq<=high)continue
+ if(raw.seq!==high+1){syncSoon();break}
+ let m
+ try{m=JSON.parse(raw.payload)}catch(_){fail();return}
+ if(m.seq!==raw.seq){fail();return}
+ m.mine=m.from206===opt.uid
+ historyRows.push(m);high=m.seq;low=low||high;changed=true
+ }
+ if(changed){const pos=main.scrollTop;draw(bottom);if(!bottom){main.scrollTop=pos;$('#latest').hidden=false}
+ clearTimeout(timer);timer=setTimeout(syncSoon,1500)}
+ },fail)
+ }catch(_){fail()}
+}
+function avatar206(x,label){
+ const kind=x.kind||'dm',el=node('span','avatar av206 '+kind+(x.online?' online':''))
+ const colors=['#d7ecec','#e5e1fc','#ffe6d7','#daeaff','#f9dfeb']
+ el.style.background=kind==='all'?'#fee47a':colors[Array.from(label||'미').reduce((s,c)=>s+c.charCodeAt(0),0)%colors.length]
+ const shapes={all:'<path d="M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" fill="#44362a"/><path d="M7 11.5h.1m4.9 0h.1m4.9 0h.1" stroke="#fee47a" stroke-width="2.4" stroke-linecap="round"/>',group:'<g fill="#53669c"><circle cx="16" cy="8" r="4"/><path d="M12 19v-4q6-6 11 1v3Z"/></g><g fill="#304273" stroke="white"><circle cx="8" cy="9" r="4.5"/><path d="M1 21v-2a7 6 0 0 1 14 0v2Z"/></g>'}
+ if(shapes[kind])el.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24">'+shapes[kind]+'</svg>'
+ else el.textContent=Array.from(label||'동')[0]
+ return el
+}
+
+
+const queue206=[];let page201=1,directory201=[],opening201=false
 let sideMode=1,drawer=true
 function side202(){
  const list=$('#contacts'),q=$('#filter').value.toLowerCase().trim(),y=list.scrollTop
@@ -78,20 +148,20 @@ function side202(){
  $('#peopleTab').className=sideMode===1?'selected':''
  $('#roomsTab').className=sideMode===2?'selected':''
  const count=rooms.reduce((v,x)=>v+(x.room!==room||page201?x.n:0),0)
- $('#roomsTab').textContent='대화방'+(count?'  '+count:'')
+ $('#roomsTab').textContent='채팅방 목록'+(count?'  '+count:'')
  const people=[...directory201].sort((a,b)=>Number(b.self)-Number(a.self)||a.team.localeCompare(b.team,'ko'))
  for(const x of sideMode===1?people:rooms){
  const label=x.title||x.name
  if(!(label+' '+(x.team||'')).toLowerCase().includes(q))continue
  const b=node('button','entry201'+(sideMode===2&&!page201&&x.room===room?' here':'')),col=node('div','label201')
- const icon=node('span','avatar'+(x.online?' online':''),x.kind==='all'?'#':label[0])
+ const icon=avatar206(x,label)
  col.append(node('div','',label),node('small','',x.team|| (x.kind==='dm'?'1:1 대화':x.kind==='all'?'전체 업무':x.count+'명 · 그룹')))
  b.append(icon,col)
  if(sideMode===1){
  if(x.self){b.append(node('small','','나'));b.disabled=true}
  else b.onclick=async()=>{if(opening201||!clearDraft201())return
  opening201=b.disabled=true
- try{const r=await call({op:'create',fast205:true,desktop:!android,room:'전체',keys:[x.key]});move201(r.room,r.initial205)}
+ try{const r=await call({op:'create',fast205:true,live206:true,desktop:!android,room:'전체',keys:[x.key]});move201(r.room,r.initial205)}
  catch(e){state.textContent=e.message}finally{opening201=b.disabled=false}}
  }else{
  if(x.n&&(page201||x.room!==room))b.append(node('b','badge201',String(x.n)))
@@ -133,8 +203,8 @@ function info202(r){
  pane.append(node('small','','불러온 대화 기준 · 이전 대화를 열면 추가됩니다.'))
  const mute=node('button','wide',r.mute?'방 알림 켜기':'방 알림 끄기')
  mute.onclick=()=>action202('mute',{value:!r.mute});pane.append(mute)
- if(rooms.find(x=>x.room===room)?.kind==='group'){
- const leave=node('button','wide','대화방 나가기');leave.style.color='#c52d44';leave.onclick=()=>{if(clearDraft201())options202()};pane.append(leave)}
+ if(room!=='전체'){
+ const leave=node('button','wide','채팅방 나가기');leave.style.color='#c52d44';leave.onclick=()=>{if(clearDraft201())options202()};pane.append(leave)}
  const pin=$('#pin');pin.replaceChildren();pin.hidden=!r.pin
  if(r.pin){pin.append(node('span','','고정  ·  '+r.pin.text));const un=node('button','','해제');un.onclick=()=>action202('pin',{seq:0});pin.append(un)}
 }
@@ -142,8 +212,8 @@ async function action202(op,args){
  try{await call({op,room,...args});syncSoon()}catch(e){err.textContent=e.message}
 }
 function switch202(n){sideMode=n;$('#filter').value='';side202()}
-$('#peopleTab').onclick=()=>switch202(1)
-$('#roomsTab').onclick=()=>switch202(2)
+$('#peopleTab').onclick=()=>home201(1)
+$('#roomsTab').onclick=()=>home201(2)
 $('#filter').oninput=side202
 $('#add202').onclick=()=>panel201('create')
 $('#find202').oninput=e=>main.querySelectorAll('article').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase()))
@@ -152,10 +222,10 @@ $('#find202').oninput=e=>main.querySelectorAll('article').forEach(x=>x.hidden=!x
 
 function options202(){
  const d=$('#picker');d.oncancel=null
- const title=node('strong','','대화방 설정'),leave=node('button','','대화방 나가기'),cancel=node('button','','취소')
+ const title=node('strong','','대화방 설정'),leave=node('button','','채팅방 나가기'),cancel=node('button','','취소')
  cancel.onclick=()=>d.close();leave.style.color='#c63243'
  leave.onclick=()=>{
- title.textContent='그룹 대화방에서 나갈까요?'
+ title.textContent='이 채팅방에서 나갈까요?'
  const note=node('small','','목록에서 사라지고 이전 메시지와 첨부를 볼 수 없습니다. 다른 참여자의 기록은 유지됩니다.')
  const yes=node('button','','나가기');yes.style.color='#b7253c'
  yes.onclick=async()=>{
@@ -164,7 +234,7 @@ function options202(){
  catch(e){note.textContent=e.message}finally{d.oncancel=null;yes.disabled=cancel.disabled=false}}
  d.replaceChildren(title,note,cancel,yes)
  }
- d.replaceChildren(title,leave,cancel);d.showModal()
+ d.replaceChildren(title,leave,cancel);d.showModal();leave.click()
 }
 
 
@@ -194,44 +264,29 @@ function back202(){
  const current=rooms.find(x=>x.room===room)
  if($('#picker').open){$('#picker').close();return}
  if($('dialog').open){$('dialog').close();return}
- if(!page201&&current?.kind==='group'){
- const d=$('#picker');d.oncancel=null
- const heading=node('strong','','채팅창을 닫을까요?')
- const help=node('small','','어느 쪽을 선택해도 그룹 참여와 대화 이력은 유지됩니다.')
- const list=node('button','on','목록으로'),done=node('button','','채팅창 닫기'),cancel=node('button','','취소')
- list.onclick=()=>{d.close();home201(2)}
- done.onclick=()=>{d.close();exit202()}
- cancel.onclick=()=>d.close()
- d.replaceChildren(heading,help,list,done,cancel);d.showModal();return
- }
- exit202()
-}
-function exit202(){
- if(sending||prepare){err.textContent='처리가 끝난 후 닫아 주세요.';return}
+ if(!page201||page201===1){home201(2);return}
  if(android)port?.postMessage(JSON.stringify({request:{op:'close'}}))
- else parent.closeChat200()
 }
-
-
 let first201=1
 function clearDraft201(){
- if(sending||prepare||chosen||editor.value.trim()){err.textContent='입력 내용을 전송하거나 지운 뒤 이동하세요.';return false}
+ if(sending){err.textContent='대기 중인 메시지 전송을 먼저 확인하세요.';return false}if(prepare||chosen||editor.value.trim()){err.textContent='입력 내용을 전송하거나 지운 뒤 이동하세요.';return false}
  return true
 }
 
 function move201(id,seed){
  if(!clearDraft201())return
- page201=0;main.className='';$('footer').hidden=false;sideMode=2;$('#filter').value='';$('#find202').value='';$('#info').replaceChildren();$('#pin').hidden=true;document.body.classList.add('talk');epoch++;initial205=seed||null;loading=dirty=false;room=id;high=low=0;first201=1;historyRows=[];main.replaceChildren();state.textContent='대화 불러오는 중…';err.textContent='';online=false;$('#latest').hidden=true;$('#tray').replaceChildren();tabs();syncSoon()
+ $('#close').hidden=false;page201=0;main.className='';$('footer').hidden=false;sideMode=2;$('#filter').value='';$('#find202').value='';$('#info').replaceChildren();$('#pin').hidden=true;document.body.classList.add('talk');off206();epoch++;initial205=seed||null;loading=dirty=false;room=id;high=low=0;first201=1;historyRows=[];main.replaceChildren();state.textContent='대화 불러오는 중…';err.textContent='';online=false;$('#latest').hidden=true;$('#tray').replaceChildren();tabs();syncSoon()
 }
 function home201(page){
  if(!clearDraft201())return
- sideMode=page;document.body.classList.remove('talk');$('#pin').hidden=true;page201=page;room='전체';epoch++;initial205=null;loading=dirty=false;high=low=0;historyRows=[];online=false;requestID=''
+ document.body.classList.toggle('rooms206',page===2);$('#close').hidden=page===2;
+ sideMode=page;$('#filter').value='';document.body.classList.remove('talk');$('#pin').hidden=true;page201=page;room='전체';off206();epoch++;initial205=null;loading=dirty=false;high=low=0;historyRows=[];online=false;requestID=''
  $('#latest').hidden=true;$('#tray').replaceChildren();$('footer').hidden=true
  main.className='directory';main.replaceChildren()
  const search=node('input'),rows=node('section')
  search.id='lookup';search.type='search';search.placeholder=page===1?'이름 또는 팀 검색':'대화방 검색';search.oninput=render201
  rows.id='list201';main.append(search,rows)
- err.textContent='';tabs();render201();syncSoon()
+ err.textContent='';tabs();render201();side202();syncSoon()
 }
 function render201(){
  const list=$('#list201')
@@ -249,7 +304,7 @@ function render201(){
  if(!String(label+' '+(x.team||'')).toLowerCase().includes(q))continue
  const group=page===1?x.self?'내 프로필':x.team:x.kind==='all'?'기본 대화방':'내 대화방'
  if(last!==group){list.append(node('div','group201',group));last=group}
- const row=node('button','entry201'),info=node('div','label201'),icon=node('span','avatar',page===2&&x.kind==='all'?'#':page===2&&x.kind==='group'?String(x.count):label[0])
+ const row=node('button','entry201'),info=node('div','label201'),icon=avatar206(x,label)
  if(page===1){
  const same=people.some(y=>x.key!==y.key&&x.team===y.team&&x.name===y.name)
  info.append(node('div','',label+(x.self?'  (나)':'')),node('small','',x.team+(same?' · '+x.key.slice(-5):'')))
@@ -260,7 +315,7 @@ function render201(){
  row.onclick=async()=>{
  if(opening201)return
  const gen=epoch;opening201=true;row.disabled=true;state.textContent='대화방 여는 중…'
- try{const r=await call({op:'create',fast205:true,desktop:!android,room:'전체',keys:[x.key]})
+ try{const r=await call({op:'create',fast205:true,live206:true,desktop:!android,room:'전체',keys:[x.key]})
  if(epoch===gen&&r.room)move201(r.room,r.initial205)
  }catch(e){state.textContent=e.message}finally{opening201=false;row.disabled=false}}
  }
@@ -278,7 +333,7 @@ function render201(){
 function tabs(){
  nav.replaceChildren()
  const here=rooms.find(x=>x.room===room),sum=rooms.reduce((n,x)=>n+(page201||x.room!==room?x.n:0),0)
- const people=node('button',page201===1?'on':'','인원'),b=node('button',page201===2?'on':'',page201?'대화방':'‹ 대화방')
+ const people=node('button',page201===1?'on':'','인원'),b=node('button',page201===2?'on':'',page201?'채팅방 목록':'‹ 목록')
  if(sum)b.append(node('b','',String(sum)))
  people.onclick=()=>home201(1);b.onclick=()=>home201(2)
  if(page201)nav.append(people)
@@ -291,7 +346,8 @@ function tabs(){
  const create=node('button','on','＋ 새 대화');create.onclick=()=>panel201('create');nav.append(create)
  if(!page201){
  const more=node('button','','대화방 정보');more.onclick=()=>{if(innerWidth<840){if(clearDraft201())options202();return}drawer=!drawer;document.body.classList.toggle('fold',!drawer)}
- if(innerWidth>=840||here?.kind==='group')nav.append(more)
+ if(innerWidth>=840)nav.append(more)
+ if(here&&here.kind!=='all'){const leave=node('button','leave206','채팅방 나가기');leave.onclick=()=>{if(clearDraft201())options202()};nav.append(leave)}
  }
 }
 
@@ -312,7 +368,7 @@ async function panel201(mode){
  for(const x of rooms.filter(x=>x.title.toLowerCase().includes(search.value.trim().toLowerCase()))){
  const item=node('button','pick'+(room===x.room?' selected':'')),name=node('div')
  name.append(node('div','',x.title),node('small','',x.kind==='all'?'전체 업무':x.kind==='dm'?'1:1 대화':'그룹 · '+x.count+'명'))
- item.append(node('span','avatar',x.kind==='all'?'#':x.kind==='dm'?x.title[0]:String(x.count)),name)
+ item.append(avatar206(x,x.title),name)
  if(x.n&&room!==x.room)item.append(node('b','',String(x.n)))
  item.onclick=()=>{modal.close();if(x.room!==room)move201(x.room)}
  body.append(item)}
@@ -346,7 +402,7 @@ async function panel201(mode){
  submit.onclick=async()=>{
  const keys=[...selected];submit.disabled=back.disabled=true;body.inert=search.disabled=title.disabled=true;modal.oncancel=e=>e.preventDefault();submit.textContent='처리 중…'
  try{
- const r=await call({op:mode,fast205:true,desktop:!android,room,keys,title:title.hidden?'':title.value.trim()})
+ const r=await call({op:mode,fast205:true,live206:true,desktop:!android,room,keys,title:title.hidden?'':title.value.trim()})
  if(!r.room)throw Error('서버 업데이트를 확인하세요.')
  modal.close();move201(r.room,r.initial205)
  }catch(e){status.textContent=e.message;update()}
@@ -360,13 +416,13 @@ function size(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024
 function draw(bottom){
  const old=main.scrollHeight,top=main.scrollTop;main.replaceChildren()
  if(low>first201){const b=node('button','','이전 대화 보기');b.id='past';b.onclick=()=>sync(low);main.append(b)}
- if(!historyRows.length&&!flight205){const e=node('div','','아직 대화가 없습니다.');e.id='empty';e.prepend($('header svg').cloneNode(true));e.append(node('div','','동료에게 첫 메시지를 보내보세요.'));main.append(e)}
+ if(!historyRows.length&&!queue206.length){const e=node('div','','아직 대화가 없습니다.');e.id='empty';e.prepend($('header svg').cloneNode(true));e.append(node('div','','동료에게 첫 메시지를 보내보세요.'));main.append(e)}
  let day=''
  for(const m of historyRows){
  const dt=new Date(m.ts),date=dt.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'})
  if(day!==date){main.append(node('div','day',date));day=date}
  const row=node('article',m.mine?'mine':''),col=node('div'),bubble=node('div','bubble',m.text)
- if(!m.mine){row.append(node('span','avatar',m.sender.slice(0,1)));col.append(node('label','',m.sender+' · '+m.team))}
+ if(!m.mine){row.append(avatar206({},m.sender));col.append(node('label','',m.sender+' · '+m.team))}
  if(m.name){
  const b=node('button','',(m.type==='image/jpeg'?'사진 보기':'문서 저장')+' · '+size(m.size)+'\n'+m.name)
  if(m.thumb&&/^\/9j\/[A-Za-z0-9+/=]+$/.test(m.thumb)){const pic=node('img');pic.src='data:image/jpeg;base64,'+m.thumb;pic.style.aspectRatio='1.8';b.prepend(pic)}
@@ -380,9 +436,7 @@ function draw(bottom){
  col.append(bubble);row.append(col,node('time','',dt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})));const fix=node('button','pinAct','고정');fix.onclick=()=>action202('pin',{seq:m.seq});row.append(fix);main.append(row)
  }
  $('#find202').dispatchEvent(new Event('input'))
- if(flight205&&!historyRows.some(m=>m.id===flight205.id)){
- const b=node('div','',(flight205.text||flight205.file?.name||'첨부파일')+'  ·  전송 중');
- b.style.cssText='margin:10px 8px 10px auto;background:#e4efff;color:#264574;max-width:78%;width:fit-content;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere;white-space:pre-wrap';main.append(b)}
+ queued206()
  main.scrollTop=bottom?main.scrollHeight:top+main.scrollHeight-old
 }
 function near(){return main.scrollHeight-main.scrollTop-main.clientHeight<64}
@@ -394,7 +448,7 @@ async function sync(before=0){
  loading=true;clearTimeout(timer);const gen=epoch
  try{
  const sendToken=webToken&&Date.now()-registeredAt>30000
- const r=initial205||await call({op:'sync',desktop:true,directory:!!page201,webToken:sendToken?webToken:'',room,after:before?0:high,ack:near()?high:0,before})
+ const r=initial205||await call({op:'sync',live206:!page201&&!before&&request206(),desktop:true,directory:!!page201,webToken:sendToken?webToken:'',room,after:before?0:high,ack:near()?high:0,before})
  if(gen!==epoch)return;initial205=null
  if(sendToken)registeredAt=Date.now();if(!r.items||!r.chatRooms?.[0]?.kind)throw Error('서버 업데이트가 필요합니다.')
  if(page201){
@@ -413,16 +467,16 @@ async function sync(before=0){
  if(!before&&!bottom){main.scrollTop=old;$('#latest').hidden=false}
  }
  info202(r);if(r.last>high&&r.items.length)dirty=true
- state.textContent=(rooms.find(x=>x.room===room)?.title||'업무')+' · 연결됨';online=true
+ online=true;if(!before)connect206(r.live206);status206()
  if(!android)parent.chatBadge200?.(r)
  }catch(e){if(gen!==epoch)return;online=false;state.textContent='재연결 중';err.textContent=e.message
- if(/권한|로그인|승인/.test(e.message)){directory201=[];rooms=[];historyRows=[];$('#info').replaceChildren();$('#contacts').replaceChildren();$('#pin').hidden=true;main.replaceChildren();nav.replaceChildren();high=low=0;$('dialog').close();$('#picker').close()}}
- finally{if(gen!==epoch)return;loading=false;timer=setTimeout(()=>sync(),dirty?50:online?(page201===1?12000:2400):12000);dirty=false}
+ if(/권한|로그인|승인/.test(e.message)){off206();queue206.length=0;sending=false;directory201=[];rooms=[];historyRows=[];$('#info').replaceChildren();$('#contacts').replaceChildren();$('#pin').hidden=true;main.replaceChildren();nav.replaceChildren();high=low=0;$('dialog').close();$('#picker').close()}}
+ finally{if(gen!==epoch)return;loading=false;timer=setTimeout(()=>sync(),dirty?50:online?(page201===1?12000:link206?.ready?14000:2400):12000);dirty=false}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon()})
 $('#face').onclick=()=>{const t=$('#tray');if(t.children.length){t.replaceChildren();return}
  for(const s of ['👍 확인했습니다','🚙 이동 중','📍 도착','🛠️ 점검 중','✅ 조치 완료','🙌 수고하셨습니다','😊','👏','🙏','❤️']){
- const b=node('button','',s);b.onclick=()=>{if(!sending){editor.setRangeText(s,editor.selectionStart,editor.selectionEnd,'end');editor.dispatchEvent(new Event('input'));editor.focus()}t.replaceChildren()};t.append(b)}}
+ const b=node('button','',s);b.onclick=()=>{if(!prepare){editor.setRangeText(s,editor.selectionStart,editor.selectionEnd,'end');editor.dispatchEvent(new Event('input'));editor.focus()}t.replaceChildren()};t.append(b)}}
 function remove(){if(sending)return;chosen=null;requestID='';$('#pending').replaceChildren();$('#hint').textContent=''}
 $('#attach').onclick=()=>{if(sending||prepare)return;if(!attachOK){err.textContent='첨부 폴더 연결이 필요합니다.';return}
  $('#hint').textContent='사진 자동 압축 · PDF, 한글, 엑셀, 워드, PPT 문서 최대 3MB';$('input[type=file]').click()}
@@ -449,18 +503,48 @@ $('input[type=file]').onchange=async e=>{
 editor.oninput=()=>{requestID='';editor.style.height='44px';editor.style.height=Math.min(104,editor.scrollHeight)+'px'}
 editor.onkeydown=e=>{if(!android&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();send()}}
 $('#send').onclick=send
+
 async function send(){
- const text=editor.value.trim();if(sending||prepare||(!text&&!chosen)||!online)return
+ const text=editor.value.trim()
+ if(prepare||(!text&&!chosen)||!online)return
+ if(queue206.length>=20){err.textContent='전송 대기 중인 메시지가 많습니다.';return}
  const q={op:'send',room,id:requestID||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),text,file:chosen}
- remove();sending=true;flight205=q;$('#send').disabled=true;err.textContent='';editor.value='';editor.oninput();draw(true)
+ queue206.push(q);if(!sending)remove();editor.value='';editor.oninput();err.textContent='';draw(true)
+ if(!android)editor.focus()
+ if(!sending)drain206()
+}
+async function drain206(){
+ sending=true
+ while(queue206.length){
+ const q=queue206[0]
  try{
- const r=await call(q),m=r.echo205
+ const r=await call(q),m=r.echo205;if(queue206[0]!==q)return
  if(m&&m.seq===high+1){historyRows.push(m);high=m.seq;low=low||high}
  if(!m||m.seq>high)syncSoon()
  }catch(e){
- if(!historyRows.some(m=>m.id===q.id)){
- editor.value=text+(editor.value?'\n'+editor.value:'');editor.oninput();chosen=q.file;if(editor.value===text)requestID=q.id
- err.textContent=e.message;$('#hint').textContent=(chosen?'첨부 유지 · ':'')+'다시 전송할 수 있습니다.'}
- }finally{flight205=null;sending=false;$('#send').disabled=false;draw(true);if(!android)editor.focus()}
+ if(!historyRows.some(m=>m.id===q.id&&m.mine)){
+ q.failed=true;err.textContent=e.message||'전송을 확인할 수 없습니다.';draw(true);return
+ }
+ }
+ queue206.shift();draw(true)
+ }
+ sending=false
 }
+function queued206(){
+ for(const q of queue206){
+ if(historyRows.some(m=>m.id===q.id&&m.mine)&&!q.failed)continue
+ const b=node('div','',(q.text||q.file?.name||'첨부파일')+(q.failed?'  ·  전송 확인 필요':'  ·  전송 중'))
+ b.style.cssText='margin:10px 8px 10px auto;background:#ffedaa;color:#403620;max-width:78%;width:fit-content;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere;white-space:pre-wrap'
+ if(q.failed){
+ for(const retry of [true,false]){
+ const btn=node('button','',retry?'다시 전송':'대기열에서 삭제')
+ btn.onclick=()=>{if(!q.failed||q!==queue206[0])return;q.failed=false;if(!retry)queue206.shift();err.textContent='';draw(true);drain206()}
+ b.append(btn)
+ }
+ }
+ main.append(b)
+ }
+}
+
+
 </script></html>

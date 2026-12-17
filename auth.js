@@ -99,9 +99,14 @@ window.api=async(action,values={})=>{
  let data;
  if(assets&&initial199&&!values.fresh){data=initial199;initial199=null}
  else{
+ const startParcel206=performance.now()
  const res=await fetch(APP_CONFIG.apiUrl,{signal:controller47?.signal,method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...values,action,token})});
  if(!res.ok)throw Error('서버 연결 실패 ('+res.status+')');
- data=await res.json();}
+ if(action==='parcelBoundary'){
+ const headers=performance.now(),str=await res.text(),received=performance.now()
+ data=JSON.parse(str)
+ console.debug('[필지 HTTP ms]',{requestToHeaders:headers-startParcel206,body:received-headers,parse:performance.now()-received})
+ }else data=await res.json();}
  if(assets)stage47("개소와 카메라 정보를 정리하고 있어요");
  if(data.error){if(active&&/인증 실패|다시 로그인|관리자 승인이 필요|로그인이 만료|관리자 전용 기능|관리자만 위치/.test(data.error))exit();throw Error(data.error)}
  if(assets&&data.packed38){
