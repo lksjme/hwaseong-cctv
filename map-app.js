@@ -516,7 +516,8 @@ let menu210=null
 function close210(){menu210?.remove();menu210=null}
 document.addEventListener('pointerdown',e=>{if(!menu210?.contains(e.target))close210()},true)
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close210()})
-for(const evt of ['dragstart','zoom_changed'])kakao.maps.event.addListener(map,evt,close210)
+kakao.maps.event.addListener(map,'dragstart',close210)
+kakao.maps.event.addListener(map,'zoom_changed',()=>{if(!menu210?.dataset.address)close210()})
 kakao.maps.event.addListener(map,'rightclick',e=>{
  if(measureMode||draft){finishDistance();return}
  if(isEditMode||isRvMode||areaMode)return
@@ -539,13 +540,23 @@ kakao.maps.event.addListener(map,'rightclick',e=>{
  areaSelected=new Set(picked.map(m=>m.mgmtId));applyMarkerVisibility(visibleAssetMarkers)
  areaRectangle=new kakao.maps.Circle({map,center:point,radius:meters,strokeWeight:2,strokeColor:'#2378ef',fillColor:'#337efa',fillOpacity:.12})
  summary210(picked,point,'반경 '+meters+' m · ')}
- el.firstChild.onclick=()=>{close210();clearAreaSelection()
+ el.firstChild.onclick=()=>{
+ el.dataset.address='1'
+ el.style.width='min(294px,calc(100vw - 20px))'
+ el.style.lineHeight='1.5'
+ el.innerHTML='<button aria-label="닫기" style="float:right;border:0;background:#edf4ff;color:#275596;cursor:pointer;font-size:16px;border-radius:5px">×</button><span style="color:#1764c1;font-size:12px">선택 위치</span><strong style="display:block;margin:6px 0;font-size:16px;overflow-wrap:anywhere">주소 확인 중…</strong><span style="display:block;color:#526782;font-size:13px"></span>'
+ el.firstChild.onclick=close210
+ const position211=()=>{el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,rect.left+xy.x+14))+'px';el.style.top=Math.max(8,Math.min(innerHeight-el.offsetHeight-8,rect.top+xy.y-el.offsetHeight-12))+'px'}
+ position211();clearAreaSelection()
  clearParcel();const ver=parcelVersion,p=e.latLng
  showMapLoadStatus('선택한 위치의 주소 조회 중…')
  new kakao.maps.services.Geocoder().coord2Address(p.getLng(),p.getLat(),(rows,status)=>{
- if(ver!==parcelVersion)return
+ if(ver!==parcelVersion||menu210!==el)return
  const r=rows?.[0],address=r?.address?.address_name
- if(status!=='OK'||!address){showMapLoadStatus('이 위치에는 지번 주소가 없습니다.');return}
+ if(status!=='OK'||!address){el.querySelector('strong').textContent='이 위치에는 지번 주소가 없습니다.';position211();showMapLoadStatus('이 위치에는 지번 주소가 없습니다.');return}
+ el.querySelector('strong').textContent=address
+ el.lastChild.textContent=r.road_address?.address_name||''
+ position211()
  moveToAddr(p.getLat(),p.getLng(),{address,pnu:kakaoLotId(r.address),picked:true})
  })
  }
