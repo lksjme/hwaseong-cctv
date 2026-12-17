@@ -195,10 +195,31 @@ function draw(){
  if(cat===6){$('body').innerHTML='';return deferred192(settings)}
  let list=items.filter(a=>catOf(a)===cat)
  let dropdown=(k,title)=>sel(title,[...new Set(list.map(a=>a[k]).filter(Boolean))].sort(),filter[k],'filter.'+k+'=this.value;page=1;rows()')
- $('body').innerHTML='<section class="controls"><div class="lookup"><div>'+ico(9)+'<input type="search" placeholder="관리번호, 개소명, 상세주소, 장애내용, 메모 검색" value="'+esc(query)+'" oninput="query=this.value;page=1;rows()"></div>'+btn('검색','rows()','pri')+'</div><div class="tools">'+(wide192()?dropdown('team','전체 팀'):'')+sel('', ['최근순','오래된 순','주소순'],filter.order,'filter.order=this.value;page=1;rows()')+btn(ico(10)+'초기화','reset()','push')+'</div></section><section><div class="bar row"><strong>'+tabs[cat]+'</strong><b id=count></b><div id=actions class="push stack"></div></div><div class="scroll" id=sc><table id=grid></table></div><div id=pages class=pgr></div></section>'
+ $('body').innerHTML='<section class="controls"><div class="lookup"><div>'+ico(9)+'<input type="search" placeholder="관리번호, 개소명, 상세주소, 장애내용, 메모 검색" value="'+esc(query)+'" oninput="query=this.value;page=1;rows()"></div>'+btn('검색','rows()','pri')+'</div><div class="tools">'+(wide192()?dropdown('team','전체 팀'):'')+sel('',choices212(),filter.order,'filter.order=this.value;page=1;rows()')+btn(ico(10)+'초기화','reset()','push')+'</div></section><section><div class="bar row"><strong>'+tabs[cat]+'</strong><b id=count></b><div id=actions class="push stack"></div></div><div class="scroll" id=sc><table id=grid></table></div><div id=pages class=pgr></div></section>'
  rows()
 }
-function current(){let date=a=>cat===3?a.finished:a.date;return accessible().filter(a=>catOf(a)===cat&&Object.keys(filter).every(k=>k==='today'?(!filter.today||fresh19(a)):k==='order'||!filter[k]||a[k]===filter[k])&&query.trim().toLowerCase().split(/\s+/).every(s=>[a.code,a.name,a.addr,a.issue,a.detail,a.note,a.team,a.result,a.maker,a.by,...a.notes.map(m=>m[2])].join(' ').toLowerCase().includes(s))).sort((a,b)=>filter.order==='주소순'?a.addr.localeCompare(b.addr,'ko',{numeric:true}):date(b).localeCompare(date(a))*(filter.order==='오래된 순'?-1:1))}
+function base212(){let date=a=>cat===3?a.finished:a.date;return accessible().filter(a=>catOf(a)===cat&&Object.keys(filter).every(k=>k==='today'?(!filter.today||fresh19(a)):k==='order'||!filter[k]||a[k]===filter[k])&&query.trim().toLowerCase().split(/\s+/).every(s=>[a.code,a.name,a.addr,a.issue,a.detail,a.note,a.team,a.result,a.maker,a.by,...a.notes.map(m=>m[2])].join(' ').toLowerCase().includes(s))).sort((a,b)=>filter.order==='주소순'?a.addr.localeCompare(b.addr,'ko',{numeric:true}):date(b).localeCompare(date(a))*(filter.order==='오래된 순'?-1:1))}
+const labels212=()=>['순번',cat===3?'완료일시':'발생일','구분','팀','관리번호','개소명','상세주소','접수내용','메모']
+const coll212=new Intl.Collator('ko',{numeric:true,sensitivity:'base'})
+const choices212=()=>['최근순','오래된 순','주소순',...labels212().flatMap(t=>[t+' ↑',t+' ↓'])]
+function current(){
+ const items=base212(),order=filter.order||'최근순',idx=labels212().indexOf(order.slice(0,-2)),dir=order.endsWith('↓')?-1:1
+ if(idx<0)return items
+ if(idx===0)return dir<0?items.reverse():items
+ const value=a=>['',cat===3?a.finished:a.date,a.cat>=4?tabs[a.cat]:a.raw||tabs[a.cat],a.team,a.code,a.name,a.addr,a.issue,a.notes.length][idx]??''
+ return items.sort((a,b)=>{const x=value(a),y=value(b);return x===''||y===''?Number(x==='')-Number(y===''):dir*coll212.compare(String(x),String(y))})
+}
+function sort212(i){
+ const label=labels212()[i];filter.order=label+(filter.order===label+' ↑'?' ↓':' ↑')
+ const picker=document.querySelector('.tools select:last-of-type');if(picker)picker.value=filter.order
+ page=1;rows()
+}
+function header212(t,i){
+ if(i===9)return '<th>'+t+'</th>'
+ const order=filter.order||'최근순',asc=order===t+' ↑'||(i===1&&order==='오래된 순')||(i===6&&order==='주소순'),desc=order===t+' ↓'||(i===1&&order==='최근순')
+ return '<th aria-sort="'+(asc?'ascending':desc?'descending':'none')+'"><button type="button" onclick="sort212('+i+')" style="font:inherit;color:inherit;border:0;background:transparent;min-width:0;padding:0;cursor:pointer;white-space:nowrap">'+t+(asc?' ↑':desc?' ↓':'')+'</button></th>'
+}
+
 function selected(){return [...checks].map(item).filter(a=>a&&catOf(a)!==3&&(wide192()||a.team===db.role))}
 function actions(){
  let n=selected().length
@@ -207,7 +228,7 @@ function actions(){
 function rows(){
  const all=current(),total=all.length,max=Math.max(1,Math.ceil(total/limit));page=Math.min(page,max);let start=(page-1)*limit,part=all.slice(start,start+limit)
  $('count').textContent=total+'건';actions()
- $('grid').innerHTML='<thead><tr><th>'+(cat!==3?'<input type=checkbox aria-label="이 페이지 전체 선택" onchange="allPage(this.checked)" '+(part.length&&part.every(a=>checks.has(a.id))?'checked':'')+'>':'')+'</th><th></th>'+['순번',cat===3?'완료일시':'발생일','구분','팀','관리번호','개소명','상세주소','접수내용','메모','처리'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+part.map((a,i)=>line(a,i+start+1)).join('')+(!total?'<tr><td colspan=12 style="text-align:center;padding:45px">해당하는 내역이 없습니다.</td></tr>':'')+'</tbody>'
+ $('grid').innerHTML='<thead><tr><th>'+(cat!==3?'<input type=checkbox aria-label="이 페이지 전체 선택" onchange="allPage(this.checked)" '+(part.length&&part.every(a=>checks.has(a.id))?'checked':'')+'>':'')+'</th><th></th>'+['순번',cat===3?'완료일시':'발생일','구분','팀','관리번호','개소명','상세주소','접수내용','메모','처리'].map(header212).join('')+'</tr></thead><tbody>'+part.map((a,i)=>line(a,filter.order==='순번 ↓'?total-start-i:i+start+1)).join('')+(!total?'<tr><td colspan=12 style="text-align:center;padding:45px">해당하는 내역이 없습니다.</td></tr>':'')+'</tbody>'
  $('pages').innerHTML='총 '+total+'건<span class=push></span>'+btn('‹','page=Math.max(1,page-1);rows()')+page+' / '+max+btn('›','page++;rows()')+'<span class=push></span>'+sel('',[10,20,50,100],limit,'limit=+this.value;page=1;rows()')
  $('sc').scrollTop=0
 }
