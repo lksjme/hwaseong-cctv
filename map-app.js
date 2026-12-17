@@ -512,9 +512,34 @@ function finishDistance(){if(draft?.kind==='distance')saveMeasurement();}
 function clearMeasurements(){clearDraft();measurements.forEach(x=>{x.shape.setMap(null);x.label.setMap(null);});measurements.clear();updateMeasureHint();}
 kakao.maps.event.addListener(map,'click',measureClick);
 kakao.maps.event.addListener(map,'mousemove',measureMove);
+let menu210=null
+function close210(){menu210?.remove();menu210=null}
+document.addEventListener('pointerdown',e=>{if(!menu210?.contains(e.target))close210()},true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close210()})
+for(const evt of ['dragstart','zoom_changed'])kakao.maps.event.addListener(map,evt,close210)
 kakao.maps.event.addListener(map,'rightclick',e=>{
  if(measureMode||draft){finishDistance();return}
  if(isEditMode||isRvMode||areaMode)return
+ close210()
+ const point=e.latLng,xy=map.getProjection().containerPointFromCoords(point),rect=document.getElementById('map').getBoundingClientRect()
+ const el=menu210=document.createElement('div')
+ el.style.cssText='position:fixed;z-index:99999;padding:12px;width:222px;box-sizing:border-box;background:white;color:#16335b;border:1px solid #dbe6f6;border-radius:16px;box-shadow:0 8px 32px #13345933;font:600 14px sans-serif'
+ el.innerHTML='<button type="button">이 위치 주소 · 필지 확인</button><div style="margin:12px 4px 8px">주변 개소 확인</div><form><input aria-label="반경 미터" type="number" required min="1" max="5000" value="300" style="width:80px;padding:7px;border:1px solid #cedbed;border-radius:8px"> m <button>조회</button></form><small style="display:block;margin:8px 4px;color:#627899">현재 지도 필터 기준 · 1~5,000 m</small>'
+ for(const b of el.querySelectorAll('button'))b.style.cssText='background:#eaf2ff;color:#1556af;font-weight:bold;border:0;padding:10px 14px;border-radius:9px;cursor:pointer'
+ el.firstChild.style.width='100%'
+ document.body.append(el)
+ el.style.left=Math.max(6,Math.min(innerWidth-el.offsetWidth-6,rect.left+xy.x))+'px'
+ el.style.top=Math.max(6,Math.min(innerHeight-el.offsetHeight-6,rect.top+xy.y))+'px'
+ el.querySelector('form').onsubmit=event=>{event.preventDefault();const meters=Number(el.querySelector('input').value);close210();clearParcel();clearAreaSelection(false)
+ const visible=new Set(visibleAssetMarkers),rad=Math.PI/180
+ const picked=markers.filter(m=>{
+ if(!visible.has(m.marker))return false
+ const q=m.marker.getPosition(),h=Math.sin((q.getLat()-point.getLat())*rad/2)**2+Math.cos(q.getLat()*rad)*Math.cos(point.getLat()*rad)*Math.sin((q.getLng()-point.getLng())*rad/2)**2
+ return 12742000*Math.asin(Math.sqrt(h))<=meters})
+ areaSelected=new Set(picked.map(m=>m.mgmtId));applyMarkerVisibility(visibleAssetMarkers)
+ areaRectangle=new kakao.maps.Circle({map,center:point,radius:meters,strokeWeight:2,strokeColor:'#2378ef',fillColor:'#337efa',fillOpacity:.12})
+ summary210(picked,point,'반경 '+meters+' m · ')}
+ el.firstChild.onclick=()=>{close210();clearAreaSelection()
  clearParcel();const ver=parcelVersion,p=e.latLng
  showMapLoadStatus('선택한 위치의 주소 조회 중…')
  new kakao.maps.services.Geocoder().coord2Address(p.getLng(),p.getLat(),(rows,status)=>{
@@ -523,6 +548,8 @@ kakao.maps.event.addListener(map,'rightclick',e=>{
  if(status!=='OK'||!address){showMapLoadStatus('이 위치에는 지번 주소가 없습니다.');return}
  moveToAddr(p.getLat(),p.getLng(),{address,pnu:kakaoLotId(r.address),picked:true})
  })
+ }
+
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&measureMode)setMeasureMode(null);});
 function kakaoLotId(a){
@@ -568,13 +595,15 @@ function parcelLog206(timing){console.debug('[필지 ms]',timing)}
 function getBoundary(p){
  const key=p.pnu||String(p.address||'').replace(/\s+/g,'')
  if(!key)return Promise.reject(Error('지번 정보 없음'))
- const hit=boundaryCache.get(key)
- if(hit&&Date.now()-hit.time<300000){parcelLog206({cache:true});return Promise.resolve(hit.data)}
+ let hit=boundaryCache.get(key)
+ if(!hit&&p.pnu)try{hit=JSON.parse(sessionStorage.getItem('lot210:'+key))}catch(e){}
+ if(hit&&Date.now()-hit.time<900000){parcelLog206({cache:true});return Promise.resolve(hit.data)}
  if(inFlight206.has(key))return inFlight206.get(key)
  const start=performance.now()
  const task=api('parcelBoundary',{pnu:p.pnu||'',address:p.address||''}).then(data=>{
  parcelLog206({requestResponseMs:performance.now()-start,...data.timing})
- if(data?.features?.length){if(boundaryCache.size>=25)boundaryCache.delete(boundaryCache.keys().next().value);boundaryCache.set(key,{data,time:Date.now()})}
+ if(data?.features?.length){if(boundaryCache.size>=25)boundaryCache.delete(boundaryCache.keys().next().value);const entry={data,time:Date.now()};boundaryCache.set(key,entry)
+ if(p.pnu)try{const keys=Object.keys(sessionStorage).filter(k=>k.startsWith('lot210:'));if(keys.length>=25)sessionStorage.removeItem(keys[0]);sessionStorage.setItem('lot210:'+key,JSON.stringify(entry))}catch(e){}}
  return data
  }).finally(()=>inFlight206.delete(key))
  inFlight206.set(key,task);return task
@@ -804,11 +833,14 @@ function finishArea(a,b){
  const visible=new Set(visibleAssetMarkers),picked=markers.filter(m=>{const p=m.marker.getPosition();return visible.has(m.marker)&&p.getLat()>=south&&p.getLat()<=north&&p.getLng()>=west&&p.getLng()<=east;});
  areaSelected=new Set(picked.map(m=>m.mgmtId));applyMarkerVisibility(visibleAssetMarkers);
  areaRectangle=new kakao.maps.Rectangle({map,bounds,strokeWeight:2,strokeColor:'#0d9488',fillColor:'#14b8a6',fillOpacity:.08,zIndex:1});
+ summary210(picked,new kakao.maps.LatLng(north,(west+east)/2),'')
+}
+function summary210(picked,position,prefix){
  const box=document.createElement('div');box.className='area-summary';const close=document.createElement('button');close.className='area-close';close.textContent='×';close.setAttribute('aria-label','영역 선택 해제');close.onclick=()=>clearAreaSelection();
  const title=document.createElement('strong');const total=picked.reduce((n,m)=>n+(parseInt(m.info[2],10)||0),0);title.textContent=picked.length.toLocaleString()+'개소 · '+total.toLocaleString()+'대';
- const note=document.createElement('small');note.textContent='현재 필터 · 지도 등록대수 기준';const detail=document.createElement('button');detail.className='area-detail';detail.textContent='상세 리스트 보기';detail.disabled=!picked.length;
+ const note=document.createElement('small');note.textContent=prefix+'현재 필터 · 지도 등록대수 기준';const detail=document.createElement('button');detail.className='area-detail';detail.textContent='상세 리스트 보기';detail.disabled=!picked.length;
  detail.onclick=()=>{const fragment=encodeURIComponent(JSON.stringify({v:1,ids:[...areaSelected],cameras:total}));location.href=(window.AREA_ASSET_PAGE||'list.html')+'#area='+fragment;};box.append(close,title,note,detail);['click','pointerdown','mousedown','touchstart','dblclick'].forEach(t=>box.addEventListener(t,blockMapEvent));
- areaPopup=new kakao.maps.CustomOverlay({map,position:new kakao.maps.LatLng(north,(west+east)/2),content:box,yAnchor:0,zIndex:30,clickable:true});
+ areaPopup=new kakao.maps.CustomOverlay({map,position,content:box,yAnchor:0,zIndex:30,clickable:true});
 }
 function installAreaTool(){
  const btn=document.createElement('button');btn.id='areaBtn';btn.className='zoom-btn';btn.title='영역 선택 · 개소/대수 집계';btn.setAttribute('aria-label','영역 선택');btn.innerHTML=lineIcon('<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 7h10v10H7z"/>');btn.onclick=()=>setAreaMode(!areaMode);document.querySelector('.zoom-controls').append(btn);

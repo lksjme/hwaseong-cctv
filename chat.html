@@ -161,7 +161,7 @@ function side202(){
  if(x.self){b.append(node('small','','나'));b.disabled=true}
  else b.onclick=async()=>{if(opening201||!clearDraft201())return
  opening201=b.disabled=true
- try{const r=await call({op:'create',fast205:true,live206:true,desktop:!android,room:'전체',keys:[x.key]});move201(r.room,r.initial205)}
+ try{const direct=rooms.find(v=>v.kind==='dm'&&v.peerKey===x.key);if(direct){move201(direct.room);return}const r=await call({op:'create',fast205:true,live206:true,desktop:!android,room:'전체',keys:[x.key]});move201(r.room,r.initial205)}
  catch(e){state.textContent=e.message}finally{opening201=b.disabled=false}}
  }else{
  if(x.n&&(page201||x.room!==room))b.append(node('b','badge201',String(x.n)))
@@ -230,7 +230,7 @@ function options202(){
  const yes=node('button','','나가기');yes.style.color='#b7253c'
  yes.onclick=async()=>{
  yes.disabled=cancel.disabled=true;d.oncancel=e=>e.preventDefault()
- try{await call({op:'leave',room});d.close();rooms=rooms.filter(x=>x.room!==room);home201(2)}
+ try{await call({op:'leave',room});bank210.delete(room);d.close();rooms=rooms.filter(x=>x.room!==room);home201(2)}
  catch(e){note.textContent=e.message}finally{d.oncancel=null;yes.disabled=cancel.disabled=false}}
  d.replaceChildren(title,note,cancel,yes)
  }
@@ -238,6 +238,16 @@ function options202(){
 }
 
 
+const bank210=new Map()
+function remember210(id,items,first){
+ if(!items?.length)return
+ bank210.delete(id);if(bank210.size>=4)bank210.delete(bank210.keys().next().value)
+ bank210.set(id,{items:items.slice(-24),first,at:Date.now()})
+}
+function prime210(r){
+ for(const k of bank210.keys())if(!r.chatRooms.some(x=>x.room===k))bank210.delete(k)
+ if(r.recent210?.items?.length)remember210('전체',r.recent210.items,1)
+}
 let port,serial=0,pending=new Map(),room='전체',high=0,low=0,epoch=0,timer,sending=false,loading=false,dirty=false,chosen=null,requestID='',rooms=[],historyRows=[],online=false,prepare=false,attachOK=false
 function call(request){
  if(!android)return parent.api('chat200',{request})
@@ -247,7 +257,7 @@ function syncSoon(){if(page201&&!$('#list201')){home201(page201);return}clearTim
 $('footer').hidden=true
 if(android)addEventListener('message',e=>{
  if(port||!e.ports.length)return
- port=e.ports[0];try{const seed=JSON.parse(e.data).seed205;if(seed){directory201=seed.people;rooms=seed.chatRooms;render201()}}catch(_){};port.onmessage=e=>{const {op,args}=JSON.parse(e.data);if(op==='sync')return syncSoon()
+ port=e.ports[0];try{const seed=JSON.parse(e.data).seed205;if(seed){prime210(seed);directory201=seed.people;rooms=seed.chatRooms;render201()}}catch(_){};port.onmessage=e=>{const {op,args}=JSON.parse(e.data);if(op==='sync')return syncSoon()
  const [id,r]=args,p=pending.get(id);if(p){pending.delete(id);r.error?p.no(Error(r.error)):p.ok(r)}}
  syncSoon()
 })
@@ -275,7 +285,10 @@ function clearDraft201(){
 
 function move201(id,seed){
  if(!clearDraft201())return
- $('#close').hidden=false;page201=0;main.className='';$('footer').hidden=false;sideMode=2;$('#filter').value='';$('#find202').value='';$('#info').replaceChildren();$('#pin').hidden=true;document.body.classList.add('talk');off206();epoch++;initial205=seed||null;loading=dirty=false;room=id;high=low=0;first201=1;historyRows=[];main.replaceChildren();state.textContent='대화 불러오는 중…';err.textContent='';online=false;$('#latest').hidden=true;$('#tray').replaceChildren();tabs();syncSoon()
+ $('#close').hidden=false;page201=0;main.className='';$('footer').hidden=false;sideMode=2;$('#filter').value='';$('#find202').value='';$('#info').replaceChildren();$('#pin').hidden=true;document.body.classList.add('talk');off206();epoch++;initial205=seed||null;loading=dirty=false;room=id;high=low=0;first201=1;historyRows=[];main.replaceChildren();state.textContent='대화 불러오는 중…';err.textContent='';online=false;$('#latest').hidden=true;$('#tray').replaceChildren();tabs()
+ const saved210=bank210.get(id)
+ if(!seed&&saved210&&Date.now()-saved210.at<120000){historyRows=saved210.items.slice();first201=saved210.first;low=historyRows[0].seq;high=historyRows.at(-1).seq;draw(true);state.textContent='최신 대화 확인 중…'}
+ syncSoon()
 }
 function home201(page){
  if(!clearDraft201())return
@@ -315,7 +328,7 @@ function render201(){
  row.onclick=async()=>{
  if(opening201)return
  const gen=epoch;opening201=true;row.disabled=true;state.textContent='대화방 여는 중…'
- try{const r=await call({op:'create',fast205:true,live206:true,desktop:!android,room:'전체',keys:[x.key]})
+ try{const direct=rooms.find(v=>v.kind==='dm'&&v.peerKey===x.key);if(direct){move201(direct.room);return}const r=await call({op:'create',fast205:true,live206:true,desktop:!android,room:'전체',keys:[x.key]})
  if(epoch===gen&&r.room)move201(r.room,r.initial205)
  }catch(e){state.textContent=e.message}finally{opening201=false;row.disabled=false}}
  }
@@ -448,12 +461,12 @@ async function sync(before=0){
  loading=true;clearTimeout(timer);const gen=epoch
  try{
  const sendToken=webToken&&Date.now()-registeredAt>30000
- const r=initial205||await call({op:'sync',live206:!page201&&!before&&request206(),desktop:true,directory:!!page201,webToken:sendToken?webToken:'',room,after:before?0:high,ack:near()?high:0,before})
+ const r=initial205||await call({op:'sync',live206:!page201&&!before&&request206(),desktop:true,directory:!!page201,prime210:!!page201&&!bank210.has("전체"),webToken:sendToken?webToken:'',room,after:before?0:high,ack:near()?high:0,before})
  if(gen!==epoch)return;initial205=null
  if(sendToken)registeredAt=Date.now();if(!r.items||!r.chatRooms?.[0]?.kind)throw Error('서버 업데이트가 필요합니다.')
  if(page201){
  if(!r.people)throw Error('Apps Script를 업데이트하세요.')
- rooms=r.chatRooms;directory201=r.people;info202(r);online=true;tabs();render201()
+ prime210(r);rooms=r.chatRooms;directory201=r.people;info202(r);online=true;tabs();render201()
  if(!android)parent.chatBadge200?.(r)
  return
  }
@@ -463,14 +476,14 @@ async function sync(before=0){
  const old=main.scrollTop
  historyRows=before?r.items.concat(historyRows):historyRows.concat(r.items.filter(m=>m.seq>high))
  low=historyRows[0]?.seq||0;high=historyRows.at(-1)?.seq||0
- draw(!before&&bottom)
+ remember210(room,historyRows,first201);draw(!before&&bottom)
  if(!before&&!bottom){main.scrollTop=old;$('#latest').hidden=false}
  }
  info202(r);if(r.last>high&&r.items.length)dirty=true
  online=true;if(!before)connect206(r.live206);status206()
  if(!android)parent.chatBadge200?.(r)
  }catch(e){if(gen!==epoch)return;online=false;state.textContent='재연결 중';err.textContent=e.message
- if(/권한|로그인|승인/.test(e.message)){off206();queue206.length=0;sending=false;directory201=[];rooms=[];historyRows=[];$('#info').replaceChildren();$('#contacts').replaceChildren();$('#pin').hidden=true;main.replaceChildren();nav.replaceChildren();high=low=0;$('dialog').close();$('#picker').close()}}
+ if(/권한|로그인|승인|접근|참여/.test(e.message)){off206();queue206.length=0;sending=false;bank210.clear();directory201=[];rooms=[];historyRows=[];$('#info').replaceChildren();$('#contacts').replaceChildren();$('#pin').hidden=true;main.replaceChildren();nav.replaceChildren();high=low=0;$('dialog').close();$('#picker').close()}}
  finally{if(gen!==epoch)return;loading=false;timer=setTimeout(()=>sync(),dirty?50:online?(page201===1?12000:link206?.ready?14000:2400):12000);dirty=false}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon()})
