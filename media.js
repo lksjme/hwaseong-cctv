@@ -124,11 +124,11 @@ function popup(){
  }
  const choose=document.createElement('input');choose.type='file';choose.accept='.jpg,.jpeg,.webp,.png';choose.hidden=true;parent.append(choose);
  const add=btn('사진 교체',()=>{hideMenu();selectFile()});
- const remove=btn('사진 연결 해제',async()=>{
+ const remove=btn('사진 삭제',async()=>{
   hideMenu();
   const it=facilityItem;if(!it)return;const id=it.mgmtId,previous=rec(id).photo;
-  if(!confirm(id+' 현장사진 연결을 해제할까요? Drive의 파일은 유지됩니다.'))return;
-  try{const result=await api('photoUnlink',{id,previous});records.set(id,result);if(it===facilityItem)openFacility(it)}catch(e){alert(e.message)}
+  if(!confirm(id+' 지도와 자산에서 함께 사용하는 현장사진과 썸네일을 Drive 휴지통으로 옮길까요?'))return;
+  try{const result=await api('photoDelete228',{id,previous});records.set(id,result);if(it===facilityItem)openFacility(it)}catch(e){alert(e.message)}
  });
  const full=btn('크게 보기 ↗',async()=>{
   if(!facilityItem)return;const id=facilityItem.mgmtId,v=facilityVersion,version=rec(id).photo;

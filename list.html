@@ -186,6 +186,16 @@ async function loadPhoto221(key,id){
  const data=await (media221??=api('mediaIndex').catch(e=>{media221=null;throw e}));
  const version=data.items.find(row=>String(row[0])===String(id))?.[1];
  if(!version){slot.textContent='등록된 현장사진이 없습니다.';return}
+ if((await authReady).role==='admin'){
+  const remove=document.createElement('button');remove.type='button';remove.textContent='사진 삭제';remove.style.color='#b62437'
+  remove.onclick=async e=>{
+   e.stopPropagation()
+   if(!confirm(id+' 지도·자산 공용 사진과 썸네일을 Drive 휴지통으로 옮길까요?'))return
+   remove.disabled=true
+   try{await api('photoDelete228',{id,previous:version});media221=null;renderTable()}catch(err){remove.disabled=false;alert(err.message)}
+  }
+  slot.after(remove)
+ }
  const photo=await api('photoRead',{id,version});
  if(!root.isConnected)return;
  const img=new Image();img.className='lens221';img.alt='등록 현장사진';img.src='data:image/jpeg;base64,'+photo.jpeg;

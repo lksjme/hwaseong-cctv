@@ -245,7 +245,7 @@ function kind225(a){
 function erase225(id){if(confirm(item(id).name+' 건을 목록과 처리이력에서 삭제할까요?'))mutate('delete225',[id],{},()=>go(cat))}
 function log225(a){
  const logs=a.logs.filter(x=>['엑셀','업로드 자료 변경'].includes(x[2])),n=a.upload225??logs.length
- return n?'<details class="uploads225"><summary>엑셀 업로드 기록 · '+n+'회</summary>'+(a.last225?'최근 반영 '+esc(a.last225):'')+logs.map(x=>'<p>'+esc(x.join(' · '))+'</p>').join('')+'<small>이전 버전은 최초 등록과 변경 기록만 집계합니다.</small></details>':''
+ return n?'<details class="uploads225"><summary>엑셀 업로드 기록 · '+n+'회</summary>'+(a.last225?'최근 반영 '+esc(a.last225):'')+logs.map(x=>'<p>'+esc([x[0],x[2]].join(' · '))+'</p>').join('')+'<small>이전 버전은 최초 등록과 변경 기록만 집계합니다.</small></details>':''
 }
 function poleCameraLayout(s){
  const upper=[...Array(s.fixed).fill('fixed'),...Array(s.other).fill('other')];
@@ -422,7 +422,7 @@ function toggle(id){fill225(id);if(focus!==id)read19(item(id));focus=focus===id?
 function details(a,arg){
  let info=[['관리번호',a.code],['설치주소',a.addr],['발생일',String(a.date).slice(0,10)],['접수내용',a.issue],['상세내용',a.detail],['참고사항',a.note],['카메라', [a.kind,a.maker,a.phase].filter(Boolean).join(' / ')],['담당팀',a.team]]
  if(a.done)info.push(['처리내역',a.finished+' '+a.by+' '+a.result])
- return '<div class="detail19"><div class="part"><h3>'+esc(a.name)+'</h3><dl>'+info.map(([k,v])=>'<dt>'+k+'</dt><dd class="'+(['접수내용','상세내용'].includes(k)?'highlight225':'')+'">'+esc(v||'—')+'</dd>').join('')+'</dl><div class="stack">'+btn(a.done?'원래 목록으로 복구':'완료 처리','finish('+arg+')','pri')+(wide192()&&!a.done&&a.cat<3?sel('분류 변경',tabs.slice(0,3),null,'move19('+arg+',this.selectedIndex-1)'):'')+'</div><h3>처리 이력</h3><div class=timeline>'+a.logs.filter(x=>!['엑셀','업로드 자료 변경'].includes(x[2])).map(([t,u,m])=>'<div class="log">'+esc(t+'　'+u+'　'+m)+'</div>').join('')+'</div>'+log225(a)+(boss()&&[4,5,7].includes(a.cat)?btn('삭제','erase225('+arg+')','danger225'):'')+'</div><div class=part id=site225>'+site225(a,arg)+'</div><div class=part><h3>현장 메모 · 사진 '+a.notes.filter(m=>m[3]).length+'장</h3><textarea id=memo maxlength=1800 placeholder="점검 결과, 장기장애 전환 요청 사유 또는 재방문 일정을 남기세요."></textarea><div class=stack><label class=photo>카메라 촬영<input id=snap type=file accept="image/*" capture="environment" onchange="preview(this)"></label><label class=photo>사진 선택<input id=album type=file accept="image/*" onchange="preview(this)"></label></div><div id=preview19></div>'+btn('메모 등록','note19('+arg+')','pri')+'<div>'+a.notes.map(([t,u,m,p],i)=>'<div class=event><small>'+esc(t+'　'+u)+'</small>'+esc(m)+(p?'<div id="im'+i+'">'+btn('사진 보기','see('+arg+','+i+')')+'</div>':'')+'</div>').join('')+'</div></div></div>'
+ return '<div class="detail19"><div class="part"><h3>'+esc(a.name)+'</h3><dl>'+info.map(([k,v])=>'<dt>'+k+'</dt><dd class="'+(['접수내용','상세내용'].includes(k)?'highlight225':'')+'">'+esc(v||'—')+'</dd>').join('')+'</dl><div class="stack">'+btn(a.done?'원래 목록으로 복구':'완료 처리','finish('+arg+')','pri')+(wide192()&&!a.done&&a.cat<3?sel('분류 변경',tabs.slice(0,3),null,'move19('+arg+',this.selectedIndex-1)'):'')+'</div><h3>처리 이력</h3><div class=timeline>'+a.logs.filter(x=>!['엑셀','업로드 자료 변경'].includes(x[2])).map(([t,u,m])=>'<div class="log">'+esc(t+'　'+m)+'</div>').join('')+'</div>'+log225(a)+(boss()&&[4,5,7].includes(a.cat)?btn('삭제','erase225('+arg+')','danger225'):'')+'</div><div class=part id=site225>'+site225(a,arg)+'</div><div class=part><h3>현장 메모 · 사진 '+a.notes.filter(m=>m[3]).length+'장</h3><textarea id=memo maxlength=1800 placeholder="점검 결과, 장기장애 전환 요청 사유 또는 재방문 일정을 남기세요."></textarea><div class=stack><label class=photo>카메라 촬영<input id=snap type=file accept="image/*" capture="environment" onchange="preview(this)"></label><label class=photo>사진 선택<input id=album type=file accept="image/*" onchange="preview(this)"></label></div><div id=preview19></div>'+btn('메모 등록','note19('+arg+')','pri')+'<div>'+a.notes.map(([t,u,m,p,own],i)=>'<div class=event><small>'+esc(t)+'</small>'+esc(m)+(p?'<div id="im'+i+'">'+btn('사진 보기','see('+arg+','+i+')')+'</div>'+((boss()||own===true)?btn('사진 삭제','remove228('+arg+','+i+')','danger225'):''):'')+'</div>').join('')+'</div></div></div>'
 }
 function reload19(){run(async()=>{let role=db.role;db=await call({op:'list'});if(db.role!==role)checks.clear();draw();message('목록을 갱신했습니다.')})}
 function mutate(op,ids,extra={},after){run(async()=>{db=await call({op,targets:target(ids),...extra});ids.forEach(id=>checks.delete(id));if(after)after();else draw();message('저장했습니다. '+(db.push194||''))})}
@@ -433,6 +433,11 @@ let file19
 function preview(el){file19=el.files[0];$(el.id==='snap'?'album':'snap').value='';$('preview19').innerHTML=file19?'<img src="'+URL.createObjectURL(file19)+'">':''}
 async function jpeg(file){const img=await createImageBitmap(file);function zip(size){const canvas=document.createElement('canvas'),r=Math.min(1,size/Math.max(img.width,img.height));canvas.width=img.width*r;canvas.height=img.height*r;canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',.78).split(',')[1]}let res={small:zip(340),large:zip(1400)};img.close();return res}
 function note19(id){run(async()=>{let file=$('snap').files[0]||$('album').files[0],text=$('memo').value.trim();if(!file&&!text)throw Error('사진 또는 메모를 입력하세요.');const photo=file?await jpeg(file):null;db=await call({op:'note',targets:target([id]),text,photo});draw();document.querySelector('.opened')?.scrollIntoView();message('메모를 저장했습니다.')})}
+function remove228(id,i){
+ const row=item(id),file=row.notes[i][3]
+ if(!file||!confirm('이 메모 사진과 썸네일을 Google Drive 휴지통으로 옮길까요? 메모 내용은 유지됩니다.'))return
+ mutate('removePhoto228',[id],{file})
+}
 function see(id,i){run(async()=>{const r=await call({op:'photo',targets:target([id]),file:item(id).notes[i][3]});$('im'+i).innerHTML='<img src="data:image/jpeg;base64,'+r.jpeg+'">'})}
 
 
