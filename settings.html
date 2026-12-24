@@ -10,7 +10,7 @@ aside{padding:13px}aside p{padding:9px 12px;font-size:12px;font-weight:bold}asid
 fieldset{border:0;padding:0;margin:0;min-width:0}section{padding:30px}h2{font-size:21px;margin-bottom:6px}h3{font-size:15px;margin:23px 0 6px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:25px}label{display:block;font-weight:600;font-size:13px;min-width:0}input,select{display:block;background:white;width:100%;height:43px;border:1px solid #d5dfed;border-radius:9px;margin-top:7px;padding:0 12px;font-weight:400;font-size:14px}input:focus,select:focus{outline:3px solid #e2efff;border-color:#3883ed}.wide{grid-column:1/-1}.notice{margin-top:24px;padding:18px 20px;background:#f1f7ff;border-radius:13px;color:#265892;overflow-wrap:anywhere}.notice p{margin-top:4px;color:#526f93}.notice strong{font-size:15px}.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row{justify-content:space-between;border-bottom:1px solid #eef2f6;padding:17px 0;overflow-wrap:anywhere}footer{border-top:1px solid #e7edf6;padding:19px 28px}footer output{margin-right:auto;color:#54718e;flex:1;min-width:130px;font-size:13px}footer button,.action{background:#f0f4fa;padding:10px 17px;border-radius:9px;color:#345578}button.blue{background:#186de2;color:white}button.blue:enabled:hover{background:#095ac4}#status.err{color:#b32936}#msg{text-align:center;padding:24px}#msg:empty{display:none}#db{text-align:center;padding:75px 15px}#db svg{color:#3583ed;width:46px;height:46px;margin-bottom:15px}
 @media(max-width:820px){.layout{grid-template-columns:1fr;gap:12px}aside{display:flex;overflow:auto;padding:6px}aside p,aside small,header small{display:none}aside button{width:auto}main{padding:16px 12px}section{padding:20px}.fields{grid-template-columns:1fr}header{padding:14px}footer{padding:14px}.app-rail{width:49px}main,header{margin-left:49px}}
 </style>
-<script src="config.js"></script><script src="auth.js?v=217"></script><script defer src="weather.js?v=39"></script><script defer src="media.js?v=216"></script></head><body>
+<script src="config.js"></script><script src="auth.js?v=217"></script><script defer src="weather.js?v=39"></script></head><body>
 <nav class="app-rail" aria-label="페이지 이동"><div class="rail-brand" title="방범CCTV" aria-label="방범CCTV"><svg class="icon" viewBox="0 0 24 24"><path d="M3 8l13-3 3 9-13 3zM10 17v4h8M19 8l3-1v6l-2-1"/></svg></div><a href="index.html"  aria-label="현황판"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>현황판</span></a><a href="map.html" aria-label="CCTV 지도"><svg class="icon" viewBox="0 0 24 24"><path d="M9 4L3 6v15l6-3 6 3 6-3V3l-6 3-6-2zM9 4v14M15 6v15"/></svg><span>CCTV 지도</span></a><a   href="list.html" aria-label="자산관리"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>자산관리</span></a><a class="rail-bottom" href="https://www.hscity.go.kr/" target="_blank" rel="noopener" aria-label="화성시청"><svg class="icon" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 10v7M15 10v7"/></svg><span>화성시청</span></a></nav>
 <header><h1>환경설정</h1><span class="tag">LIGHT</span><small id="account">관리자 전용</small></header>
 <main><div id="msg" role="status">관리자 권한 확인 중…</div>
@@ -40,7 +40,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}section{padding:30px}h2{font-si
 <section id="security" hidden><h2>접근 권한</h2><p>현재 운영 중인 권한 정책입니다.</p><div class="row">인증 방식<strong>Google 로그인</strong></div><div class="row">신규 계정<strong>관리자 승인 필요</strong></div><div class="row">좌표 변경 · 설정 저장<strong>관리자 전용</strong></div><div class="row">회원 승인과 차단<button class="action" id="users" type="button">회원관리 열기</button></div><div class="notice">관리자 계정은 Apps Script의 ADMIN_EMAIL에서 관리합니다.</div></section>
 <section id="photos" hidden>
 <h2>현장사진</h2><p>개소별 대표 사진 1장 · 관리자 전용</p>
-<div class="notice" id="photoMessage" role="status">저장소 확인 중…</div>
+<div class="notice" id="photoMessage" role="status">저장소 확인 중…</div><button type="button" class="action" id="retry227">연결 상태 다시 확인</button>
 <h3>Google Drive 전용 폴더</h3>
 <p>실행 계정 소유의 비공개 폴더를 사용하세요. 연결 전에는 사진이 저장되지 않습니다.</p>
 <input type="text" disabled id="photoFolder" aria-label="Drive 전용 폴더 주소 또는 ID" placeholder="폴더 주소 또는 ID">
@@ -203,5 +203,245 @@ function make202(type){
  }catch(e){el('export202').textContent=e.message}
 }
 el('make202').onclick=()=>make202('install');el('web202').onclick=()=>make202('web');el('app202').onclick=()=>make202('app')
+
+</script><script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const records=new Map();
+let enabled=false,indexPromise;
+function index(force=false){
+ if(!force&&indexPromise)return indexPromise;
+ return indexPromise=api('mediaIndex').then(data=>{
+  records.clear();for(const [id,photo,pin] of data.items)records.set(id,{photo,pin});
+  enabled=data.enabled;return records;
+ }).catch(e=>{indexPromise=null;throw e});
+}
+function rec(id){return records.get(id)||{photo:'',pin:null}}
+async function prepare(file){
+ if(!file||!(/\.(jpe?g|png|webp)$/i.test(file.name))||file.size>20*1024*1024)throw Error('20MB 이하 JPG, PNG, WebP 사진만 지원합니다.');
+ const img=await createImageBitmap(file,{imageOrientation:'from-image'});
+ try{
+  function resize(size,max){
+   const canvas=document.createElement('canvas'),r=Math.min(1,size/Math.max(img.width,img.height));
+   canvas.width=Math.max(1,Math.round(img.width*r));canvas.height=Math.max(1,Math.round(img.height*r));
+   const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   for(const q of [.85,.72,.55,.4]){
+    const data=canvas.toDataURL('image/jpeg',q).split(',')[1];
+    if(data.length<=max)return data;
+   }
+   throw Error('압축 후에도 사진이 큽니다. 작은 파일을 선택하세요.');
+  }
+  return {small:resize(480,360000),large:resize(1600,2350000)};
+ }finally{img.close()}
+}
+async function upload(id,file,previous){
+ const payload=await prepare(file);
+ const updated=await api('photoWrite',{id,previous,...payload});records.set(id,updated);return payload.small;
+}
+function plan(files,ids,replace){
+ const names=files.map(f=>f.name.replace(/\.[^.]+$/,'').trim()),cnt=new Map();
+ for(const n of names)cnt.set(n,(cnt.get(n)||0)+1);
+ return files.map((file,i)=>{
+ const id=names[i],previous=rec(id).photo;
+ const why=!/\.(jpe?g|png|webp)$/i.test(file.name)||file.size>20971520?'형식·용량 확인':cnt.get(id)>1?'파일명 중복':ids.get(id)!==1?'대표번호 불일치 또는 중복':previous&&!replace?'기존 사진 유지':'';
+ return {file,id,previous,why};
+ });
+}
+function settings(){
+ const msg=$('photoMessage'),files=$('photoFiles'),replace=$('photoReplace'),preview=$('photoPlan'),start=$('photoStart'),connect=$('photoConnect'),input=$('photoFolder'),stop=$('photoStop');
+ let ids=null,batch=[],stopFlag=false;
+ function status(data){
+  if(typeof data?.driver!=='boolean')throw Error('서버 버전과 배포 주소를 확인하세요.');
+  enabled=!!data.enabled&&data.driver;if(!input.value||data.name)input.value=data.folder||'';input.disabled=false;connect.disabled=!data.driver;
+  files.disabled=replace.disabled=!enabled;
+  msg.textContent=!data.driver?'사진 저장 모듈이 없습니다. 현재 웹 앱의 Apps Script에 PhotoDrive.gs를 추가하고 새 버전으로 배포한 뒤 연결 상태를 다시 확인하세요.':enabled?'연결 설정됨 · 개소 대표 관리번호와 파일명이 같은 사진만 등록됩니다.':'전용 폴더를 연결한 뒤 등록할 수 있습니다.';
+ }
+ connect.onclick=async()=>{
+  const folder=input.value.trim().match(/\/folders\/([\w-]+)/)?.[1]||input.value.trim();
+  if(!folder||!confirm('사진 전용 폴더를 연결할까요? 폴더를 바꾸면 이전 사진은 자동으로 옮겨지지 않습니다.'))return;
+  connect.disabled=retry.disabled=true;
+  try{status(await api('photoConnect',{folder}));files.value='';batch=[];start.disabled=true;preview.textContent='';indexPromise=null}
+  catch(e){msg.textContent=e.message}finally{connect.disabled=retry.disabled=false}
+ };
+ async function compare(){
+  start.disabled=true;batch=[];
+  if(!files.files.length){preview.textContent='';return}
+  files.disabled=replace.disabled=connect.disabled=true;
+  preview.textContent='대표 관리번호 확인 중…';
+  try{
+   const [data]=await Promise.all([api('assets'),index(true)]);
+   ids=new Map();const c=data[0].indexOf('개소수'),k=data[0].indexOf('관리번호');
+   for(const row of data.slice(1))if(Number(row[c])>0){const v=String(row[k]??'').trim();if(v)ids.set(v,(ids.get(v)||0)+1)}
+   const list=plan(Array.from(files.files),ids,replace.checked);batch=list.filter(r=>!r.why);
+   preview.textContent='등록 대상 '+batch.length+'장 · 제외 '+(list.length-batch.length)+'장\n'+list.map(r=>r.file.name+'  ·  '+(r.why||(r.previous?'교체':'신규'))).join('\n');
+   start.disabled=!batch.length;
+  }catch(e){preview.textContent=e.message}finally{files.disabled=replace.disabled=connect.disabled=false}
+ }
+ files.onchange=replace.onchange=compare;
+ stop.onclick=()=>{stopFlag=true;stop.disabled=true};
+ start.onclick=async()=>{
+  if(!batch.length||!confirm(batch.length+'장 등록을 시작할까요? 교체 전 파일은 Drive에 보관됩니다.'))return;
+  stopFlag=false;stop.hidden=stop.disabled=false;start.disabled=files.disabled=replace.disabled=connect.disabled=true;
+  let count=0;const errors=[];
+  for(const row of batch){
+   if(stopFlag)break;
+   preview.textContent='처리 중 '+(count+errors.length+1)+' / '+batch.length+' · '+row.file.name;
+   try{await upload(row.id,row.file,row.previous);count++}catch(e){errors.push(row.file.name+' · '+e.message)}
+  }
+  preview.textContent='등록 '+count+'장 · 실패 '+errors.length+'장 · 미처리 '+(batch.length-count-errors.length)+'장\n'+errors.join('\n');
+  stop.hidden=true;batch=[];files.value='';files.disabled=replace.disabled=connect.disabled=false;
+ };
+ const retry=$('retry227')
+ let busy=false
+ async function refresh(){
+  if(busy||!stop.hidden||files.files.length)return
+  busy=retry.disabled=connect.disabled=files.disabled=replace.disabled=true
+  input.disabled=false
+  msg.textContent='저장소 확인 중…'
+  let timer
+  try{status(await Promise.race([api('photoStatus'),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('서버 응답 지연')),15000)})]))}
+  catch(e){msg.textContent='폴더 설정 조회 실패 · '+e.message+' · 연결 상태를 다시 확인하세요.'}
+  finally{clearTimeout(timer);busy=retry.disabled=false}
+ }
+ retry.onclick=refresh
+ $('tab-photos').addEventListener('click',refresh)
+ refresh()
+}
+function popup(){
+ const parent=document.querySelector('.facility-rv-wrap'),heading=document.querySelector('.facility-rv-heading');
+ const admin=currentUser.role==='admin';
+ const btn=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;heading.append(b);return b};
+ const expand=$('facility-rv-expand');heading.replaceChildren();
+ const photo=document.createElement('img');photo.alt='현장사진';photo.hidden=true;parent.append(photo);
+ let busy=false;
+ const menu=document.createElement('div');menu.hidden=true;
+ menu.style.cssText='position:absolute;right:0;top:calc(100% + 5px);display:grid;gap:4px;padding:6px;background:white;border:1px solid #dbe5f4;border-radius:12px;box-shadow:0 5px 20px #173b6626;z-index:120';
+ const tab=btn('현장사진',()=>{
+  hideMenu();if(!facilityItem||busy)return;
+  if(admin&&!rec(facilityItem.mgmtId).photo){selectFile();return}
+  display(true);
+ }),road=btn('로드뷰',()=>display(false));
+ const pin=btn('',()=>{
+  if(!facilityItem)return;
+  if(!rec(facilityItem.mgmtId).pin)return pinView(false);
+  toggleMenu(false);
+ });
+ const reset=btn('현재 시점으로 변경',()=>{hideMenu();pinView(false)}),unpin=btn('고정 해제',()=>{hideMenu();pinView(true)});
+ const more=btn('•••',()=>toggleMenu(true));more.title='사진 관리';more.setAttribute('aria-label',more.title);
+ function hideMenu(){menu.style.display='none';menu.hidden=true;pin.setAttribute('aria-expanded','false');more.setAttribute('aria-expanded','false')}
+ function toggleMenu(isPhoto){
+  if(!menu.hidden)return hideMenu();
+  reset.hidden=unpin.hidden=isPhoto;add.hidden=remove.hidden=!isPhoto;
+  menu.style.display='grid';menu.hidden=false;(isPhoto?more:pin).setAttribute('aria-expanded','true');
+ }
+ document.addEventListener('pointerdown',e=>{if(!heading.contains(e.target))hideMenu()});
+ document.addEventListener('keydown',e=>{if(!menu.hidden&&e.key==='Escape'){e.preventDefault();hideMenu()}},true);
+ function selectFile(){
+  if(!enabled)return alert('환경설정 → 현장사진에서 저장 폴더를 먼저 연결하세요.');
+  choose.click();
+ }
+ const choose=document.createElement('input');choose.type='file';choose.accept='.jpg,.jpeg,.webp,.png';choose.hidden=true;parent.append(choose);
+ const add=btn('사진 교체',()=>{hideMenu();selectFile()});
+ const remove=btn('사진 연결 해제',async()=>{
+  hideMenu();
+  const it=facilityItem;if(!it)return;const id=it.mgmtId,previous=rec(id).photo;
+  if(!confirm(id+' 현장사진 연결을 해제할까요? Drive의 파일은 유지됩니다.'))return;
+  try{const result=await api('photoUnlink',{id,previous});records.set(id,result);if(it===facilityItem)openFacility(it)}catch(e){alert(e.message)}
+ });
+ const full=btn('크게 보기 ↗',async()=>{
+  if(!facilityItem)return;const id=facilityItem.mgmtId,v=facilityVersion,version=rec(id).photo;
+  full.disabled=true;
+  try{
+   const result=await api('photoRead',{id,version,large:true});
+   if(v!==facilityVersion||!chosen||version!==rec(id).photo)return;
+   const dlg=document.createElement('dialog');dlg.style.cssText='padding:10px;border:0;border-radius:15px;background:white;max-width:96vw;max-height:94vh';
+   const close=document.createElement('button');close.textContent='닫기 ×';close.style.cssText='display:block;margin:0 0 8px auto;border:none;padding:8px 16px;border-radius:8px;cursor:pointer';close.onclick=()=>dlg.close();
+   const big=new Image();big.src='data:image/jpeg;base64,'+result.jpeg;big.style.cssText='display:block;max-width:90vw;max-height:80vh;object-fit:contain';big.alt=id+' 현장사진';
+   dlg.append(close,big);document.body.append(dlg);dlg.onclose=()=>dlg.remove();dlg.showModal();
+  }catch(e){alert(e.message)}finally{full.disabled=false}
+ });
+ menu.append(reset,unpin,add,remove);
+ heading.append(expand,menu);
+ for(const b of [reset,unpin,add,remove])b.style.cssText='font:600 12px "Malgun Gothic";color:#284569;padding:10px 14px;background:#f3f7fc;border-radius:7px;white-space:nowrap;text-align:left';
+ for(const b of [expand,full]){
+  b.title='크게 보기';b.setAttribute('aria-label',b.title);
+  b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>';
+ }
+
+ let chosen=false,loaded=false,selectVersion=0;
+ const hint=document.createElement('div');hint.style.cssText='position:absolute;inset:0;z-index:12;background:#f2f6fc;color:#506787;text-align:center;padding:50px 12px;font-size:13px';hint.hidden=true;parent.append(hint);
+ photo.style.cssText='position:absolute;inset:0;z-index:10;width:100%;height:100%;object-fit:contain;background:#e8eff7';
+ heading.style.cssText='position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:5px;justify-content:flex-start;z-index:100';
+ const hiddenRule=document.createElement('style');hiddenRule.textContent='.facility-rv-heading [hidden],.facility-rv-wrap [hidden]{display:none!important}';document.head.append(hiddenRule); function controls(){
+  hideMenu();
+  const info=rec(facilityItem?.mgmtId);
+  for(const b of [tab,road,pin,more,full,expand]){
+   b.style.cssText='height:28px;display:inline-flex;justify-content:center;align-items:center;font:600 12px "Malgun Gothic";padding:0 7px;border-radius:6px;background:#eff5fd;color:#356094;white-space:nowrap;cursor:pointer';
+   if(b!==tab&&b!==road)b.style.cssText+=';width:31px;padding:0;flex:none';
+  }
+  tab.setAttribute('aria-pressed',String(chosen));road.setAttribute('aria-pressed',String(!chosen));
+  (chosen?tab:road).style.background='#196ce0';(chosen?tab:road).style.color='#fff';
+  pin.title=info.pin?'고정 시점 변경 또는 해제':'현재 로드뷰 시점 고정';
+  pin.setAttribute('aria-label',pin.title);pin.setAttribute('aria-pressed',String(!!info.pin));
+  pin.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="'+(info.pin?'currentColor':'none')+'"><path d="M14 3l7 7-2 1-4 4-1 4-9-9 4-1 4-4zM10 14l-7 7"/></svg>';
+  if(info.pin){pin.style.color='#1261d8';pin.style.background='#dceaff'}
+  pin.hidden=!admin||chosen;more.hidden=!admin||!chosen||!info.photo;
+  full.hidden=!chosen||!loaded;expand.hidden=chosen;
+  if(!pin.hidden)pin.style.marginLeft='auto';
+  else if(!more.hidden)more.style.marginLeft='auto';
+  else{full.style.marginLeft='auto';expand.style.marginLeft='auto'}
+ }
+ async function display(value){
+  if(!facilityItem)return;
+  const id=facilityItem.mgmtId,version=rec(id).photo,seq=++selectVersion,v=facilityVersion;
+  chosen=value;hint.hidden=true;photo.hidden=!value||!loaded;controls();
+  if(!value){facilityRoadview?.relayout();return}
+  if(loaded)return;
+  hint.hidden=false;hint.textContent=version?'현장사진을 불러오는 중…':'등록된 현장사진이 없습니다.';
+  if(!version)return;
+  try{
+   const result=await api('photoRead',{id,version});
+   if(v!==facilityVersion||seq!==selectVersion)return;
+   photo.src='data:image/jpeg;base64,'+result.jpeg;loaded=true;photo.hidden=false;hint.hidden=true;controls();
+  }catch(e){if(v===facilityVersion&&seq===selectVersion)hint.textContent='사진 조회 실패 · 로드뷰를 선택하거나 다시 시도하세요.'}
+ }
+ choose.onchange=async()=>{
+  const it=facilityItem,f=choose.files[0];choose.value='';if(!it||!f)return;
+  const id=it.mgmtId,previous=rec(id).photo;
+  if(previous&&!confirm(id+' 현장사진을 교체할까요?'))return;
+  busy=true;tab.disabled=more.disabled=true;tab.textContent='등록 중';
+  try{
+   const jpeg=await upload(id,f,previous);
+   if(it===facilityItem){photo.src='data:image/jpeg;base64,'+jpeg;loaded=true;display(true)}
+  }catch(e){alert(e.message)}finally{busy=false;tab.disabled=more.disabled=false;tab.textContent='현장사진'}
+ };
+ async function pinView(clear){
+  const it=facilityItem;if(!it)return;
+  const id=it.mgmtId;
+  try{
+   if(!clear&&(!facilityPano||!facilityRoadview?.getPanoId()))throw Error('로드뷰가 표시된 뒤 시도하세요.');
+   let value=null;
+   if(!clear){const p=facilityRoadview.getPosition(),v=facilityRoadview.getViewpoint();value={id:Number(facilityRoadview.getPanoId()),lat:p.getLat(),lng:p.getLng(),pan:v.pan,tilt:v.tilt,zoom:v.zoom}}
+   if(!confirm(id+(clear?' 고정 시점을 해제할까요?':' 현재 로드뷰 위치와 방향을 고정할까요?')))return;
+   const result=await api('roadPin',{id,pin:value});records.set(id,result);
+   if(it===facilityItem){controls();if(clear)openFacility(it);else alert('로드뷰 시점을 저장했습니다.')}
+  }catch(e){alert(e.message)}
+ }
+ return async(item,version)=>{
+  loaded=false;photo.removeAttribute('src');display(false);const before=selectVersion;tab.disabled=pin.disabled=more.disabled=true;
+  expand.disabled=true;facilityPano=null;$('facility-roadview').style.visibility='hidden';$('facility-rv-status').hidden=false;$('facility-rv-status').textContent='주변 로드뷰를 찾는 중…';
+  let info;
+  try{await index();info=rec(item.mgmtId)}catch{info={};}
+  if(version!==facilityVersion)return;
+  controls();tab.disabled=more.disabled=busy;pin.disabled=!indexPromise;
+  if((before===selectVersion&&info.photo&&enabled)||chosen)display(true);
+  loadFacilityRoadview(item,version,info.pin);
+ };
+}
+window.media40={popup,index,plan};
+window.authReady.then(u=>{if($('photoMessage')&&u.role==='admin')settings()});
+})();
+
 
 </script></body></html>

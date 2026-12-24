@@ -107,7 +107,7 @@ nav{gap:13px}nav button{padding:13px 9px}nav .notice4,nav .notice5{border-radius
 .tools226{display:flex;flex-wrap:wrap}#grid .tools226 button{font-size:11px;padding:5px 6px;min-height:28px}
 #view226{padding:0;border:0;border-radius:10px}#view226:not([open]){display:block;position:relative;width:100%;margin:0}#view226:not([open])>button{display:none}
 #view226[open]{width:90vw;padding:10px}#view226::backdrop{background:#102341a8}
-#rv226,#photo226{position:relative;width:100%;height:174px;object-fit:contain;background:#eef3fa}#view226[open] :is(#rv226,#photo226){height:75vh}
+#grid #view226 #photo226[hidden],#grid #view226 #rv226[hidden],#grid #facility-rv-status[hidden]{display:none!important}#rv226,#photo226{position:relative;width:100%;height:174px;object-fit:contain;background:#eef3fa}#view226[open] :is(#rv226,#photo226){height:75vh}
 #facility-roadview{position:absolute;inset:0}#facility-rv-status{position:absolute;top:45%;left:4%;font-size:12px}
 @container(max-width:365px){.pair226{grid-template-columns:1fr}.pair226 svg{max-height:145px}}
 </style><div id=teams192></div><main><div id=notice></div><div id=body>자료를 준비하고 있습니다…</div><div class=foot id=foot></div></main></div><div id=paper></div><script>
@@ -247,13 +247,6 @@ function log225(a){
  const logs=a.logs.filter(x=>['엑셀','업로드 자료 변경'].includes(x[2])),n=a.upload225??logs.length
  return n?'<details class="uploads225"><summary>엑셀 업로드 기록 · '+n+'회</summary>'+(a.last225?'최근 반영 '+esc(a.last225):'')+logs.map(x=>'<p>'+esc(x.join(' · '))+'</p>').join('')+'<small>이전 버전은 최초 등록과 변경 기록만 집계합니다.</small></details>':''
 }
-function route225(id){
- const a=coord(item(id))
- if(a.lat>0&&a.lng>0){
- if(mobile)return rpc({op:'navigate225',lat:a.lat,lng:a.lng,name:a.name}).catch(e=>message(e.message))
- window.open('https://map.kakao.com/link/to/'+encodeURIComponent(a.name)+','+a.lat+','+a.lng,'_blank','noopener')
- }else message('등록 좌표가 없습니다. 개소 정보를 확인하세요.')
-}
 function poleCameraLayout(s){
  const upper=[...Array(s.fixed).fill('fixed'),...Array(s.other).fill('other')];
  const lower=[...Array(s.ptz).fill('ptz'),...Array(s.fish).fill('fish')];
@@ -330,7 +323,7 @@ async function start226(s,id,v){
  ;[,photo,pin]=data.items.find(row=>row[0]===s.code)||[]
  }catch{}
  if(!live())return
- const img=$('photo226'),rv=$('rv226'),pic=$('pic226'),street=$('street226')
+ const img=new Image();img.id='photo226';img.alt='현장사진';img.hidden=true;const rv=$('rv226'),pic=$('pic226'),street=$('street226')
  function swap(show){
  img.hidden=!show;rv.hidden=show;pic.classList.toggle('pri',show);street.classList.toggle('pri',!show)
  if(!show)facilityRoadview?.relayout()
@@ -340,7 +333,7 @@ async function start226(s,id,v){
  pic.disabled=false
  pic.onclick=async()=>{
  try{
- if(!img.src){const res=await window.api('photoRead',{id:s.code,version:photo});if(!live())return;img.src='data:image/jpeg;base64,'+res.jpeg}
+ if(!img.isConnected){const res=await window.api('photoRead',{id:s.code,version:photo});if(!live())return;img.src='data:image/jpeg;base64,'+res.jpeg;await img.decode();if(!live())return;$('photoSlot226')?.replaceWith(img)}
  swap(true)
  }catch{message('현장사진을 불러오지 못했습니다.')}
  }
@@ -364,12 +357,12 @@ function site225(a,arg){
  const bell=s.bell&&!/^(-|없음|미설치|N|X|0|미확인)$/i.test(s.bell)?'설치':'미설치'
  const link='list.html#area='+encodeURIComponent(JSON.stringify({v:1,ids:[s.code],cameras:k.length}))
  requestAnimationFrame(()=>start226(s,a.id,v))
- return '<h3>개소 정보</h3><a class="link226" href="'+link+'" target="_blank" rel="noopener"><small>'+esc(s.code)+'</small><br>'+esc(s.name)+'　›</a><div class="sum226"><div>고정카메라<b>'+fixed+'대</b></div><div>회전카메라<b>'+ptz+'대</b></div><div>비상벨<b>'+bell+'</b></div></div><div class="pair226"><div><div class="tools226"><button disabled id="pic226">현장사진</button><button class="pri" id="street226">로드뷰</button><button id="facility-rv-expand">크게 보기 ↗</button></div><dialog id="view226"><button onclick="this.parentNode.close()">닫기 ×</button><div id="rv226"><div id="facility-roadview"></div><span id="facility-rv-status">로드뷰 조회 중…</span></div><img hidden id="photo226" alt="현장사진"></dialog></div><div>'+poleSVG({fixed,ptz,fish,other:k.length-fixed-ptz-fish,bell})+'</div></div><p>'+esc(s.addr)+' · 최초 설치 '+esc(s.first||'미확인')+'</p>'+btn('길찾기','route225('+arg+')','pri')
+ return '<h3>개소 정보</h3><a class="link226" href="'+link+'" target="_blank" rel="noopener"><small>'+esc(s.code)+'</small><br>'+esc(s.name)+'　›</a><div class="sum226"><div>고정카메라<b>'+fixed+'대</b></div><div>회전카메라<b>'+ptz+'대</b></div><div>비상벨<b>'+bell+'</b></div></div><div class="pair226"><div><div class="tools226"><button disabled id="pic226">현장사진</button><button class="pri" id="street226">로드뷰</button><button id="facility-rv-expand">크게 보기 ↗</button></div><dialog id="view226"><button onclick="this.parentNode.close()">닫기 ×</button><div id="rv226"><div id="facility-roadview"></div><span id="facility-rv-status">로드뷰 조회 중…</span></div><template id="photoSlot226"></template></dialog></div><div>'+poleSVG({fixed,ptz,fish,other:k.length-fixed-ptz-fish,bell})+'</div></div><p>'+esc(s.addr)+' · 최초 설치 '+esc(s.first||'미확인')+'</p>'
 }
 
 function simple226(a,arg){
  const s=byCode.get(a.code),k=s?.kinds||[],f=k.filter(x=>/고정/.test(x)).length,r=k.filter(x=>/회전|PTZ/i.test(x)).length
- return '<h3>개소 정보</h3><strong>'+esc(s?.name||a.name)+'</strong><p>'+esc(s?.code||a.code)+' · '+esc(s?.addr||a.addr)+'</p>'+(s&&k.length?'<div class="stats225">총 '+k.length+'대　고정 '+f+'　회전 '+r+'</div><p>비상벨 '+(s.bell&&!/^(-|없음|미설치)$/.test(s.bell)?'설치':'미설치')+'</p><p>최초 설치 '+esc(s.first||'미확인')+'</p>':'<p>개소 상세 정보 없음</p>')+btn('길찾기','route225('+arg+')','pri')
+ return '<h3>개소 정보</h3><strong>'+esc(s?.name||a.name)+'</strong><p>'+esc(s?.code||a.code)+' · '+esc(s?.addr||a.addr)+'</p>'+(s&&k.length?'<div class="stats225">총 '+k.length+'대　고정 '+f+'　회전 '+r+'</div><p>비상벨 '+(s.bell&&!/^(-|없음|미설치)$/.test(s.bell)?'설치':'미설치')+'</p><p>최초 설치 '+esc(s.first||'미확인')+'</p>':'<p>개소 상세 정보 없음</p>')
 }
 function fill225(id){
  if(mobile||demo||sites.length)return
