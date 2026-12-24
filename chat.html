@@ -558,15 +558,31 @@ async function send(){
  if(!android)editor.focus()
  if(!sending)drain206()
 }
+let confirm218=null
+async function send218(q){
+ const begin=Date.now()
+ let resolve
+ const confirmed=new Promise(ok=>{resolve=ok})
+ const check=()=>{
+ if(queue206[0]===q&&room===q.room&&historyRows.some(m=>m.mine===true&&m.id===q.id))resolve({confirmed218:true})
+ }
+ confirm218=check
+ try{
+ const result=await Promise.race([call(q),confirmed])
+ console.info('chat218',result.confirmed218?'live':'http',Date.now()-begin,'ms')
+ return result
+ }finally{if(confirm218===check)confirm218=null}
+}
 async function drain206(){
  sending=true
  while(queue206.length){
  const q=queue206[0]
  try{
- const r=await call(q),m=r.echo205;if(queue206[0]!==q)return
+ const r=await send218(q),m=r.echo205;if(queue206[0]!==q)return
  if(m&&m.seq===high+1){historyRows.push(m);high=m.seq;low=low||high}
- if(!m||m.seq>high)syncSoon()
+ if(!r.confirmed218&&(!m||m.seq>high))syncSoon()
  }catch(e){
+ if(queue206[0]!==q)return
  if(!historyRows.some(m=>m.id===q.id&&m.mine)){
  q.failed=true;err.textContent=e.message||'전송을 확인할 수 없습니다.';draw(true);return
  }
@@ -576,6 +592,7 @@ async function drain206(){
  sending=false
 }
 function queued206(){
+ if(confirm218)confirm218()
  for(const q of queue206){
  if(historyRows.some(m=>m.id===q.id&&m.mine)&&!q.failed)continue
  const b=node('div','',(q.text||q.file?.name||'첨부파일')+(q.failed?'  ·  전송 확인 필요':'  ·  전송 중'))
