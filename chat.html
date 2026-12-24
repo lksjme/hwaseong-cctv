@@ -80,13 +80,22 @@ async function register200(){
 const $=s=>document.querySelector(s),node=(tag,cls,text)=>{const el=document.createElement(tag);el.className=cls||'';if(text)el.textContent=text;return el}
 const main=$('main'),editor=$('textarea'),err=$('#err'),nav=$('nav'),state=$('#state'),android=parent===window
 let initial205=null;let link206=null,db206=null,allow206=0,attempt206=0
+const directRows219=new Map()
+let archival219=Promise.resolve()
+function add219(d,mine){
+ directRows219.set(d.id,{...d,mine,ts:d.at?.toMillis?.()||Date.now(),temp219:true})
+}
+function pending219(){
+ for(const m of historyRows)directRows219.delete(m.id)
+ return Array.from(directRows219.values()).sort((a,b)=>a.ts-b.ts)
+}
 function off206(){
  attempt206++
- if(link206){link206.cancel?.();link206=null}
+ if(link206){link206.stop219?.();link206.cancel?.();link206=null}
 }
 function status206(){
  if(page201)return
- state.textContent=(rooms.find(x=>x.room===room)?.title||'업무')+' · '+(link206?.ready?'실시간 연결':'일반 연결')
+ state.textContent=(rooms.find(x=>x.room===room)?.title||'업무')+' · '+(link206?.direct?'빠른 전송 219':link206?.ready?'실시간 연결':'일반 연결')
 }
 function request206(){
  return link206&&Date.now()-link206.at<110000?link206.channel:true
@@ -109,6 +118,20 @@ async function connect206(opt){
  if(!current())return
  await B.signInWithCustomToken(auth,opt.token)
  if(!current())return
+ if(opt.direct219&&!android&&opt.room219===room){
+ const inbox=C.collection(db,'outbox219')
+ l.stop219=C.onSnapshot(C.query(inbox,C.where('channel','==',opt.channel)),{includeMetadataChanges:true},snapshot=>{
+ if(!current()||snapshot.metadata.fromCache)return
+ l.direct={C,inbox,opt};status206()
+ const bottom=near()
+ for(const doc of snapshot.docs){
+ if(doc.metadata.hasPendingWrites)continue
+ const item=doc.data()
+ if(item.room===room&&item.channel===opt.channel)add219(item,item.uid===opt.uid)
+ }
+ draw(bottom)
+ },error=>{if(current()){l.direct=null;status206();console.warn('219 fallback',error.code)}})
+ }
  const query=C.query(C.collection(db,'live206',opt.channel,'messages'),C.where('seq','>',opt.floor),C.orderBy('seq'),C.limitToLast(40))
  l.cancel=C.onSnapshot(query,{includeMetadataChanges:true},snap=>{
  if(!current()||snap.metadata.fromCache)return
@@ -317,7 +340,7 @@ function clearDraft201(){
 
 function move201(id,seed){
  if(!clearDraft201())return
- $('#close').hidden=false;page201=0;main.className='';$('footer').hidden=false;sideMode=2;$('#filter').value='';$('#find202').value='';$('#info').replaceChildren();$('#pin').hidden=true;document.body.classList.add('talk');off206();epoch++;initial205=seed||null;loading=dirty=false;room=id;high=low=0;first201=1;historyRows=[];main.replaceChildren();state.textContent='대화 불러오는 중…';err.textContent='';online=false;$('#latest').hidden=true;$('#tray').replaceChildren();tabs()
+ $('#close').hidden=false;page201=0;main.className='';$('footer').hidden=false;sideMode=2;$('#filter').value='';$('#find202').value='';$('#info').replaceChildren();$('#pin').hidden=true;document.body.classList.add('talk');directRows219.clear();off206();epoch++;initial205=seed||null;loading=dirty=false;room=id;high=low=0;first201=1;historyRows=[];main.replaceChildren();state.textContent='대화 불러오는 중…';err.textContent='';online=false;$('#latest').hidden=true;$('#tray').replaceChildren();tabs()
  const saved210=bank210.get(id)
  if(!seed&&saved210&&Date.now()-saved210.at<120000){historyRows=saved210.items.slice();first201=saved210.first;low=historyRows[0].seq;high=historyRows.at(-1).seq;draw(true);state.textContent='최신 대화 확인 중…'}
  syncSoon()
@@ -325,7 +348,7 @@ function move201(id,seed){
 function home201(page){
  if(!clearDraft201())return
  document.body.classList.toggle('rooms206',page===2);$('#close').hidden=page===2;
- sideMode=page;$('#filter').value='';document.body.classList.remove('talk');$('#pin').hidden=true;page201=page;room='전체';off206();epoch++;initial205=null;loading=dirty=false;high=low=0;historyRows=[];online=false;requestID=''
+ sideMode=page;$('#filter').value='';document.body.classList.remove('talk');$('#pin').hidden=true;page201=page;room='전체';directRows219.clear();off206();epoch++;initial205=null;loading=dirty=false;high=low=0;historyRows=[];online=false;requestID=''
  $('#latest').hidden=true;$('#tray').replaceChildren();$('footer').hidden=true
  main.className='directory';main.replaceChildren()
  const search=node('input'),rows=node('section')
@@ -461,9 +484,9 @@ function size(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024
 function draw(bottom){
  const old=main.scrollHeight,top=main.scrollTop;main.replaceChildren()
  if(low>first201){const b=node('button','','이전 대화 보기');b.id='past';b.onclick=()=>sync(low);main.append(b)}
- if(!historyRows.length&&!queue206.length){const e=node('div','','아직 대화가 없습니다.');e.id='empty';e.prepend($('header svg').cloneNode(true));e.append(node('div','','동료에게 첫 메시지를 보내보세요.'));main.append(e)}
+ const extra219=pending219();if(!extra219.length&&!historyRows.length&&!queue206.length){const e=node('div','','아직 대화가 없습니다.');e.id='empty';e.prepend($('header svg').cloneNode(true));e.append(node('div','','동료에게 첫 메시지를 보내보세요.'));main.append(e)}
  let day=''
- for(const m of historyRows){
+ for(const m of historyRows.concat(extra219)){
  const dt=new Date(m.ts),date=dt.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'})
  if(day!==date){main.append(node('div','day',date));day=date}
  const row=node('article',m.mine?'mine':''),col=node('div'),bubble=node('div','bubble',m.text)
@@ -478,7 +501,7 @@ function draw(bottom){
  else{const a=node('a');a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(r.bytes),c=>c.charCodeAt(0))],{type:'application/octet-stream'}));a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
  }catch(e){err.textContent=e.message}finally{b.disabled=false}}
  b.id='file'+m.seq;bubble.append(b)}
- col.append(bubble);row.append(col,node('time','',dt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})));const fix=node('button','pinAct','고정');fix.onclick=()=>action202('pin',{seq:m.seq});row.append(fix);main.append(row)
+ col.append(bubble);row.append(col,node('time','',dt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})));if(m.temp219){main.append(row);continue}const fix=node('button','pinAct','고정');fix.onclick=()=>action202('pin',{seq:m.seq});row.append(fix);main.append(row)
  }
  $('#find202').dispatchEvent(new Event('input'))
  queued206()
@@ -515,7 +538,7 @@ async function sync(before=0){
  online=true;if(!before)connect206(r.live206);status206()
  if(!android)parent.chatBadge200?.(r)
  }catch(e){if(gen!==epoch)return;online=false;state.textContent='재연결 중';err.textContent=e.message
- if(/권한|로그인|승인|접근|참여/.test(e.message)){off206();queue206.length=0;sending=false;bank210.clear();directory201=[];rooms=[];historyRows=[];$('#info').replaceChildren();$('#contacts').replaceChildren();$('#pin').hidden=true;main.replaceChildren();nav.replaceChildren();high=low=0;$('dialog').close();$('#picker').close()}}
+ if(/권한|로그인|승인|접근|참여/.test(e.message)){directRows219.clear();off206();queue206.length=0;sending=false;bank210.clear();directory201=[];rooms=[];historyRows=[];$('#info').replaceChildren();$('#contacts').replaceChildren();$('#pin').hidden=true;main.replaceChildren();nav.replaceChildren();high=low=0;$('dialog').close();$('#picker').close()}}
  finally{if(gen!==epoch)return;loading=false;timer=setTimeout(()=>sync(),dirty?50:online?(page201===1?12000:link206?.ready?14000:2400):12000);dirty=false}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon()})
@@ -554,6 +577,7 @@ async function send(){
  if(prepare||(!text&&!chosen)||!online)return
  if(queue206.length>=20){err.textContent='전송 대기 중인 메시지가 많습니다.';return}
  const q={op:'send',room,id:requestID||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),text,file:chosen}
+ if(!chosen)q.id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
  queue206.push(q);if(!sending)remove();editor.value='';editor.oninput();err.textContent='';draw(true)
  if(!android)editor.focus()
  if(!sending)drain206()
@@ -568,6 +592,21 @@ async function send218(q){
  }
  confirm218=check
  try{
+ const l=link206
+ if(l?.direct&&!q.file&&q.room===room&&Date.now()-l.at<155000){
+ const {C,inbox,opt}=l.direct
+ const data={room:q.room,id:q.id,text:q.text,uid:opt.uid,channel:opt.channel,sender:opt.sender219,team:opt.team219,at:C.serverTimestamp()}
+ try{
+ await C.setDoc(C.doc(inbox,opt.uid+'-'+q.id),data)
+ if(queue206[0]===q&&room===q.room)add219({...data,at:null},true)
+ console.info('chat219 firebase',Date.now()-begin,'ms')
+ archival219=archival219.then(()=>call({op:'archive219',id:q.id})).catch(()=>console.warn('219 자동 복구 대기'))
+ return {confirmed218:true}
+ }catch(e){
+ l.direct=null;status206();console.warn('219 sheet fallback',e.code)
+ if(queue206[0]!==q)throw e
+ }
+ }
  const result=await Promise.race([call(q),confirmed])
  console.info('chat218',result.confirmed218?'live':'http',Date.now()-begin,'ms')
  return result
@@ -594,7 +633,7 @@ async function drain206(){
 function queued206(){
  if(confirm218)confirm218()
  for(const q of queue206){
- if(historyRows.some(m=>m.id===q.id&&m.mine)&&!q.failed)continue
+ if((directRows219.get(q.id)?.mine||historyRows.some(m=>m.id===q.id&&m.mine))&&!q.failed)continue
  const b=node('div','',(q.text||q.file?.name||'첨부파일')+(q.failed?'  ·  전송 확인 필요':'  ·  전송 중'))
  b.style.cssText='margin:10px 8px 10px auto;background:#ffedaa;color:#403620;max-width:78%;width:fit-content;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere;white-space:pre-wrap'
  if(q.failed){
