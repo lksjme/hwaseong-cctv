@@ -76,6 +76,29 @@ nav{gap:13px}nav button{padding:13px 9px}nav .notice4,nav .notice5{border-radius
 .nav194 .stack{margin:7px 0;flex-wrap:wrap}
 @media(max-width:850px){#teams192{grid-template-columns:1fr!important}#teams192>article .seg193{grid-template-columns:26px minmax(0,1fr) 126px!important}}
 @media(prefers-reduced-motion:reduce){.wait194{animation:none}}
+</style><style>
+#nav .special225:not(.on){background:#eef4ff;color:#294e88}#nav .gap225{margin-left:18px;border-left:2px solid #95b6ef}
+#grid .detail19{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1fr);gap:12px}
+#grid .detail19 .part{min-width:0;overflow-wrap:anywhere}
+#grid .highlight225,.stats225{color:#144797;background:#edf5ff;padding:9px;font-weight:700;border-radius:7px;white-space:pre-wrap}
+.uploads225{margin:14px 0;color:#496489;font-size:12px}.uploads225 summary{cursor:pointer;padding:9px;background:#f2f6fc}
+#grid .danger225{color:#bc2340}#grid .closed225{color:#087757;background:#e1f7ed;padding:4px;border-radius:5px}
+@media(max-width:1100px){#grid .detail19{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:850px){
+#grid tr.site td:nth-child(n){display:block!important;grid-row:auto!important;grid-column:2/4!important;white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:none;text-align:left}
+#grid tr.site td:is(:nth-child(2),:nth-child(3),:nth-child(14)){display:none!important}
+#grid tr.site td:nth-child(1){grid-area:1/1!important}
+#grid tr.site td:nth-child(6){grid-area:1/2!important}
+#grid tr.site td:nth-child(7){grid-area:1/3!important;color:#1555a9}
+#grid tr.site td:nth-child(8){grid-area:2/2/3/4!important;color:#0865ba}
+#grid tr.site td:nth-child(4){grid-area:3/2!important}
+#grid tr.site td:nth-child(5){grid-area:3/3!important}
+#grid tr.site td:nth-child(11){grid-area:6/2!important}
+#grid tr.site td:nth-child(12){grid-area:6/3!important}
+#grid tr.site td:nth-child(9):before{content:'접수  ';color:#667b98}
+#grid tr.site td:nth-child(10):not(:empty):before{content:'상세  ';color:#667b98}
+#grid .drawer>div{max-width:100%!important}
+}
 </style><div id=teams192></div><main><div id=notice></div><div id=body>자료를 준비하고 있습니다…</div><div class=foot id=foot></div></main></div><div id=paper></div><script>
 const ico=(i)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+[
 'M4 4H20V20H4ZM4 10H20M10 10V20','M9 4H5V21H19V4H15M9 3H15V6H9ZM8 13L11 16L16 10','M3 6H21M3 12H21M3 18H21M7 4V20','M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12M12 6V12L16 14','M5 3H15L20 8V21H5ZM14 3V9H20M9 13H16M9 17H14','M4 5H20V21H4ZM4 10H20M9 3V7M15 3V7M8 14H10M14 14H16M8 17H10','M3 5L9 3L15 6L21 4V19L15 21L9 18L3 20ZM9 3V18M15 6V21','M4 12A8 8 0 1 0 20 12A8 8 0 1 0 4 12M12 8V13M12 16V17','M5 10V4H19V10M6 17H3V10H21V17H18M6 14H18V21H6Z','M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3M15 15L21 21','M4 11A8 8 0 1 1 6 18M4 5V11H10','M5 12H19M12 5V19','M9 5L16 12L9 19','M5 9L12 16L19 9','M4 5H20V17H10L5 21V17H4Z','M3 6H21M3 12H21M3 18H21M8 4V8M16 10V14M9 16V20','M4 5H20V16H4ZM8 20H16M12 16V20M9 9H15V12H9Z','M4 12L10 18L20 6'][i]+'"/></svg>'
@@ -84,7 +107,7 @@ const ico=(i)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+[
 function process19(db,q,role,actor,stamp,uuid,save){
 const boss=['관리자','지원관리팀'].includes(role),teams=['1팀','2팀','3팀'],check=(v,msg='권한 또는 입력값을 확인하세요.')=>{if(!v)throw Error(msg)}
 const str=(v,n=150)=>{v=String(v??'').trim();check(v.length<=n,'입력 내용이 너무 깁니다.');return v}
-const key=a=>JSON.stringify([a.code,a.date,a.issue,a.special||'']),find=new Map(db.items.map(a=>[key(a),a]))
+const key=a=>JSON.stringify([a.code,a.date,a.issue,a.special||'']),find=new Map(db.items.filter(a=>!a.deleted225).map(a=>[key(a),a]))
 const classify=v=>v==='처리중'?0:v==='고장'?1:2
 let changes=[],counts=[0,0,0],kept=0,dups=0,seen=new Set(),newId=''
 function record(a,msg){a.rev++;a.logs.unshift([stamp,actor,msg]);changes.push(a)}
@@ -102,13 +125,17 @@ if(q.op==='settings'){
  check(Array.isArray(q.rows)&&q.rows.length>0&&(manual?q.rows.length===1:boss&&q.rows.length<=3000))
  for(let row of q.rows){
  const a={};for(let k of ['code','name','addr','town','date','issue','raw','team','kind','maker','detail','note','gu','phase','special'])a[k]=str(row[k],['note','detail','issue'].includes(k)?1600:200)
- check(a.code&&a.issue&&((!manual&&a.date==='등록일 미기재')||/^\d{4}-\d\d-\d\d/.test(a.date))&&['','개소이설','민원'].includes(a.special),'관리번호, 발생일 또는 장애내용을 확인하세요.')
+ check(a.code&&a.issue&&((!manual&&a.date==='등록일 미기재')||/^\d{4}-\d\d-\d\d/.test(a.date))&&(!a.special||(manual&&role==='관리자'&&['개소이설','민원','사고'].includes(a.special))),'관리번호, 발생일 또는 장애내용을 확인하세요.')
  a.lat=+row.lat||0;a.lng=+row.lng||0
- a.cat=a.special==='개소이설'?4:a.special==='민원'?5:manual?0:classify(a.raw)
+ a.cat=a.special==='개소이설'?4:a.special==='민원'?5:a.special==='사고'?7:manual?0:classify(a.raw)
  a.team=manual&&!boss&&role!=='지원관리팀'?role:teams.includes(a.team)?a.team:db.zones[a.town]||'미배정'
  const k=key(a),old=find.get(k)
  if(seen.has(k)){dups++;continue}seen.add(k)
  if(old&&manual)throw Error('같은 관리번호·발생일시·내용으로 등록된 내역이 있습니다. 기존 건을 확인하세요.')
+ if(old&&q.op==='import'){
+ old.upload225=(old.upload225??old.logs.filter(x=>['엑셀','업로드 자료 변경'].includes(x[2])).length)+1
+ old.last225=stamp
+ }
  if(old&&old.done){kept++;continue}
  counts[a.cat]=(counts[a.cat]||0)+1
  if(old){
@@ -127,10 +154,10 @@ if(q.op==='settings'){
  if(q.op==='note'||q.op==='photo')check(ids.length===1)
  const lookup=new Map(db.items.map(a=>[a.id,a]))
  for(const [id,rev] of ids){
- const a=lookup.get(id);check(a&&(boss||role==='지원관리팀'||a.team===role))
+ const a=lookup.get(id);check(a&&!a.deleted225&&(boss||role==='지원관리팀'||a.team===role))
  if(q.op==='photo'){check(a.notes.some(m=>m[3]===q.file&&q.file));return {file:q.file}}
  check(a.rev===rev,'다른 사용자가 변경했습니다. 새로고침 후 다시 선택하세요.')
- if(q.op==='assign'){check(boss&&!a.done&&teams.includes(q.team));a.team=q.team;a.override=true;record(a,'담당 변경 · '+a.team)}
+ if(q.op==='delete225'){check(role==='관리자'&&[4,5,7].includes(a.cat));a.deleted225=true;a.done=true;record(a,'관리자 삭제')}else if(q.op==='assign'){check(boss&&!a.done&&teams.includes(q.team));a.team=q.team;a.override=true;record(a,'담당 변경 · '+a.team)}
  else if(q.op==='note'){const t=str(q.text,1800);check(t||q.photo);const img=q.photo?save(q.photo):'';a.notes.unshift([stamp,actor,t,img]);record(a,img?'사진 메모 추가':'메모 추가')}
  else if(q.op==='complete'){check(!a.done);a.done=true;a.finished=stamp;a.by=actor;a.result=str(q.text,1000);record(a,'완료 '+a.result)}
  else if(q.op==='restore'){check(a.done);a.done=false;record(a,'원래 목록으로 복구')}
@@ -140,7 +167,7 @@ if(q.op==='settings'){
  return {changes,counts,kept,dups,newId}
 }
 
-const env='web',demo=env==='demo',mobile=env==='app', $=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),now=(n=0)=>new Date(Date.now()+32400000-n*86400000).toISOString().slice(0,16).replace('T',' '),tabs=['접수장애','장기장애','기타장애','처리이력','개소이설','민원','담당지역'],teams=['1팀','2팀','3팀'],boss=()=>db.role==='관리자',btn=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',options=(arr,v)=>arr.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join(''),sel=(label,arr,v,f)=>'<select aria-label="'+label+'" onchange="'+f+'">'+(label?'<option value="">'+label+'</option>':'')+options(arr,v)+'</select>'
+const env='web',demo=env==='demo',mobile=env==='app', $=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),now=(n=0)=>new Date(Date.now()+32400000-n*86400000).toISOString().slice(0,16).replace('T',' '),tabs=['접수장애','장기장애','기타장애','처리이력','이설','민원','담당지역','사고'],teams=['1팀','2팀','3팀'],boss=()=>db.role==='관리자',btn=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',options=(arr,v)=>arr.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join(''),sel=(label,arr,v,f)=>'<select aria-label="'+label+'" onchange="'+f+'">'+(label?'<option value="">'+label+'</option>':'')+options(arr,v)+'</select>'
 let db={items:[],role:'관리자',zones:{},users:{},rev:0},sites=[],port,seq=0,pending={},photos={},cat=0,focus='',query='',filter={},page=1,limit=20,checks=new Set(),temp=[],picked=null,route=[],busy=false,view='list',lat0,lng0
 function message(s){$('notice').textContent=s}
 function rpc(q){return new Promise((ok,fail)=>{const id=++seq;pending[id]={ok,fail};port.postMessage(JSON.stringify({id,request:q}))})}
@@ -148,7 +175,7 @@ function local(q){
  const copy=structuredClone(db),r=process19(copy,q,db.role,db.role,now(),()=>crypto.randomUUID(),v=>{const key=crypto.randomUUID();photos[key]=v.large;return key})
  if(q.op==='photo')return {jpeg:photos[r.file]}
  if(q.op==='preview')return {...r,changed:r.changes.length}
- copy.newId=r.newId;return copy
+ copy.items=copy.items.filter(a=>!a.deleted225);copy.newId=r.newId;return copy
 }
 const wide192=()=>boss()||db.role==='지원관리팀'
 function graph192(items){
@@ -188,25 +215,54 @@ function draw(){
  window.team192=db.role;const items=accessible();graph192(items)
  $('badge').textContent=demo?'체험용 · 가상 자료':db.role
  $('top').innerHTML=(demo?sel('',['관리자','지원관리팀',...teams],db.role,'db.role=this.value;checks.clear();go(0)'):'')+btn('새로고침','reload19()')+(wide192()&&!mobile?btn('엑셀 업로드','importView()'):'')+btn('＋ 등록','newCase()','pri new')
- const idx=wide192()&&!mobile?[0,1,2,3,4,5,6]:[0,1,2,3,4,5],icons=[2,3,7,17,6,14,15]
- $('nav').innerHTML=idx.map(i=>{let n=items.filter(a=>catOf(a)===i).length;return btn(ico(icons[i])+tabs[i]+(i===6?'':'<i>'+n+'</i>'),'go('+i+')',(i===cat?'on ':'')+((i===4||i===5)&&n?'notice'+i:''))}).join('')
+ const idx=wide192()&&!mobile?[0,1,2,3,4,5,7,6]:[0,1,2,3,4,5,7],icons=[2,3,7,17,6,14,15,7]
+ $('nav').innerHTML=idx.map(i=>{let n=items.filter(a=>in225(a,i)).length;return btn(ico(icons[i])+tabs[i]+(i===6?'':'<i>'+n+'</i>'),'go('+i+')',(i===cat?'on ':'')+([4,5,7].includes(i)?'special225 '+(i===4?'gap225':''):''))}).join('')
 
  $('foot').textContent=demo?'체험용 · 가상 계정 전환 가능 · 자료와 사진은 창을 새로 열면 초기화됩니다.':'목록은 새로고침 시 동기화됩니다. · 완료 건은 처리이력에서 복구할 수 있습니다.'
  if(cat===6){$('body').innerHTML='';return deferred192(settings)}
- let list=items.filter(a=>catOf(a)===cat)
+ let list=items.filter(a=>in225(a,cat))
  let dropdown=(k,title)=>sel(title,[...new Set(list.map(a=>a[k]).filter(Boolean))].sort(),filter[k],'filter.'+k+'=this.value;page=1;rows()')
- $('body').innerHTML='<section class="controls"><div class="lookup"><div>'+ico(9)+'<input type="search" placeholder="관리번호, 개소명, 상세주소, 장애내용, 메모 검색" value="'+esc(query)+'" oninput="query=this.value;page=1;rows()"></div>'+btn('검색','rows()','pri')+'</div><div class="tools">'+(wide192()?dropdown('team','전체 팀'):'')+sel('',choices212(),filter.order,'filter.order=this.value;page=1;rows()')+btn(ico(10)+'초기화','reset()','push')+'</div></section><section><div class="bar row"><strong>'+tabs[cat]+'</strong><b id=count></b><div id=actions class="push stack"></div></div><div class="scroll" id=sc><table id=grid></table></div><div id=pages class=pgr></div></section>'
+ $('body').innerHTML='<section class="controls"><div class="lookup"><div>'+ico(9)+'<input type="search" placeholder="관리번호, 개소명, 상세주소, 장애내용, 메모 검색" value="'+esc(query)+'" oninput="query=this.value;page=1;rows()"></div>'+btn('검색','rows()','pri')+'</div><div class="tools">'+sel('카메라 전체',['고정','회전','미확인'],filter.kind225,'filter.kind225=this.value;page=1;focus=String();if(!sites.length&&accessible().some(a=>!a.kind))deferred192(rows);else rows()')+(wide192()?dropdown('team','전체 팀'):'')+sel('',choices212(),filter.order,'filter.order=this.value;page=1;rows()')+btn(ico(10)+'초기화','reset()','push')+'</div></section><section><div class="bar row"><strong>'+tabs[cat]+'</strong><b id=count></b><div id=actions class="push stack"></div></div><div class="scroll" id=sc><table id=grid></table></div><div id=pages class=pgr></div></section>'
  rows()
 }
-function base212(){let date=a=>cat===3?a.finished:a.date;return accessible().filter(a=>catOf(a)===cat&&Object.keys(filter).every(k=>k==='today'?(!filter.today||fresh19(a)):k==='order'||!filter[k]||a[k]===filter[k])&&query.trim().toLowerCase().split(/\s+/).every(s=>[a.code,a.name,a.addr,a.issue,a.detail,a.note,a.team,a.result,a.maker,a.by,...a.notes.map(m=>m[2])].join(' ').toLowerCase().includes(s))).sort((a,b)=>filter.order==='주소순'?a.addr.localeCompare(b.addr,'ko',{numeric:true}):date(b).localeCompare(date(a))*(filter.order==='오래된 순'?-1:1))}
-const labels212=()=>['순번',cat===3?'완료일시':'발생일','구분','팀','관리번호','개소명','상세주소','접수내용','메모']
+
+function in225(a,k){return catOf(a)===k||([4,5,7].includes(k)&&a.cat===k)}
+function kind225(a){
+ const s=byCode.get(a.code),v=(!a.kind||a.kind==='-'?'':a.kind)||s?.kinds?.[s.code===a.code?0:s.aliases.indexOf(a.code)+(s.aliases[0]===s.code?0:1)]||''
+ return /회전|PTZ/i.test(v)?'회전':/고정/i.test(v)?'고정':'미확인'
+}
+function erase225(id){if(confirm(item(id).name+' 건을 목록과 처리이력에서 삭제할까요?'))mutate('delete225',[id],{},()=>go(cat))}
+function log225(a){
+ const logs=a.logs.filter(x=>['엑셀','업로드 자료 변경'].includes(x[2])),n=a.upload225??logs.length
+ return n?'<details class="uploads225"><summary>엑셀 업로드 기록 · '+n+'회</summary>'+(a.last225?'최근 반영 '+esc(a.last225):'')+logs.map(x=>'<p>'+esc(x.join(' · '))+'</p>').join('')+'<small>이전 버전은 최초 등록과 변경 기록만 집계합니다.</small></details>':''
+}
+function route225(id){
+ const a=coord(item(id))
+ if(a.lat>0&&a.lng>0){
+ if(mobile)return rpc({op:'navigate225',lat:a.lat,lng:a.lng,name:a.name}).catch(e=>message(e.message))
+ window.open('https://map.kakao.com/link/to/'+encodeURIComponent(a.name)+','+a.lat+','+a.lng,'_blank','noopener')
+ }else message('등록 좌표가 없습니다. 개소 정보를 확인하세요.')
+}
+function site225(a,arg){
+ const s=byCode.get(a.code),k=s?.kinds||[],f=k.filter(x=>/고정/.test(x)).length,r=k.filter(x=>/회전|PTZ/i.test(x)).length
+ return '<h3>개소 정보</h3><strong>'+esc(s?.name||a.name)+'</strong><p>'+esc(s?.code||a.code)+' · '+esc(s?.addr||a.addr)+'</p>'+(s&&k.length?'<div class="stats225">총 '+k.length+'대　고정 '+f+'　회전 '+r+'</div><p>비상벨 '+(s.bell&&!/^(-|없음|미설치)$/.test(s.bell)?'설치':'미설치')+'</p><p>최초 설치 '+esc(s.first||'미확인')+'</p>':'<p>개소 상세 정보 없음</p>')+btn('길찾기','route225('+arg+')','pri')
+}
+function fill225(id){
+ if(mobile||demo||sites.length)return
+ ;(assets192??=window.api('assets').then(webSites).catch(e=>{assets192=null;throw e})).then(()=>{
+ if(focus===id&&$('site225'))$('site225').innerHTML=site225(item(id),"'"+id+"'")
+ }).catch(()=>message('개소 정보를 불러오지 못했습니다.'))
+}
+
+function base212(){let date=a=>cat===3?a.finished:a.date;return accessible().filter(a=>in225(a,cat)&&Object.keys(filter).every(k=>k==='kind225'?(!filter[k]||kind225(a)===filter[k]):k==='today'?(!filter.today||fresh19(a)):k==='order'||!filter[k]||a[k]===filter[k])&&query.trim().toLowerCase().split(/\s+/).every(s=>[a.code,a.name,a.addr,a.issue,a.detail,a.note,a.team,a.result,a.maker,a.by,...a.notes.map(m=>m[2])].join(' ').toLowerCase().includes(s))).sort((a,b)=>filter.order==='주소순'?a.addr.localeCompare(b.addr,'ko',{numeric:true}):date(b).localeCompare(date(a))*(filter.order==='오래된 순'?-1:1))}
+const labels212=()=>['순번',cat===3?'완료일':'발생일','관리번호','개소명','카메라 종류','상세주소','접수내용','상세내용','구분','팀','메모']
 const coll212=new Intl.Collator('ko',{numeric:true,sensitivity:'base'})
 const choices212=()=>['최근순','오래된 순','주소순',...labels212().flatMap(t=>[t+' ↑',t+' ↓'])]
 function current(){
  const items=base212(),order=filter.order||'최근순',idx=labels212().indexOf(order.slice(0,-2)),dir=order.endsWith('↓')?-1:1
  if(idx<0)return items
  if(idx===0)return dir<0?items.reverse():items
- const value=a=>['',cat===3?a.finished:a.date,a.cat>=4?tabs[a.cat]:a.raw||tabs[a.cat],a.team,a.code,a.name,a.addr,a.issue,a.notes.length][idx]??''
+ const value=a=>['',cat===3?a.finished:a.date,a.code,a.name,kind225(a),a.addr,a.issue,a.detail,a.cat>=4?tabs[a.cat]:a.raw||tabs[a.cat],a.team,a.notes.length][idx]??''
  return items.sort((a,b)=>{const x=value(a),y=value(b);return x===''||y===''?Number(x==='')-Number(y===''):dir*coll212.compare(String(x),String(y))})
 }
 function sort212(i){
@@ -215,24 +271,24 @@ function sort212(i){
  page=1;rows()
 }
 function header212(t,i){
- if(i===9)return '<th>'+t+'</th>'
- const order=filter.order||'최근순',asc=order===t+' ↑'||(i===1&&order==='오래된 순')||(i===6&&order==='주소순'),desc=order===t+' ↓'||(i===1&&order==='최근순')
+ if(i===11)return '<th>'+t+'</th>'
+ const order=filter.order||'최근순',asc=order===t+' ↑'||(i===1&&order==='오래된 순')||(i===5&&order==='주소순'),desc=order===t+' ↓'||(i===1&&order==='최근순')
  return '<th aria-sort="'+(asc?'ascending':desc?'descending':'none')+'"><button type="button" onclick="sort212('+i+')" style="font:inherit;color:inherit;border:0;background:transparent;min-width:0;padding:0;cursor:pointer;white-space:nowrap">'+t+(asc?' ↑':desc?' ↓':'')+'</button></th>'
 }
 
 function selected(){return [...checks].map(item).filter(a=>a&&catOf(a)!==3&&(wide192()||a.team===db.role))}
 function actions(){
  let n=selected().length
- $('actions').innerHTML=(cat===3?'':btn((filter.today?'전체 보기':'오늘 신규')+' '+accessible().filter(a=>catOf(a)===cat&&fresh19(a)).length,'filter.today=!filter.today;page=1;rows()',filter.today?'pri':''))+(cat===3?'':(n?btn(n+'건 선택 해제','checks.clear();rows()'):'')+(wide192()&&n?btn('팀 배정','assign()'):'')+btn(ico(6)+'코스 짜기 '+(n||''),'plan()','pri'))+(!mobile?btn(ico(8)+'인쇄','printList()'):'')
+ $('actions').innerHTML=(cat===3?'':btn((filter.today?'전체 보기':'오늘 신규')+' '+accessible().filter(a=>in225(a,cat)&&fresh19(a)).length,'filter.today=!filter.today;page=1;rows()',filter.today?'pri':''))+(cat===3?'':(n?btn(n+'건 선택 해제','checks.clear();rows()'):'')+(wide192()&&n?btn('팀 배정','assign()'):'')+btn(ico(6)+'코스 짜기 '+(n||''),'plan()','pri'))+(!mobile?btn(ico(8)+'인쇄','printList()'):'')
 }
 function rows(){
  const all=current(),total=all.length,max=Math.max(1,Math.ceil(total/limit));page=Math.min(page,max);let start=(page-1)*limit,part=all.slice(start,start+limit)
  $('count').textContent=total+'건';actions()
- $('grid').innerHTML='<thead><tr><th>'+(cat!==3?'<input type=checkbox aria-label="이 페이지 전체 선택" onchange="allPage(this.checked)" '+(part.length&&part.every(a=>checks.has(a.id))?'checked':'')+'>':'')+'</th><th></th>'+['순번',cat===3?'완료일시':'발생일','구분','팀','관리번호','개소명','상세주소','접수내용','메모','처리'].map(header212).join('')+'</tr></thead><tbody>'+part.map((a,i)=>line(a,filter.order==='순번 ↓'?total-start-i:i+start+1)).join('')+(!total?'<tr><td colspan=12 style="text-align:center;padding:45px">해당하는 내역이 없습니다.</td></tr>':'')+'</tbody>'
+ $('grid').innerHTML='<thead><tr><th>'+(cat!==3?'<input type=checkbox aria-label="이 페이지 전체 선택" onchange="allPage(this.checked)" '+(part.length&&part.every(a=>checks.has(a.id))?'checked':'')+'>':'')+'</th><th></th>'+['순번',cat===3?'완료일':'발생일','관리번호','개소명','카메라 종류','상세주소','접수내용','상세내용','구분','팀','메모','처리'].map(header212).join('')+'</tr></thead><tbody>'+part.map((a,i)=>line(a,filter.order==='순번 ↓'?total-start-i:i+start+1)).join('')+(!total?'<tr><td colspan=14 style="text-align:center;padding:45px">해당하는 내역이 없습니다.</td></tr>':'')+'</tbody>'
  $('pages').innerHTML='총 '+total+'건<span class=push></span>'+btn('‹','page=Math.max(1,page-1);rows()')+page+' / '+max+btn('›','page++;rows()')+'<span class=push></span>'+sel('',[10,20,50,100],limit,'limit=+this.value;page=1;rows()')
  $('sc').scrollTop=0
 }
-function allPage(v){current().slice((page-1)*limit,page*limit).forEach(a=>v?checks.add(a.id):checks.delete(a.id));rows()}
+function allPage(v){current().slice((page-1)*limit,page*limit).filter(a=>!a.done).forEach(a=>v?checks.add(a.id):checks.delete(a.id));rows()}
 const opened19=new Set(),today19=()=>new Date(Date.now()+32400000).toISOString().slice(0,10),key19=a=>db.role+'_'+a.id
 function fresh19(a){return !a.done&&(a.firstDay||a.logs?.at(-1)?.[0]?.slice(0,10))===today19()}
 function unread19(a){return fresh19(a)&&!a.read19&&!opened19.has(key19(a))}
@@ -243,13 +299,13 @@ function read19(a){
 }
 function line(a,i){
  let id=a.id,on=focus===id,arg="\x27"+id+"\x27",cells=[a.done?'':'<input type=checkbox aria-label="코스 선택" '+(checks.has(id)?'checked':'')+' onchange="this.checked?checks.add('+arg+'):checks.delete('+arg+');actions()">',btn(ico(on?13:12),'toggle('+arg+')','quiet'),i,esc(a.done?a.finished:a.date),'<span class="tag '+(['','warn','purple','','orange','warn'][a.cat])+'">'+esc(a.cat>=4?tabs[a.cat]:a.raw||tabs[a.cat])+'</span>',esc(a.team),esc(a.code),(fresh19(a)?'<span class="today19 '+(unread19(a)?'':'seen19')+'">신규</span>':'')+'<b>'+esc(a.name)+'</b>',esc(a.addr),esc(a.issue),'<span class=mark>'+ico(14)+' '+a.notes.length+(a.notes.some(m=>m[3])?' 📷':'')+'</span>',btn(a.done?'복구':'완료','finish('+arg+')','smallbtn')]
- return '<tr class="site '+(unread19(a)?'fresh19 ':'')+(on?'opened':'')+'" onclick="if(!event.target.closest(\'input,button\'))toggle('+arg+')">'+cells.map((v,i)=>'<td class="'+(i===8?'addr':i===9?'issue':'')+'">'+v+'</td>').join('')+'</tr>'+(on?'<tr class=expand19><td class=drawer colspan=12>'+details(a,arg)+'</td></tr>':'')
+ return '<tr class="site '+(unread19(a)?'fresh19 ':'')+(on?'opened':'')+'" onclick="if(!event.target.closest(\'input,button\'))toggle('+arg+')">'+[...cells.slice(0,3),esc(String(cat===3?a.finished:a.date).slice(0,10)),cells[6],(a.done&&cat!==3?'<span class=closed225>완료</span> ':'')+cells[7],esc(kind225(a)),cells[8],cells[9],esc(a.detail),cells[4],cells[5],cells[10],cells[11]].map((v,i)=>'<td class="'+(i===7?'addr':i===8||i===9?'issue':'')+'">'+v+'</td>').join('')+'</tr>'+(on?'<tr class=expand19><td class=drawer colspan=14>'+details(a,arg)+'</td></tr>':'')
 }
-function toggle(id){if(focus!==id)read19(item(id));focus=focus===id?'':id;let top=$('sc').scrollTop;rows();$('sc').scrollTop=top;if(focus&&innerWidth<850)document.querySelector('.opened').scrollIntoView({block:'start'});else if(focus)$('sc').scrollTop=Math.max(0,document.querySelector('.opened').offsetTop-$('grid').offsetTop-45)}
+function toggle(id){fill225(id);if(focus!==id)read19(item(id));focus=focus===id?'':id;let top=$('sc').scrollTop;rows();$('sc').scrollTop=top;if(focus&&innerWidth<850)document.querySelector('.opened').scrollIntoView({block:'start'});else if(focus)$('sc').scrollTop=Math.max(0,document.querySelector('.opened').offsetTop-$('grid').offsetTop-45)}
 function details(a,arg){
- let info=[['관리번호',a.code],['설치주소',a.addr],['발생일시',a.date],['등록 경로',a.origin],['접수내용',a.issue],['상세내용',a.detail],['참고사항',a.note],['카메라', [a.kind,a.maker,a.phase].filter(Boolean).join(' / ')],['담당팀',a.team]]
+ let info=[['관리번호',a.code],['설치주소',a.addr],['발생일',String(a.date).slice(0,10)],['접수내용',a.issue],['상세내용',a.detail],['참고사항',a.note],['카메라', [a.kind,a.maker,a.phase].filter(Boolean).join(' / ')],['담당팀',a.team]]
  if(a.done)info.push(['처리내역',a.finished+' '+a.by+' '+a.result])
- return '<div class="detail19"><div class="part"><h3>'+esc(a.name)+'</h3><dl>'+info.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v||'—')+'</dd>').join('')+'</dl><div class="stack">'+btn(a.done?'원래 목록으로 복구':'완료 처리','finish('+arg+')','pri')+(wide192()&&!a.done&&a.cat<3?sel('분류 변경',tabs.slice(0,3),null,'move19('+arg+',this.selectedIndex-1)'):'')+'</div><h3>처리 이력</h3><div class=timeline>'+a.logs.map(([t,u,m])=>'<div class="log">'+esc(t+'　'+u+'　'+m)+'</div>').join('')+'</div></div><div class=part><h3>현장 메모 · 사진 '+a.notes.filter(m=>m[3]).length+'장</h3><textarea id=memo maxlength=1800 placeholder="점검 결과, 장기장애 전환 요청 사유 또는 재방문 일정을 남기세요."></textarea><div class=stack><label class=photo>카메라 촬영<input id=snap type=file accept="image/*" capture="environment" onchange="preview(this)"></label><label class=photo>사진 선택<input id=album type=file accept="image/*" onchange="preview(this)"></label></div><div id=preview19></div>'+btn('메모 등록','note19('+arg+')','pri')+'<div>'+a.notes.map(([t,u,m,p],i)=>'<div class=event><small>'+esc(t+'　'+u)+'</small>'+esc(m)+(p?'<div id="im'+i+'">'+btn('사진 보기','see('+arg+','+i+')')+'</div>':'')+'</div>').join('')+'</div></div></div>'
+ return '<div class="detail19"><div class="part"><h3>'+esc(a.name)+'</h3><dl>'+info.map(([k,v])=>'<dt>'+k+'</dt><dd class="'+(['접수내용','상세내용'].includes(k)?'highlight225':'')+'">'+esc(v||'—')+'</dd>').join('')+'</dl><div class="stack">'+btn(a.done?'원래 목록으로 복구':'완료 처리','finish('+arg+')','pri')+(wide192()&&!a.done&&a.cat<3?sel('분류 변경',tabs.slice(0,3),null,'move19('+arg+',this.selectedIndex-1)'):'')+'</div><h3>처리 이력</h3><div class=timeline>'+a.logs.filter(x=>!['엑셀','업로드 자료 변경'].includes(x[2])).map(([t,u,m])=>'<div class="log">'+esc(t+'　'+u+'　'+m)+'</div>').join('')+'</div>'+log225(a)+(boss()&&[4,5,7].includes(a.cat)?btn('삭제','erase225('+arg+')','danger225'):'')+'</div><div class=part id=site225>'+site225(a,arg)+'</div><div class=part><h3>현장 메모 · 사진 '+a.notes.filter(m=>m[3]).length+'장</h3><textarea id=memo maxlength=1800 placeholder="점검 결과, 장기장애 전환 요청 사유 또는 재방문 일정을 남기세요."></textarea><div class=stack><label class=photo>카메라 촬영<input id=snap type=file accept="image/*" capture="environment" onchange="preview(this)"></label><label class=photo>사진 선택<input id=album type=file accept="image/*" onchange="preview(this)"></label></div><div id=preview19></div>'+btn('메모 등록','note19('+arg+')','pri')+'<div>'+a.notes.map(([t,u,m,p],i)=>'<div class=event><small>'+esc(t+'　'+u)+'</small>'+esc(m)+(p?'<div id="im'+i+'">'+btn('사진 보기','see('+arg+','+i+')')+'</div>':'')+'</div>').join('')+'</div></div></div>'
 }
 function reload19(){run(async()=>{let role=db.role;db=await call({op:'list'});if(db.role!==role)checks.clear();draw();message('목록을 갱신했습니다.')})}
 function mutate(op,ids,extra={},after){run(async()=>{db=await call({op,targets:target(ids),...extra});ids.forEach(id=>checks.delete(id));if(after)after();else draw();message('저장했습니다. '+(db.push194||''))})}
@@ -299,7 +355,7 @@ function excelRows(wb){
  let date=toDate(val(h.등록일||h.발생일))
  if(!date&&!val(h.등록일||h.발생일))date='등록일 미기재';if(!code||!issue||!date){errors.push(sh.name+' '+i+'행');return}
  const site=byCode.get(code)||{},gu=read('구')||site.gu||'',town=read('행정동')||site.town||'',addr=[gu,town,read('동/리번지')||[read('동/리'),read('번지')].join(' ').trim()].filter(Boolean).join(' ')
- data.push({code,issue,raw,date,gu,town,addr:addr||site.addr,name:read('개소명')||site.name||code,team:read('팀')||sh.name,kind:read('CCTV종류'),phase:read('차수'),maker:read('제조사(현재)'),detail:read('장애상세내용'),note:read('비고'),lat:site.lat,lng:site.lng})
+ data.push({code,issue,raw,date,gu,town,addr:addr||site.addr,name:read('개소명')||site.name||code,team:read('팀')||sh.name,kind:read('CCTV종류')||read('카메라종류'),phase:read('차수'),maker:read('제조사(현재)'),detail:read('장애상세내용'),note:read('비고'),lat:site.lat,lng:site.lng})
  })})
  if(!count||!data.length)throw Error('관리번호, 등록일, 접수내용, 장애구분 열을 찾지 못했습니다.')
  return {data,errors,count}
@@ -318,7 +374,7 @@ function upload(){if(confirm('확인한 자료를 팀별 목록에 반영할까�
 let members=[],byCode=new Map(),gps=null
 function newCase(){deferred192(newCase192)}function newCase192(){
  picked=null;view='new'
- $('body').innerHTML='<section class="part"><div class=row><h2>현장 업무 등록</h2>'+btn('목록으로','go(cat)','push')+'</div><div class=detail19><div><div class=row>'+btn('내 주변 개소 찾기','locate()')+'<input id=search placeholder="개소명, 관리번호, 주소" oninput="searchSites()" style="flex:1"></div><p id=gps></p><div id=near style="max-height:340px;overflow:auto"></div></div><div><div class=hint id=selection>개소를 선택하세요.</div><label>등록 메뉴<select id=kind>'+options(['접수장애','개소이설','민원'],[4,5].includes(cat)?tabs[cat]:tabs[0])+'</select></label><label>발생일시<input type=datetime-local id=date value="'+now().replace(' ','T')+'"></label><label>내용<textarea id=issue maxlength=500></textarea></label><div class=stack><label class=photo>카메라 촬영<input id=snap type=file accept="image/*" capture="environment" onchange="preview(this)"></label><label class=photo>사진 선택<input id=album type=file accept="image/*" onchange="preview(this)"></label></div><div id=preview19></div>'+btn('등록','create19(false)','pri')+' '+btn('등록 후 바로 완료','create19(true)')+'</div></div></section>';searchSites();if(!boss()||demo)locate()
+ $('body').innerHTML='<section class="part"><div class=row><h2>현장 업무 등록</h2>'+btn('목록으로','go(cat)','push')+'</div><div class=detail19><div><div class=row>'+btn('내 주변 개소 찾기','locate()')+'<input id=search placeholder="개소명, 관리번호, 주소" oninput="searchSites()" style="flex:1"></div><p id=gps></p><div id=near style="max-height:340px;overflow:auto"></div></div><div><div class=hint id=selection>개소를 선택하세요.</div><label>등록 메뉴<select id=kind>'+options(boss()?['접수장애','이설','민원','사고']:['접수장애'],boss()&&[4,5,7].includes(cat)?tabs[cat]:tabs[0])+'</select></label><label>발생일시<input type=datetime-local id=date value="'+now().replace(' ','T')+'"></label><label>접수내용<textarea id=issue maxlength=500></textarea></label><label>상세내용<textarea id=detail225 maxlength=1000></textarea></label><div class=stack><label class=photo>카메라 촬영<input id=snap type=file accept="image/*" capture="environment" onchange="preview(this)"></label><label class=photo>사진 선택<input id=album type=file accept="image/*" onchange="preview(this)"></label></div><div id=preview19></div>'+btn('등록','create19(false)','pri')+' '+btn('등록 후 바로 완료','create19(true)')+'</div></div></section>';searchSites();if(!boss()||demo)locate()
 }
 function distance(a,b){return Math.hypot((a.lat-b.lat)*111195,(a.lng-b.lng)*111195*Math.cos((a.lat+b.lat)*Math.PI/360))}
 function locate(){
@@ -334,8 +390,8 @@ function searchSites(){
 function pick19(i){picked=sites[i];$('selection').textContent=picked.name+' / '+picked.addr+' / '+(wide192()?db.zones[picked.town]||'미배정':db.role)+(accessible().some(a=>a.code===picked.code&&!a.done)?' · 기존 미처리 건 확인 필요':'')}
 function create19(complete){
  if(!picked||!$('issue').value.trim()||!$('date').value)return alert('개소와 발생일시 및 내용을 확인하세요.')
- const special=$('kind').value==='접수장애'?'':$('kind').value
- run(async()=>{const file=$('snap').files[0]||$('album').files[0],photo=file?await jpeg(file):null;db=await call({op:'create',photo,rows:[{...picked,special,raw:special||'처리중',date:$('date').value.replace('T',' '),issue:$('issue').value}]});let id=db.newId;go(item(id).cat);if(complete)setTimeout(()=>finish(id),10)})
+ const special=$('kind').value==='접수장애'?'':$('kind').value==='이설'?'개소이설':$('kind').value
+ run(async()=>{const file=$('snap').files[0]||$('album').files[0],photo=file?await jpeg(file):null;db=await call({op:'create',photo,rows:[{...picked,special,raw:special||'처리중',date:$('date').value.replace('T',' '),detail:$('detail225').value,issue:$('issue').value}]});let id=db.newId;go(item(id).cat);if(complete)setTimeout(()=>finish(id),10)})
 }
 function printList(){
  let list=selected().length&&cat!==3?selected():current()
@@ -343,7 +399,7 @@ function printList(){
 }
 
 
-function coord(a){let s=byCode.get(a.code)||a;return {...a,lat:+s.lat,lng:+s.lng}}
+function coord(a){let s=byCode.get(a.code);if(!s?.lat||!s?.lng)s=a;return {...a,lat:+s.lat,lng:+s.lng}}
 function valid(a){return a.lat>30&&a.lat<45&&a.lng>120&&a.lng<135}
 let origin193=null,legs193=[],mode193='',state193='',ticket193=0
 function plan(){
@@ -454,9 +510,9 @@ function shell194(){
 
 function loadMap(key){initNavi194(key);if(!key||demo)return;const s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey='+encodeURIComponent(key);s.onload=()=>window.kakao?.maps?.load(()=>{if(view==='map'&&$('map'))paint()});document.head.append(s)}
 function initSites(data){
- for(let row of data){let [code,name,gu,town,addr,lat,lng,aliases]=row;let a={code,name,gu,town,addr,lat:+lat,lng:+lng,index:sites.length};sites.push(a);for(const k of [code,...(aliases||[])])if(k)byCode.set(k,a)}
+ for(let row of data){let [code,name,gu,town,addr,lat,lng,aliases=[],kinds=[],bell,first]=row;let a={aliases,kinds,bell,first,code,name,gu,town,addr,lat:+lat,lng:+lng,index:sites.length};sites.push(a);for(const k of [code,...aliases])if(k)byCode.set(k,a)}
 }
-function webSites(data){let [h,...rows]=data,arr=[],s;for(const r of rows){const v=k=>String(r[h.indexOf(k)]??'').trim();if(+v('개소수')>0){s=[v('관리번호'),v('개소명'),v('구'),v('행정동'),['구','행정동','동/리','번지'].map(v).filter(Boolean).join(' '),v('위도'),v('경도'),[]];arr.push(s)}else if(s)s[7].push(v('관리번호'))}initSites(arr)}
+function webSites(data){let [h,...rows]=data,arr=[],s;for(const r of rows){const v=k=>String(r[h.indexOf(k)]??'').trim();if(+v('개소수')>0){s=[v('관리번호'),v('개소명'),v('구'),v('행정동'),['구','행정동','동/리','번지'].map(v).filter(Boolean).join(' '),v('위도'),v('경도'),[],[],v('비상벨제조사'),v('최초설치')];arr.push(s)}else if(s)s[7].push(v('관리번호'));if(s)s[8].push(v('CCTV종류'))}initSites(arr)}
 function initDemo(){
  const names=['가람공원 입구','새봄교 북단','한빛초교 앞','누리길 사거리','다온광장','해솔천 산책로','해솔문화센터','누리공원 서문','한결사거리','수변 산책로 입구','가람초교 건너편','해솔공원 정문','누리마을 2단지','다온도서관','한빛광장 서편','가람교 남단','새봄마을 입구','중앙시장 동문','햇살어린이공원','가람천 자전거길','푸른숲 사거리','솔빛로 버스정류장','새길초등학교','누리어린이집']
  db.zones={가람동:'1팀',해솔동:'2팀',다온동:'3팀'};members=['예시 작업자 A','예시 작업자 B']
