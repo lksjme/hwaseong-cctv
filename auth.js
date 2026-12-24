@@ -2,6 +2,46 @@
 'use strict';
 const key='hwaseong.session:'+new URL('.',location.href).pathname+':'+APP_CONFIG.clientId;
 let token='',resolve,active=false,timer;
+
+// Keep preview contents in memory only. Recheck the source on every screen.
+let seed216=null,next216=0,attempt216=0
+const ticketKey216='cctv-fast216'
+function purge216(){
+ ++attempt216;seed216=null;next216=0
+ try{sessionStorage.removeItem(ticketKey216)}catch{}
+}
+async function warm216(role,enable){
+ if(!role||enable===false){purge216();return}
+ if(!active||!token||!window.currentUser?.dispatchAllowed)return
+ if(seed216?.team!==role&&seed216)purge216()
+ if(Date.now()<next216)return
+ const seq=++attempt216,auth=token
+ next216=Date.now()+45000
+ try{
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(auth)))).join('-')
+ let t
+ try{const old=JSON.parse(sessionStorage.getItem(ticketKey216));if(old?.hash===hash&&old.role===role&&old.until>Date.now()+15000)t=old}catch{}
+ if(!t&&enable)t=await window.api('fast216')
+ if(seq!==attempt216||token!==auth||!t?.bearer||!/^u_[\w-]+$/.test(t.uid)||!/^[-a-z0-9]+$/.test(t.project)||t.until<=Date.now())return
+ const url='https://firestore.googleapis.com/v1/projects/'+t.project+'/databases/(default)/documents/fast216/'+t.uid
+ const response=await fetch(url,{headers:{Authorization:'Bearer '+t.bearer},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(4500)})
+ if(!response.ok)throw Error('preview')
+ const snap=JSON.parse((await response.json()).fields.payload.stringValue)
+ if(seq!==attempt216||token!==auth||snap.team!==role||Date.now()-snap.at>180000)return
+ seed216=snap;next216=Math.min(t.until-10000,Date.now()+120000)
+ try{sessionStorage.setItem(ticketKey216,JSON.stringify({...t,role,hash}))}catch{}
+ }catch(e){if(seq===attempt216)next216=Date.now()+60000}
+}
+window.preview216=async function(name){
+ if(!active||!token||expires(token)<=Date.now()||!window.currentUser?.dispatchAllowed)return
+ if(!seed216){
+ let t;try{t=JSON.parse(sessionStorage.getItem(ticketKey216))}catch{}
+ if(t?.role)await warm216(t.role,undefined)
+ }
+ if(seed216&&Date.now()-seed216.at<180000&&active&&token)return seed216[name]
+}
+
+
 window.authReady=new Promise(r=>resolve=r);
 function read(){try{return sessionStorage.getItem(key)||''}catch{return ''}}
 const prefsKey=key+':light36';
@@ -28,7 +68,7 @@ function cachedUser(){
 const shield=document.createElement('style');
 shield.textContent='body{visibility:hidden!important}';
 if(expires(read())<=Date.now())document.head.append(shield);
-function clear(){try{sessionStorage.removeItem(prefsKey);sessionStorage.removeItem(metaKey);sessionStorage.removeItem(key)}catch{}}
+function clear(){purge216();try{sessionStorage.removeItem(prefsKey);sessionStorage.removeItem(metaKey);sessionStorage.removeItem(key)}catch{}}
 function expires(t){
  try{const value=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
  const exp=Number(JSON.parse(atob(value.padEnd(Math.ceil(value.length/4)*4,'='))).exp);
@@ -393,7 +433,7 @@ window.authReady.then(()=>{
  if(running||(document.hidden&&!(utc203.getUTCHours()===0&&utc203.getUTCMinutes()<3))||!window.currentUser)return
  running=true
  try{
- const r=await window.api('pulse194')
+ const r=await window.api('pulse194');warm216(r.team,!!r.fast216).catch(()=>{})
  window.dispatchEvent(new CustomEvent('role199',{detail:r.team}))
  window.faults199=Array.isArray(r.faults199)?r.faults199:[]
  window.dispatchEvent(new Event('faults199'))
@@ -453,7 +493,13 @@ function mountNotice198(nav){
  async function list(note=''){
  const v=++ver;show('공지 불러오는 중…')
  try{
- const r=await api({op:'list'});if(v!==ver)return
+ let pending216=true
+ window.preview216('news').then(p=>{
+ if(!pending216||v!==ver||!p?.items?.length)return
+ show('<small>최근 공지 · 최신 상태 확인 중</small>'+p.items.map(o=>'<button class="item"><small>'+esc(o.date)+'</small><b>'+esc(o.title)+'</b></button>').join(''))
+ root.querySelectorAll('.item').forEach((b,i)=>b.onclick=()=>detail(p.items[i],window.currentUser?.role==='admin'))
+ }).catch(()=>{})
+ const r=await api({op:'list'}).finally(()=>{pending216=false});if(v!==ver)return
  count(r.bulletin)
  show(`<div class="row"><b>게시 중 ${r.items.length}건　·　미확인 ${r.bulletin.count}건</b>${r.admin?'<button class="primary" id="new">＋ 공지 작성</button>':''}</div><small>${esc(note)}</small>`+(r.items.map(o=>`<button class="item"><small>${o.urgent?'<em>중요</em> ':''}${esc(o.target)}　·　${esc(o.date)} ${o.file?' · 첨부 '+esc(o.file):''}</small><div>${esc(o.title)} ${o.read?'':'<i>● NEW</i>'}</div></button>`).join('')||'<article>게시 중인 공지가 없습니다.</article>'))
  if(r.admin)$('#new').onclick=compose

@@ -262,7 +262,11 @@ if(android)addEventListener('message',e=>{
  syncSoon()
 })
 else {
- syncSoon()
+ syncSoon();const start216=epoch
+ parent.preview216?.('chat').then(seed=>{
+ if(!seed||epoch!==start216||!page201||online||directory201.length)return
+ prime210(seed);rooms=seed.chatRooms;directory201=seed.people;tabs();render201();side202()
+ }).catch(()=>{})
  if(window.CHAT_WEB?.vapidKey&&window.Notification&&navigator.serviceWorker){
  $('#live').hidden=false;$('#live').onclick=register200
  if(Notification.permission==='granted')register200()
