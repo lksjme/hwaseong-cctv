@@ -142,6 +142,34 @@ function avatar206(x,label){
 
 const queue206=[];let page201=1,directory201=[],opening201=false
 let sideMode=1,drawer=true
+let hover217=null,hoverTimer217,limit217=0
+function aim217(b,x){
+ if(android||!b.addEventListener)return
+ b.addEventListener('pointerenter',()=>{
+ clearTimeout(hoverTimer217)
+ hoverTimer217=setTimeout(()=>{
+ const id=x.room||rooms.find(r=>r.kind==='dm'&&r.peerKey===x.key)?.room
+ if(!id||!online||!b.isConnected||document.hidden||!page201||Date.now()<limit217||bank210.has(id))return
+ limit217=Date.now()+3000
+ const job={id,until:Date.now()+4500}
+ hover217=job
+ job.task=call({op:'sync',room:id,desktop:true,live206:true,directory:false,after:0,ack:0,before:0}).catch(()=>null)
+ setTimeout(()=>{if(hover217===job)hover217=null},4600)
+ },240)
+ })
+ b.addEventListener('pointerleave',()=>clearTimeout(hoverTimer217))
+}
+async function syncRequest217(q){
+ const h=hover217
+ if(!q.directory&&!q.before&&!q.after&&h?.id===q.room&&Date.now()<h.until&&!q.webToken){
+ hover217=null
+ const r=await h.task
+ if(r?.items)return r
+ }
+ return call(q)
+}
+
+
 function side202(){
  const list=$('#contacts'),q=$('#filter').value.toLowerCase().trim(),y=list.scrollTop
  list.replaceChildren()
@@ -156,7 +184,7 @@ function side202(){
  const b=node('button','entry201'+(sideMode===2&&!page201&&x.room===room?' here':'')),col=node('div','label201')
  const icon=avatar206(x,label)
  col.append(node('div','',label),node('small','',x.team|| (x.kind==='dm'?'1:1 대화':x.kind==='all'?'전체 업무':x.count+'명 · 그룹')))
- b.append(icon,col)
+ b.append(icon,col);aim217(b,x)
  if(sideMode===1){
  if(x.self){b.append(node('small','','나'));b.disabled=true}
  else b.onclick=async()=>{if(opening201||!clearDraft201())return
@@ -465,7 +493,7 @@ async function sync(before=0){
  loading=true;clearTimeout(timer);const gen=epoch
  try{
  const sendToken=webToken&&Date.now()-registeredAt>30000
- const r=initial205||await call({op:'sync',live206:!page201&&!before&&request206(),desktop:true,directory:!!page201,prime210:!!page201&&!bank210.has("전체"),webToken:sendToken?webToken:'',room,after:before?0:high,ack:near()?high:0,before})
+ const r=initial205||await syncRequest217({op:'sync',live206:!page201&&!before&&request206(),desktop:true,directory:!!page201,prime210:!!page201&&!bank210.has("전체"),webToken:sendToken?webToken:'',room,after:before?0:high,ack:near()?high:0,before})
  if(gen!==epoch)return;initial205=null
  if(sendToken)registeredAt=Date.now();if(!r.items||!r.chatRooms?.[0]?.kind)throw Error('서버 업데이트가 필요합니다.')
  if(page201){

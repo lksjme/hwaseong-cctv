@@ -61,7 +61,12 @@ async function load(note=''){
  const v=++gen;$('create').disabled=$('add').disabled=true;show('일정 확인 중…')
  draw()
  try{
- const r=await api({op:'list',month});if(v!==gen)return
+ let busy217=true
+ if(!mobile&&!note)parent.preview216?.('cal'+month).then(p=>{
+ if(v!==gen||!busy217||p?.month!==month)return
+ data=p;draw();show('저장된 일정 · 최신 상태 확인 중')
+ }).catch(()=>{})
+ const r=await api({op:'list',month}).finally(()=>{busy217=false});if(v!==gen)return
  if(!r.items||!r.me)throw Error('서버 버전과 권한을 확인하세요.')
  data=r;draw();$('create').disabled=$('add').disabled=false
  const absent=!r.ready?'관리자가 setupCalendar203을 실행해야 예약 알림이 작동합니다.':''

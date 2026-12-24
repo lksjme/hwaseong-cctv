@@ -5,8 +5,9 @@ let token='',resolve,active=false,timer;
 
 // Keep preview contents in memory only. Recheck the source on every screen.
 let seed216=null,next216=0,attempt216=0
-const ticketKey216='cctv-fast216'
+const ticketKey216=key+':fast217'
 function purge216(){
+ clear217()
  ++attempt216;seed216=null;next216=0
  try{sessionStorage.removeItem(ticketKey216)}catch{}
 }
@@ -28,20 +29,11 @@ async function warm216(role,enable){
  if(!response.ok)throw Error('preview')
  const snap=JSON.parse((await response.json()).fields.payload.stringValue)
  if(seq!==attempt216||token!==auth||snap.team!==role||Date.now()-snap.at>180000)return
- seed216=snap;next216=Math.min(t.until-10000,Date.now()+120000)
+ seed216=snap;for(const k of ['chat','news','jobs'])if(snap[k])save217(k,snap[k],snap.at)
+ next216=Math.min(t.until-10000,Date.now()+120000)
  try{sessionStorage.setItem(ticketKey216,JSON.stringify({...t,role,hash}))}catch{}
  }catch(e){if(seq===attempt216)next216=Date.now()+60000}
 }
-window.preview216=async function(name){
- if(!active||!token||expires(token)<=Date.now()||!window.currentUser?.dispatchAllowed)return
- if(!seed216){
- let t;try{t=JSON.parse(sessionStorage.getItem(ticketKey216))}catch{}
- if(t?.role)await warm216(t.role,undefined)
- }
- if(seed216&&Date.now()-seed216.at<180000&&active&&token)return seed216[name]
-}
-
-
 window.authReady=new Promise(r=>resolve=r);
 function read(){try{return sessionStorage.getItem(key)||''}catch{return ''}}
 const prefsKey=key+':light36';
@@ -122,7 +114,7 @@ function complete47(){
  requestAnimationFrame(()=>requestAnimationFrame(finish));
 }
 let initial199=null;
-window.api=async(action,values={})=>{
+const request217=async(action,values={})=>{
  if(!token||expires(token)<=Date.now()){if(active)exit();throw Error('로그인 시간이 만료되었습니다.')}
  const assets=action==='assets'||action==='assets37';
  let timeout47;
@@ -161,6 +153,96 @@ window.api=async(action,values={})=>{
  return data;
  }finally{if(assets){clearTimeout(timeout47);complete47()}}
 };
+
+// Per-tab, short-lived display copies. Never use these for authorization or writes.
+const prefix217=key+':display217:',memory217=new Map(),pending217=new Map()
+let generation217=0,role217='',warming217
+const eligible217=()=>active&&token&&read()===token&&expires(token)>Date.now()&&(window.currentUser?.role==='admin'||window.currentUser?.dispatchAllowed)
+function clear217(){
+ generation217++;memory217.clear();pending217.clear();warming217=null
+ try{for(const k of Object.keys(sessionStorage))if(k.startsWith(prefix217))sessionStorage.removeItem(k)}catch{}
+}
+const enc217=new TextEncoder()
+async function key217(t){
+ const raw=await crypto.subtle.digest('SHA-256',enc217.encode(prefix217+t))
+ return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt'])
+}
+async function save217(name,value,at=Date.now()){
+ if(!eligible217()||!value)return
+ const g=generation217,t=token,old=memory217.get(name)
+ if(old&&old.at>at)return
+ const item={value,at,role:role217};memory217.set(name,item)
+ try{
+ const bytes=enc217.encode(JSON.stringify(item));if(bytes.length>300000)return
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const out=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc217.encode(name)},await key217(t),bytes))
+ let b='';for(let i=0;i<out.length;i+=8192)b+=String.fromCharCode(...out.subarray(i,i+8192))
+ if(g===generation217&&eligible217()&&t===token&&memory217.get(name)===item)sessionStorage.setItem(prefix217+name,JSON.stringify([[...iv],btoa(b)]))
+ }catch{}
+}
+async function read217(name){
+ if(!eligible217())return
+ const g=generation217,t=token
+ try{
+ let item=memory217.get(name)
+ if(!item){
+ const raw=sessionStorage.getItem(prefix217+name);if(!raw)return
+ const [iv,b]=JSON.parse(raw)
+ item=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(iv),additionalData:enc217.encode(name)},await key217(t),Uint8Array.from(atob(b),c=>c.charCodeAt(0)))))
+ }
+ if(!eligible217()||g!==generation217||t!==token||role217&&item.role&&item.role!==role217)return
+ const age=Date.now()-item.at
+ if(age<0||age>120000){memory217.delete(name);sessionStorage.removeItem(prefix217+name);return}
+ return item.value
+ }catch{}
+}
+function begin217(team,enabled){
+ if(!team||enabled===false){if(role217||seed216)purge216();role217='';return}
+ if(role217&&role217!==team)purge216()
+ role217=team
+ if(!warming217)warming217=warm216(team,enabled).catch(()=>{}).finally(()=>{warming217=null})
+ return warming217
+}
+window.preview216=async name=>{
+ const hit=await read217(name)
+ if(hit){console.debug('[217] 탭 캐시',name);return hit}
+ if(warming217)await warming217
+ return read217(name)
+}
+function start217(user){
+ if(!eligible217())return
+ const role=user.dispatchTeam||cachedUser()?.dispatchTeam||(user.role==='admin'?'관리자':'')
+ if(role)begin217(role,true)
+ const month=new Date(Date.now()+32400000).toISOString().slice(0,7)
+ if(!location.pathname.endsWith('calendar.html'))read217('cal'+month).then(v=>{
+ if(!v&&eligible217())window.api('calendar203',{request:{op:'list',month}}).catch(()=>{})
+ })
+}
+function sync217(action,q){
+ if(!q)return
+ if((action==='calendar203'&&q.op==='list')||(action==='notice198'&&q.op==='list'))return action==='calendar203'?'cal'+q.month:'news'
+ if(action==='chat200'&&q.op==='sync'&&q.directory)return 'chat'
+}
+window.api=(action,values={})=>{
+ const q=values.request,n=sync217(action,q)
+ if(!n){
+ if(q&&((action==='calendar203'&&['save','cancel'].includes(q.op))||(action==='notice198'&&['post','close'].includes(q.op))||(action==='chat200'&&['leave','invite','create'].includes(q.op))))purge216()
+ return request217(action,values)
+ }
+ if(pending217.has(n))return pending217.get(n)
+ const g=generation217,start=performance.now()
+ const promise=request217(action,values).then(r=>{
+ if(g===generation217&&eligible217()){
+ if(n==='chat'&&r.people)save217(n,{people:r.people,chatRooms:r.chatRooms,recent210:r.recent210})
+ else if(n==='news')save217(n,{items:r.items})
+ else if(n.startsWith('cal'))save217(n,{...r,items:r.items.map(o=>({...o,can:false}))})
+ }
+ console.debug('[217] 원본 응답 ms',n,Math.round(performance.now()-start));return r
+ }).catch(e=>{if(/권한|로그인|승인|접근/.test(e.message))purge216();throw e}).finally(()=>{if(pending217.get(n)===promise)pending217.delete(n)})
+ pending217.set(n,promise);return promise
+}
+
+
 window.addEventListener('pageshow',e=>{if(e.persisted&&((active&&(read()!==token||expires(token)<=Date.now()))||(!active&&read()))){document.head.append(shield);location.reload()}});
 function memberPanel(nav,count){
  const icon=document.createElement('button');
@@ -313,9 +395,9 @@ window.addEventListener('DOMContentLoaded',async()=>{
  if(Object.hasOwn(notice,user?.role))throw Error(notice[user.role]);
  if(!['admin','success'].includes(user?.role))throw Error('로그인 응답을 확인하세요.');
  if(!cached)try{
- sessionStorage.removeItem(metaKey);
+ purge216();sessionStorage.removeItem(metaKey);
  sessionStorage.setItem(key,t);
- sessionStorage.setItem(metaKey,JSON.stringify({role:user.role,pending:user.pending,dispatchAllowed:user.dispatchAllowed===true||user.role==='admin',chatCount:0}));
+ sessionStorage.setItem(metaKey,JSON.stringify({role:user.role,dispatchTeam:user.dispatchTeam||'',pending:user.pending,dispatchAllowed:user.dispatchAllowed===true||user.role==='admin',chatCount:0}));
  }catch{}
  window.applyLightOptions=opts=>{
  window.lightOptions=opts||{};
@@ -333,7 +415,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   begin47(true);
   setTimeout(()=>{if(!pending47&&layer47?.open)stop47()},15000);
  }
- active=true;window.currentUser=user;if(cover.open)cover.close();cover.remove();shield.remove();resolve(user);
+ active=true;window.currentUser=user;if(cover.open)cover.close();cover.remove();shield.remove();resolve(user);start217(user);
  timer=setTimeout(exit,Math.max(0,expires(t)-Date.now()));
  const nav=document.querySelector('.app-rail, .rail');
  if(user.role==='success'){
@@ -433,7 +515,10 @@ window.authReady.then(()=>{
  if(running||(document.hidden&&!(utc203.getUTCHours()===0&&utc203.getUTCMinutes()<3))||!window.currentUser)return
  running=true
  try{
- const r=await window.api('pulse194');warm216(r.team,!!r.fast216).catch(()=>{})
+ const r=await window.api('pulse194');if(!r.team||r.team!==role217&&role217)purge216()
+ if(window.currentUser){window.currentUser.dispatchAllowed=!!r.team;window.currentUser.dispatchTeam=r.team||''}
+ try{if(read()===token)sessionStorage.setItem(metaKey,JSON.stringify({...cachedUser(),options:undefined,dispatchTeam:r.team||'',dispatchAllowed:!!r.team}))}catch{}
+ begin217(r.team,!!r.fast216)
  window.dispatchEvent(new CustomEvent('role199',{detail:r.team}))
  window.faults199=Array.isArray(r.faults199)?r.faults199:[]
  window.dispatchEvent(new Event('faults199'))
