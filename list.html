@@ -39,7 +39,23 @@
 
 body>header,body>main,body>#area-filter-banner{margin-left:var(--app-rail-width)}
 body>header{position:relative}body>main{min-width:0}
-</style><style>#filter-state{display:flex;align-items:center;flex-wrap:wrap;gap:7px}#filter-state button{background:#edf5ff;border:1px solid #c8defc;border-radius:16px;color:#185cb4;font:600 12px "Malgun Gothic";cursor:pointer;padding:5px 10px}#filter-state button:hover{background:#dcecff}</style></head><body>
+</style><style>#filter-state{display:flex;align-items:center;flex-wrap:wrap;gap:7px}#filter-state button{background:#edf5ff;border:1px solid #c8defc;border-radius:16px;color:#185cb4;font:600 12px "Malgun Gothic";cursor:pointer;padding:5px 10px}#filter-state button:hover{background:#dcecff}</style><style>
+.detail-shell.asset221{background:#f1f6ff;padding:18px;white-space:normal;text-align:left;color:#122947}
+.asset221 [hidden]{display:none!important}
+.asset221 .cover221{background:white;display:flex;align-items:center;gap:20px;border:1px solid #dbe5f3;padding:15px;border-radius:16px;flex-wrap:wrap}
+.cover221 strong{display:block;font-size:20px;margin:7px 0}.asset221 .id221{color:#1762be;font-weight:700}
+.cover221 .address221{color:#536c89;line-height:1.8;font-size:13px}
+.cover221 .lens221{width:146px;height:108px;object-fit:cover;border-radius:12px;background:linear-gradient(160deg,#a0cafa,#f2f8ff)}
+.asset221 .nums221{display:flex;gap:9px;margin:10px 0 0;flex-wrap:wrap}.nums221 span{background:#eef5ff;padding:6px 11px;border-radius:7px;color:#174784;font-weight:700}
+.asset221 .links221{margin-left:auto;display:grid;gap:7px}.links221 a{background:#13396a;color:white;padding:11px 18px;text-align:center;text-decoration:none;border-radius:9px;font-weight:700}
+.links221 a:first-child{color:#124b92;background:#eaf2ff}
+.tabs221{display:flex;gap:5px;margin:12px 0;padding:4px;background:white;border-radius:12px}
+.asset221 .tabs221 button{flex:1;border:0;background:white;color:#345479;font:inherit;font-weight:700;border-radius:8px;padding:11px;cursor:pointer}
+.asset221 .tabs221 button[aria-pressed=true]{background:#1464d9;color:white}
+.asset221 .pane221{padding:15px;background:white;border-radius:13px;overflow:auto}.asset221 .pane221 h3{margin:4px 0 12px}
+.asset221 .event221{display:flex;gap:16px;flex-wrap:wrap;border-bottom:1px solid #eef2fa;padding:13px 5px}.event221 b{min-width:150px}.event221 time{color:#1456af;font-weight:700}
+.asset221 .photo221 img{max-width:100%;max-height:420px;border-radius:12px}
+</style></head><body>
 <nav class="app-rail" aria-label="페이지 이동"><div class="rail-brand" title="방범CCTV" aria-label="방범CCTV"><svg class="icon" viewBox="0 0 24 24"><path d="M3 8l13-3 3 9-13 3zM10 17v4h8M19 8l3-1v6l-2-1"/></svg></div><a href="index.html"  aria-label="현황판"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>현황판</span></a><a href="map.html" aria-label="CCTV 지도"><svg class="icon" viewBox="0 0 24 24"><path d="M9 4L3 6v15l6-3 6 3 6-3V3l-6 3-6-2zM9 4v14M15 6v15"/></svg><span>CCTV 지도</span></a><a class="active" aria-current="page" href="list.html" aria-label="자산관리"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>자산관리</span></a><a class="rail-bottom" href="https://www.hscity.go.kr/" target="_blank" rel="noopener" aria-label="화성시청"><svg class="icon" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 10v7M15 10v7"/></svg><span>화성시청</span></a></nav>
 <header><a href="index.html" class="home-btn" aria-label="홈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg></a><div><h1>화성시 방범CCTV 자산관리 시스템</h1><p>개소별 시설 및 카메라 자산목록</p></div><a href="map.html" class="map-link">지도 보기 ↗</a></header>
 <main><section class="toolbar" aria-label="자산 검색"><style>
@@ -162,6 +178,29 @@ function infoPair(label,value){return '<div class="info-pair"><dt>'+esc(label)+'
 function badge(value){return '<span class="status-badge '+(['준공','설치'].includes(value)?'positive':'neutral')+'">'+esc(value)+'</span>';}
 function assetMapLink(g){const id=cell(g.head,'관리번호');if(!id)return '';const href=(window.ASSET_MAP_PAGE||'map.html')+'#site='+encodeURIComponent(id);return '<a class="site-map-link" href="'+esc(href)+'" title="'+esc(id)+' 지도에서 보기" aria-label="'+esc(id)+' 지도에서 상세정보 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1116 0z"/><circle cx="12" cy="10" r="2.5"/></svg></a>';}
 
+let media221;
+async function loadPhoto221(key,id){
+ const root=document.getElementById('cameras-'+key);if(!root)return;
+ const slot=root.querySelector('.photo221');
+ try{
+ const data=await (media221??=api('mediaIndex').catch(e=>{media221=null;throw e}));
+ const version=data.items.find(row=>String(row[0])===String(id))?.[1];
+ if(!version){slot.textContent='등록된 현장사진이 없습니다.';return}
+ const photo=await api('photoRead',{id,version});
+ if(!root.isConnected)return;
+ const img=new Image();img.className='lens221';img.alt='등록 현장사진';img.src='data:image/jpeg;base64,'+photo.jpeg;
+ root.querySelector('[data-img221]').replaceChildren(img);
+ const large=img.cloneNode();large.className='';slot.replaceChildren(large);
+ const button=document.createElement('button');button.textContent='큰 사진 보기';slot.append(button);
+ button.onclick=async()=>{button.disabled=true;try{large.src='data:image/jpeg;base64,'+(await api('photoRead',{id,version,large:true})).jpeg;button.remove()}catch{button.disabled=false;button.textContent='다시 불러오기'}};
+ }catch{slot.textContent='현장사진을 확인할 수 없습니다.'}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-tab221]');if(!b)return;
+ const root=b.closest('.asset221');
+ root.querySelectorAll('[data-tab221]').forEach(x=>x.setAttribute('aria-pressed',String(b===x)));
+ root.querySelectorAll('.pane221').forEach((v,i)=>v.hidden=i!==Number(b.dataset.tab221));
+});
 function renderTable(){
  document.getElementById('tableHead').innerHTML='<tr><th class="chevron-col" aria-label="펼치기"></th><th>준공여부</th><th>관리번호</th><th>개소명</th><th>주소</th><th>최초설치</th><th>카메라수량</th><th>비상벨설치여부</th></tr>';
  const page=filteredGroups.slice((currentPage-1)*rowsPerPage,currentPage*rowsPerPage);
@@ -178,7 +217,16 @@ function renderTable(){
  return '<tr class="'+(isSearching()&&matches.has(r)?'matched':'')+'">'+values.map((v,j)=>'<td data-label="'+cameraHeaders[j]+'">'+v+'</td>').join('')+'</tr>';
  }).join('');
  const facilities=[['통신망','통신망'],['거치방식','거치방식'],['목적구분','목적구분'],['행안부폴번호','행안부폴번호'],['차수','차수'],['동/서','동/서'],['위도','위도'],['경도','경도']].map(([label,name])=>infoPair(label,groupValue(g,name))).join('');
- return summary+'<tr class="camera-detail" id="cameras-'+g.key+'"><td colspan="8"><section class="detail-shell"><h2>카메라 상세정보 <small>'+g.rows.length+'대'+(isSearching()?' · 검색 일치 행 강조':'')+'</small></h2><table class="camera-table"><thead><tr>'+cameraHeaders.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+cameras+'</tbody></table><div class="detail-cards"><section class="info-card"><h3>비상벨 상세정보</h3><dl>'+infoPair('설치여부',bell.status)+infoPair('제조사',bell.manufacturer)+'<div class="info-pair"><dt>설치일자</dt><dd>'+dateButton(bell.history,g.key,0,'bell')+'</dd></div></dl></section><section class="info-card"><h3>시설 상세정보</h3><dl class="facility-grid">'+facilities+'</dl></section></div></section></td></tr>';
+ const id=cell(g.head,'관리번호'),name=cell(g.head,'개소명'),lat=Number(cell(g.head,'위도')),lng=Number(cell(g.head,'경도'));
+ const types=g.rows.map(r=>field(r,'CCTV종류')||''),fixed=types.filter(x=>x.includes('고정')).length,ptz=types.filter(x=>x.includes('회전')).length;
+ const links='<div class="links221"><a href="'+esc((window.ASSET_MAP_PAGE||'map.html')+'#site='+encodeURIComponent(id))+'">위치정보 더보기 ↗</a>'+(lat>=30&&lat<=45&&lng>=120&&lng<=135?'<a target="_blank" rel="noopener noreferrer" href="https://map.kakao.com/link/to/'+encodeURIComponent(name||id)+','+lat+','+lng+'">길찾기 ↗</a>':'')+'</div>';
+ const art='<svg class="lens221" viewBox="0 0 146 108" aria-label="CCTV 일러스트"><path d="M115 108V16M115 41H50" fill="none" stroke="#edaa19" stroke-width="9" stroke-linecap="round"/><path d="M50 41V61" stroke="#364c66" stroke-width="5"/><g transform="rotate(-16 49 68)"><rect x="21" y="55" width="56" height="24" rx="5" fill="#fff"/><rect x="21" y="56" width="16" height="23" rx="5" fill="#193653"/><ellipse cx="28" cy="67" rx="5" ry="7" fill="#5faadb"/></g></svg>';
+ const top='<div class="cover221"><div data-img221>'+art+'</div><div><span class="id221">'+esc(id)+' &nbsp; · &nbsp; '+esc(cell(g.head,'준공여부'))+'</span><strong>'+esc(name)+'</strong><div class="address221">'+esc(address)+' &nbsp; · &nbsp; 최초 설치 '+esc(siteDate(g))+'</div><div class="nums221"><span>총 '+types.length+'대</span><span>고정 '+fixed+'</span><span>회전 '+ptz+'</span><span>비상벨 '+esc(bell.status)+'</span></div></div>'+links+'</div>';
+ const tabs='<div class="tabs221">'+['기본정보','시설정보','설치이력','첨부파일'].map((t,i)=>'<button type="button" data-tab221="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>').join('')+'</div>';
+ const event=(label,list)=>'<div class="event221"><b>'+esc(label)+'</b>'+(list.map(x=>'<span>'+esc(x.label)+' &nbsp; <time>'+esc(x.date)+'</time></span>').join('')||'등록 이력 없음')+'</div>';
+ const history=g.rows.map(r=>event(cell(r,'관리번호'),installationHistory([r],'camera'))).join('')+event('비상벨',bell.history);
+ queueMicrotask(()=>loadPhoto221(g.key,id));
+ return summary+'<tr class="camera-detail" id="cameras-'+g.key+'"><td colspan="8"><section class="detail-shell asset221">'+top+tabs+'<div class="pane221"><h3>카메라 '+types.length+'대'+(isSearching()?' · 검색 일치 행 강조':'')+'</h3><table class="camera-table"><thead><tr>'+cameraHeaders.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+cameras+'</tbody></table></div><div hidden class="pane221"><div class="detail-cards"><section class="info-card"><h3>비상벨 상세정보</h3><dl>'+infoPair('설치여부',bell.status)+infoPair('제조사',bell.manufacturer)+'<div class="info-pair"><dt>설치일자</dt><dd>'+dateButton(bell.history,g.key,0,'bell')+'</dd></div></dl></section><section class="info-card"><h3>시설 상세정보</h3><dl class="facility-grid">'+facilities+'</dl></section></div></div><div hidden class="pane221">'+history+'</div><div class="pane221 photo221" hidden>현장사진 확인 중…</div></section></td></tr>';
  }).join(''):'<tr><td colspan="8" class="empty">검색 결과가 없습니다. 검색어나 필터를 변경해 주세요.</td></tr>';
 }
 function openHistory(key,index,kind){
