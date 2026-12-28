@@ -276,7 +276,7 @@ function memberPanel(nav,count){
  const filter=find('select'),search=find('input'),list=find('.users'),note=find('output');
  const labels={pending:'승인 대기',approved:'승인 완료',blocked:'차단',rejected:'거절',admin:'관리자'};
  for(const [k,v] of Object.entries(labels))filter.add(new Option(v,k));
- let users=[],busy=false;
+ let fieldTeams233=['1팀','2팀','3팀'],users=[],busy=false;
  let canManageCapture=false;
  function render(){
  list.replaceChildren();
@@ -296,7 +296,7 @@ function memberPanel(nav,count){
  online.style.color=u.online?'#00826c':'#70849a';name.append(online)
  if(u.status==='approved'&&typeof u.team194==='string'){
  const select=document.createElement('select');select.setAttribute('aria-label',u.email+' 업무 권한')
- for(const [id,title] of [['','기본권한'],['1팀','현장 1팀'],['2팀','현장 2팀'],['3팀','현장 3팀'],['지원관리팀','모든 장애권한 · 지원관리팀']]){
+ for(const [id,title] of [['','기본권한'],...fieldTeams233.map(t=>[t,'현장 · '+t]),['지원관리팀','모든 장애권한 · 지원관리팀']]){
  select.add(new Option(title,id,false,u.team194===id))
  }
  select.onchange=()=>{
@@ -333,7 +333,7 @@ function memberPanel(nav,count){
  note.textContent='처리 중…';list.replaceChildren();users=[];
  try{
  const data=await window.api(operation||(change?'changeMember':'members'),change);
- canManageCapture=data.captureSupport===true;
+ fieldTeams233=data.teams233||['1팀','2팀','3팀'];canManageCapture=data.captureSupport===true;
  users=data.users.sort((a,b)=>Number(b.status==='pending')-Number(a.status==='pending'));
  update(data.pending);render();
  }catch(e){note.textContent=e.message+' · 새로고침해 주세요.'}
@@ -587,7 +587,7 @@ function mountNotice198(nav){
  const r=await api({op:'list'}).finally(()=>{pending216=false});if(v!==ver)return
  count(r.bulletin)
  show(`<div class="row"><b>게시 중 ${r.items.length}건　·　미확인 ${r.bulletin.count}건</b>${r.admin?'<button class="primary" id="new">＋ 공지 작성</button>':''}</div><small>${esc(note)}</small>`+(r.items.map(o=>`<button class="item"><small>${o.urgent?'<em>중요</em> ':''}${esc(o.target)}　·　${esc(o.date)} ${o.file?' · 첨부 '+esc(o.file):''}</small><div>${esc(o.title)} ${o.read?'':'<i>● NEW</i>'}</div></button>`).join('')||'<article>게시 중인 공지가 없습니다.</article>'))
- if(r.admin)$('#new').onclick=compose
+ if(r.admin)$('#new').onclick=()=>compose(r.teams233||['1팀','2팀','3팀'])
  root.querySelectorAll('.item').forEach((b,i)=>b.onclick=()=>detail(r.items[i],r.admin))
  }catch(e){if(v===ver)fail(e)}
  }
@@ -607,9 +607,9 @@ function mountNotice198(nav){
  }catch(e){fail(e)}}
  }catch(e){if(v===ver)fail(e)}
  }
- function compose(){
+ function compose(targets233){
  const v=++ver
- show(`<form><div class="row"><label>게시 대상<select name="target"><option>전체</option><option>1팀</option><option>2팀</option><option>3팀</option><option>지원관리팀</option></select></label><label>게시 종료일 (한국 시간)<input type="date" name="until" required value="${new Date(Date.now()+7*86400000+32400000).toISOString().slice(0,10)}"></label></div><label><input type="checkbox" name="urgent"> 중요 공지 · 상단 고정 및 확인 안내</label><label>제목<input name="title" maxlength="90" required></label><label>내용<textarea name="body" rows="6" required maxlength="4000"></textarea></label><label>첨부 1개 · JPG, PNG, PDF (1MB 이하)<input type="file" accept="image/jpeg,image/png,application/pdf"></label><small>게시하면 대상자의 앱에 알림이 발송됩니다.</small><div id="msg"></div><footer><button type="button">취소</button><button class="primary">게시 및 알림 발송</button></footer></form>`)
+ show(`<form><div class="row"><label>게시 대상<select name="target"><option>전체</option>${targets233.map(t=>'<option>'+esc(t)+'</option>').join('')}<option>지원관리팀</option></select></label><label>게시 종료일 (한국 시간)<input type="date" name="until" required value="${new Date(Date.now()+7*86400000+32400000).toISOString().slice(0,10)}"></label></div><label><input type="checkbox" name="urgent"> 중요 공지 · 상단 고정 및 확인 안내</label><label>제목<input name="title" maxlength="90" required></label><label>내용<textarea name="body" rows="6" required maxlength="4000"></textarea></label><label>첨부 1개 · JPG, PNG, PDF (1MB 이하)<input type="file" accept="image/jpeg,image/png,application/pdf"></label><small>게시하면 대상자의 앱에 알림이 발송됩니다.</small><div id="msg"></div><footer><button type="button">취소</button><button class="primary">게시 및 알림 발송</button></footer></form>`)
  $('footer button').onclick=()=>list()
  $('form').onsubmit=async e=>{
  e.preventDefault()
