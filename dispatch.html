@@ -110,6 +110,20 @@ nav{gap:13px}nav button{padding:13px 9px}nav .notice4,nav .notice5{border-radius
 #grid #view226 #photo226[hidden],#grid #view226 #rv226[hidden],#grid #facility-rv-status[hidden]{display:none!important}#rv226,#photo226{position:relative;width:100%;height:174px;object-fit:contain;background:#eef3fa}#view226[open] :is(#rv226,#photo226){height:75vh}
 #facility-roadview{position:absolute;inset:0}#facility-rv-status{position:absolute;top:45%;left:4%;font-size:12px}
 @container(max-width:365px){.pair226{grid-template-columns:1fr}.pair226 svg{max-height:145px}}
+</style><style>
+#app #nav{flex-wrap:wrap;row-gap:0}
+#nav .sub235{flex:0 0 100%;display:grid;grid-template-columns:repeat(3,1fr);background:#eff5ff;border-radius:10px;margin:4px 0 8px}
+#nav .sub235 button{justify-content:center;min-width:0;padding:10px 3px}
+#nav button.hot235{color:#bd2339;background:#fff0f2;border-color:#ffc5cc}
+#nav button.hot235 i{background:#cf233d;color:white}
+#teams192 article strong em{font:800 19px/1.35 Arial,sans-serif;color:#095bcc;background:#eaf3ff;padding:2px 11px;border-radius:8px}
+.archive235,.stage235{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#edf4ff;border-radius:10px;margin-bottom:10px;color:#173f80}
+.stage235{background:#fff3dd;color:#904200;margin:10px 0}
+.stageTag235{display:inline-block;color:#974600;background:#fff0d5;border-radius:6px;padding:3px 6px;margin-left:4px}
+.history235{box-sizing:border-box;width:min(92vw,480px);max-height:74vh;border:0;border-radius:16px;padding:20px;color:#173153}
+.history235::backdrop{background:#11284188}
+.entry235{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:12px 0;border-top:1px solid #e3ebf4;overflow-wrap:anywhere}
+.entry235 time{font-size:13px;color:#466592}
 </style><div id=teams192></div><main><div id="review234"></div><div id=notice></div><div id=body>자료를 준비하고 있습니다…</div><div class=foot id=foot></div></main></div><div id=paper></div><script>
 const ico=(i)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+[
 'M4 4H20V20H4ZM4 10H20M10 10V20','M9 4H5V21H19V4H15M9 3H15V6H9ZM8 13L11 16L16 10','M3 6H21M3 12H21M3 18H21M7 4V20','M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12M12 6V12L16 14','M5 3H15L20 8V21H5ZM14 3V9H20M9 13H16M9 17H14','M4 5H20V21H4ZM4 10H20M9 3V7M15 3V7M8 14H10M14 14H16M8 17H10','M3 5L9 3L15 6L21 4V19L15 21L9 18L3 20ZM9 3V18M15 6V21','M4 12A8 8 0 1 0 20 12A8 8 0 1 0 4 12M12 8V13M12 16V17','M5 10V4H19V10M6 17H3V10H21V17H18M6 14H18V21H6Z','M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3M15 15L21 21','M4 11A8 8 0 1 1 6 18M4 5V11H10','M5 12H19M12 5V19','M9 5L16 12L9 19','M5 9L12 16L19 9','M4 5H20V17H10L5 21V17H4Z','M3 6H21M3 12H21M3 18H21M8 4V8M16 10V14M9 16V20','M4 5H20V16H4ZM8 20H16M12 16V20M9 9H15V12H9Z','M4 12L10 18L20 6'][i]+'"/></svg>'
@@ -194,7 +208,7 @@ function graph192(items){
  const colors=['#2778ee','#e65443','#889ab3']
  $('teams192').innerHTML=groups.map(t=>{
  const rows=list.filter(a=>t==='미배정'?!teams.includes(a.team):a.team===t)
- return '<article><strong>'+esc(t)+' · 장애<em>'+rows.length+'건</em></strong>'+[0,1,2].map(k=>{
+ return '<article><strong>'+esc(t)+'<em>총 '+rows.length+'건</em></strong>'+[0,1,2].map(k=>{
  const n=rows.filter(a=>a.cat===k).length,total=wide192()?list.filter(a=>a.cat===k).length:rows.length,pct=total?n/total*100:0
  return '<div class=seg193><span>'+['접수','장기','기타'][k]+'</span><div class=track><span style="width:'+pct+'%;background:'+colors[k]+'"></span></div><b>'+n+' / '+total+'건 · '+pct.toFixed(1)+'%</b></div>'
  }).join('')+'<small>'+(wide192()?'전체 팀의 유형별 미처리 건수 대비':'우리 팀 전체 장애 대비')+'</small></article>'
@@ -220,7 +234,39 @@ async function call(q){
 }
 async function run(fn){if(busy)return;busy=true;message('처리 중…');try{await fn();if($('notice').textContent==='처리 중…')message('')}catch(e){message(e.message);alert(e.message)}finally{busy=false}}
 const item=id=>db.items.find(a=>a.id===id),target=ids=>ids.map(id=>[id,item(id).rev]),catOf=a=>a.done?3:a.cat,accessible=()=>db.items.filter(a=>wide192()||a.team===db.role)
-function go(k){if(k===3&&window.ack194)window.ack194();ticket193++;cat=k;filter={};query='';focus='';page=1;view='list';message('');draw()}
+let extra235=false,year235=''
+const special235=[4,5,7],stages235=['사고접수','보험접수','보험사 처리중','복구 대기','복구중']
+const yearOf235=a=>/^[0-9]{4}/.test(a.finished)?String(a.finished).slice(0,4):'연도 미상'
+function menu235(items){
+ const pending=i=>items.filter(a=>a.cat===i&&!a.done).length
+ const n=special235.reduce((v,k)=>v+pending(k),0)
+ const tab=i=>btn(ico([2,3,7,17,6,14,15,7][i])+tabs[i]+(i===6?'':'<i>'+(i===3?items.filter(a=>a.done).length:pending(i))+'</i>'),'go('+i+')',i===cat?'on':'')
+ $('nav').innerHTML=[0,1,2,3].map(tab).join('')+'<button aria-expanded="'+extra235+'" class="more235 '+(special235.includes(cat)?'on ':'')+(n?'hot235':'')+'" onclick="extra235=!extra235;menu235(accessible())">기타'+(n?'<i>'+n+'</i>':'')+(extra235?' ▴':' ▾')+'</button>'+(!mobile&&wide192()?tab(6):'')+(extra235?'<div class="sub235">'+special235.map(tab).join('')+'</div>':'')
+}
+function archive235(){
+ if(!special235.includes(cat))return ''
+ const closed=accessible().filter(a=>a.cat===cat&&a.done)
+ const years=[...new Set(closed.map(yearOf235))].sort().reverse()
+ if(year235&&!years.includes(year235))years.unshift(year235)
+ return '<div class="archive235"><b>'+tabs[cat]+'</b><select aria-label="완료 연도별 보관함" onchange="year235=this.value;filter={};query=focus=String();page=1;checks.clear();draw()"><option value="">진행 중</option>'+years.map(y=>'<option value="'+y+'" '+(y===year235?'selected':'')+'>'+y+' 완료 보관함 · '+closed.filter(a=>yearOf235(a)===y).length+'건</option>').join('')+'</select><small>완료 '+closed.length+'건</small></div>'
+}
+function stage235(a,arg){
+ if(a.cat!==7)return ''
+ const current=a.stage235||stages235[0]
+ return '<div class="stage235"><b>사고 처리현황</b>'+(a.done?'완료 · 직전 '+esc(current):sel('',stages235,current,'save235('+arg+',this)'))+'</div>'
+}
+function save235(id,el){
+ const stage=el.value;el.value=item(id).stage235||stages235[0]
+ if(stage!==el.value&&confirm('처리현황을 '+stage+' 단계로 변경할까요?'))mutate('stage235',[id],{stage})
+}
+function history235(id){
+ const a=item(id),code=x=>byCode.get(x.code)?.code||x.code
+ const list=accessible().filter(x=>x.id!==id&&x.cat<3&&code(x)===code(a)).sort((x,y)=>String(y.date).localeCompare(String(x.date)))
+ const dlg=document.createElement('dialog');dlg.className='history235'
+ dlg.innerHTML='<div class="row"><b>개소 장애이력 · '+list.length+'건</b><button class="push">닫기</button></div><p>'+esc(a.name)+'</p>'+(list.map(x=>'<div class="entry235"><time>'+esc(String(x.date).slice(0,10))+'</time><span>'+esc(x.issue)+'</span></div>').join('')||'<p>조회 가능한 다른 장애가 없습니다.</p>')
+ document.body.append(dlg);dlg.querySelector('button').onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();dlg.showModal()
+}
+function go(k){if(mobile&&k===6)return;year235='';extra235=special235.includes(k);if(k===3&&window.ack194)window.ack194();ticket193++;cat=k;filter={};query='';focus='';page=1;view='list';message('');draw()}
 function reset(){checks.clear();go(cat)}
 function draw(){
  if(Array.isArray(db.teams233))teams.splice(0,teams.length,...db.teams233)
@@ -228,18 +274,16 @@ function draw(){
  window.team192=db.role;const items=accessible();graph192(items);review234()
  $('badge').textContent=demo?'체험용 · 가상 자료':db.role
  $('top').innerHTML=(demo?sel('',['관리자','지원관리팀',...teams],db.role,'db.role=this.value;checks.clear();go(0)'):'')+btn('새로고침','reload19()')+(wide192()&&!mobile?btn('엑셀 업로드','importView()'):'')+btn('＋ 등록','newCase()','pri new')
- const idx=wide192()&&!mobile?[0,1,2,3,4,5,7,6]:[0,1,2,3,4,5,7],icons=[2,3,7,17,6,14,15,7]
- $('nav').innerHTML=idx.map(i=>{let n=items.filter(a=>in225(a,i)).length;return btn(ico(icons[i])+tabs[i]+(i===6?'':'<i>'+n+'</i>'),'go('+i+')',(i===cat?'on ':'')+([4,5,7].includes(i)?'special225 '+(i===4?'gap225':''):''))}).join('')
-
+ menu235(items)
  $('foot').textContent=demo?'체험용 · 가상 계정 전환 가능 · 자료와 사진은 창을 새로 열면 초기화됩니다.':'목록은 새로고침 시 동기화됩니다. · 완료 건은 처리이력에서 복구할 수 있습니다.'
  if(cat===6){$('body').innerHTML='';return deferred192(settings)}
  let list=items.filter(a=>in225(a,cat))
  let dropdown=(k,title)=>sel(title,[...new Set(list.map(a=>a[k]).filter(Boolean))].sort(),filter[k],'filter.'+k+'=this.value;page=1;rows()')
- $('body').innerHTML='<section class="controls"><div class="lookup"><div>'+ico(9)+'<input type="search" placeholder="관리번호, 개소명, 상세주소, 장애내용, 메모 검색" value="'+esc(query)+'" oninput="query=this.value;page=1;rows()"></div>'+btn('검색','rows()','pri')+'</div><div class="tools">'+sel('카메라 전체',['고정','회전','미확인'],filter.kind225,'filter.kind225=this.value;page=1;focus=String();if(!sites.length&&accessible().some(a=>!a.kind))deferred192(rows);else rows()')+(wide192()?dropdown('team','전체 팀'):'')+sel('',choices212(),filter.order,'filter.order=this.value;page=1;rows()')+btn(ico(10)+'초기화','reset()','push')+'</div></section><section><div class="bar row"><strong>'+tabs[cat]+'</strong><b id=count></b><div id=actions class="push stack"></div></div><div class="scroll" id=sc><table id=grid></table></div><div id=pages class=pgr></div></section>'
+ $('body').innerHTML=archive235()+'<section class="controls"><div class="lookup"><div>'+ico(9)+'<input type="search" placeholder="관리번호, 개소명, 상세주소, 장애내용, 메모 검색" value="'+esc(query)+'" oninput="query=this.value;page=1;rows()"></div>'+btn('검색','rows()','pri')+'</div><div class="tools">'+sel('카메라 전체',['고정','회전','미확인'],filter.kind225,'filter.kind225=this.value;page=1;focus=String();if(!sites.length&&accessible().some(a=>!a.kind))deferred192(rows);else rows()')+(wide192()?dropdown('team','전체 팀'):'')+sel('',choices212(),filter.order,'filter.order=this.value;page=1;rows()')+btn(ico(10)+'초기화','reset()','push')+'</div></section><section><div class="bar row"><strong>'+tabs[cat]+'</strong><b id=count></b><div id=actions class="push stack"></div></div><div class="scroll" id=sc><table id=grid></table></div><div id=pages class=pgr></div></section>'
  rows()
 }
 
-function in225(a,k){return catOf(a)===k||([4,5,7].includes(k)&&a.cat===k)}
+function in225(a,k){return special235.includes(k)?a.cat===k&&(year235?a.done&&yearOf235(a)===year235:!a.done):catOf(a)===k}
 function kind225(a){
  const s=byCode.get(a.code),v=(!a.kind||a.kind==='-'?'':a.kind)||s?.kinds?.[s.code===a.code?0:s.aliases.indexOf(a.code)+(s.aliases[0]===s.code?0:1)]||''
  return /회전|PTZ/i.test(v)?'회전':/고정/i.test(v)?'고정':'미확인'
@@ -417,14 +461,14 @@ function read19(a){
  if(!demo)call({op:'read',id:a.id}).then(r=>{if(!r.ok)throw Error()}).catch(()=>{opened19.delete(k);message('읽음 상태 저장 실패 · 다시 열어 주세요.')})
 }
 function line(a,i){
- let id=a.id,on=focus===id,arg="\x27"+id+"\x27",cells=[a.done?'':'<input type=checkbox aria-label="코스 선택" '+(checks.has(id)?'checked':'')+' onchange="this.checked?checks.add('+arg+'):checks.delete('+arg+');actions()">',btn(ico(on?13:12),'toggle('+arg+')','quiet'),i,esc(a.done?a.finished:a.date),'<span class="tag '+(['','warn','purple','','orange','warn'][a.cat])+'">'+esc(a.cat>=4?tabs[a.cat]:a.raw||tabs[a.cat])+'</span>',esc(a.team),esc(a.code),(fresh19(a)?'<span class="today19 '+(unread19(a)?'':'seen19')+'">신규</span>':'')+'<b>'+esc(a.name)+'</b>',esc(a.addr),esc(a.issue),'<span class=mark>'+ico(14)+' '+a.notes.length+(a.notes.some(m=>m[3])?' 📷':'')+'</span>',btn(a.done?'복구':'완료','finish('+arg+')','smallbtn')]
+ let id=a.id,on=focus===id,arg="\x27"+id+"\x27",cells=[a.done?'':'<input type=checkbox aria-label="코스 선택" '+(checks.has(id)?'checked':'')+' onchange="this.checked?checks.add('+arg+'):checks.delete('+arg+');actions()">',btn(ico(on?13:12),'toggle('+arg+')','quiet'),i,esc(a.done?a.finished:a.date),'<span class="tag '+(['','warn','purple','','orange','warn'][a.cat])+'">'+esc(a.cat>=4?tabs[a.cat]:a.raw||tabs[a.cat])+'</span>',esc(a.team),esc(a.code),(fresh19(a)?'<span class="today19 '+(unread19(a)?'':'seen19')+'">신규</span>':'')+'<b>'+esc(a.name)+'</b>'+(a.cat===7&&!a.done?'<span class=stageTag235>'+esc(a.stage235||stages235[0])+'</span>':''),esc(a.addr),esc(a.issue),'<span class=mark>'+ico(14)+' '+a.notes.length+(a.notes.some(m=>m[3])?' 📷':'')+'</span>',btn(a.done?'복구':'완료','finish('+arg+')','smallbtn')]
  return '<tr class="site '+(unread19(a)?'fresh19 ':'')+(on?'opened':'')+'" onclick="if(!event.target.closest(\'input,button\'))toggle('+arg+')">'+[...cells.slice(0,3),esc(String(cat===3?a.finished:a.date).slice(0,10)),cells[6],(a.done&&cat!==3?'<span class=closed225>완료</span> ':'')+cells[7],esc(kind225(a)),cells[8],cells[9],esc(a.detail),cells[4],cells[5],cells[10],cells[11]].map((v,i)=>'<td class="'+(i===7?'addr':i===8||i===9?'issue':'')+'">'+v+'</td>').join('')+'</tr>'+(on?'<tr class=expand19><td class=drawer colspan=14>'+details(a,arg)+'</td></tr>':'')
 }
 function toggle(id){fill225(id);if(focus!==id)read19(item(id));focus=focus===id?'':id;let top=$('sc').scrollTop;rows();$('sc').scrollTop=top;if(focus&&innerWidth<850)document.querySelector('.opened').scrollIntoView({block:'start'});else if(focus)$('sc').scrollTop=Math.max(0,document.querySelector('.opened').offsetTop-$('grid').offsetTop-45)}
 function details(a,arg){
  let info=[['관리번호',a.code],['설치주소',a.addr],['발생일',String(a.date).slice(0,10)],['접수내용',a.issue],['상세내용',a.detail],['참고사항',a.note],['카메라', [a.kind,a.maker,a.phase].filter(Boolean).join(' / ')],['담당팀',a.team]]
  if(a.done)info.push(['처리내역',a.finished+' '+a.by+' '+a.result])
- return '<div class="detail19"><div class="part"><h3>'+esc(a.name)+'</h3><dl>'+info.map(([k,v])=>'<dt>'+k+'</dt><dd class="'+(['접수내용','상세내용'].includes(k)?'highlight225':'')+'">'+esc(v||'—')+'</dd>').join('')+'</dl><div class="stack">'+btn(a.done?'원래 목록으로 복구':'완료 처리','finish('+arg+')','pri')+(wide192()&&!a.done&&a.cat<3?sel('분류 변경',tabs.slice(0,3),null,'move19('+arg+',this.selectedIndex-1)'):'')+'</div><h3>처리 이력</h3><div class=timeline>'+a.logs.filter(x=>!['엑셀','업로드 자료 변경'].includes(x[2])).map(([t,u,m])=>'<div class="log">'+esc(t+'　'+m)+'</div>').join('')+'</div>'+log225(a)+(boss()&&[4,5,7].includes(a.cat)?btn('삭제','erase225('+arg+')','danger225'):'')+'</div><div class=part id=site225>'+site225(a,arg)+'</div><div class=part><h3>현장 메모 · 사진 '+a.notes.filter(m=>m[3]).length+'장</h3><textarea id=memo maxlength=1800 placeholder="점검 결과, 장기장애 전환 요청 사유 또는 재방문 일정을 남기세요."></textarea><div class=stack><label class=photo>카메라 촬영<input id=snap type=file accept="image/*" capture="environment" onchange="preview(this)"></label><label class=photo>사진 선택<input id=album type=file accept="image/*" onchange="preview(this)"></label></div><div id=preview19></div>'+btn('메모 등록','note19('+arg+')','pri')+'<div>'+a.notes.map(([t,u,m,p,own],i)=>'<div class=event><small>'+esc(t)+'</small>'+esc(m)+(p?'<div id="im'+i+'">'+btn('사진 보기','see('+arg+','+i+')')+'</div>'+((boss()||own===true)?btn('사진 삭제','remove228('+arg+','+i+')','danger225'):''):'')+'</div>').join('')+'</div></div></div>'
+ return '<div class="detail19"><div class="part"><h3>'+esc(a.name)+'</h3><dl>'+info.map(([k,v])=>'<dt>'+k+'</dt><dd class="'+(['접수내용','상세내용'].includes(k)?'highlight225':'')+'">'+esc(v||'—')+'</dd>').join('')+'</dl>'+stage235(a,arg)+'<div class="stack">'+btn('장애이력','history235('+arg+')')+btn(a.done?'원래 목록으로 복구':'완료 처리','finish('+arg+')','pri')+(wide192()&&!a.done&&a.cat<3?sel('분류 변경',tabs.slice(0,3),null,'move19('+arg+',this.selectedIndex-1)'):'')+'</div><h3>처리 이력</h3><div class=timeline>'+a.logs.filter(x=>!['엑셀','업로드 자료 변경'].includes(x[2])).map(([t,u,m])=>'<div class="log">'+esc(t+'　'+m)+'</div>').join('')+'</div>'+log225(a)+(boss()&&[4,5,7].includes(a.cat)?btn('삭제','erase225('+arg+')','danger225'):'')+'</div><div class=part id=site225>'+site225(a,arg)+'</div><div class=part><h3>현장 메모 · 사진 '+a.notes.filter(m=>m[3]).length+'장</h3><textarea id=memo maxlength=1800 placeholder="점검 결과, 장기장애 전환 요청 사유 또는 재방문 일정을 남기세요."></textarea><div class=stack><label class=photo>카메라 촬영<input id=snap type=file accept="image/*" capture="environment" onchange="preview(this)"></label><label class=photo>사진 선택<input id=album type=file accept="image/*" onchange="preview(this)"></label></div><div id=preview19></div>'+btn('메모 등록','note19('+arg+')','pri')+'<div>'+a.notes.map(([t,u,m,p,own],i)=>'<div class=event><small>'+esc(t)+'</small>'+esc(m)+(p?'<div id="im'+i+'">'+btn('사진 보기','see('+arg+','+i+')')+'</div>'+((boss()||own===true)?btn('사진 삭제','remove228('+arg+','+i+')','danger225'):''):'')+'</div>').join('')+'</div></div></div>'
 }
 function reload19(){run(async()=>{let role=db.role;db=await call({op:'list'});if(db.role!==role)checks.clear();draw();message('목록을 갱신했습니다.')})}
 function mutate(op,ids,extra={},after){run(async()=>{db=await call({op,targets:target(ids),...extra});ids.forEach(id=>checks.delete(id));if(after)after();else draw();message('저장했습니다. '+(db.push194||''))})}
@@ -660,7 +704,7 @@ function shell194(){
  draw()
  $('badge').textContent='연결 중'
  $('top').innerHTML='<span>현장 업무</span>'
- $('teams192').innerHTML=teams.map(t=>'<article><strong>'+t+' · 장애</strong><div class="wait194"></div></article>').join('')
+ $('teams192').innerHTML=teams.map(t=>'<article><strong>'+t+'</strong><div class="wait194"></div></article>').join('')
  $('nav').querySelectorAll('button').forEach(b=>{b.disabled=true;const n=b.querySelector('i');if(n)n.textContent='–'})
  $('body').querySelectorAll('button,input,select').forEach(b=>b.disabled=true)
  $('count').textContent=''
