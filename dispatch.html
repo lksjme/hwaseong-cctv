@@ -104,7 +104,7 @@ nav{gap:13px}nav button{padding:13px 9px}nav .notice4,nav .notice5{border-radius
 .sum226,.pair226,.tools226{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
 .sum226 div{background:#eff5ff;border-radius:9px;text-align:center;font-size:12px;padding:7px 0}.sum226 b{display:block;color:#184fa7;font-size:16px}
 .pair226{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center}.pair226 svg{width:100%;height:auto;max-height:210px}
-.tools226{display:flex;flex-wrap:wrap}#facility-map241{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:4px 7px;border-radius:7px;background:#edf4ff;color:#145bc7;text-decoration:none}#facility-map241:hover{background:#dceaff}#grid .tools226 [hidden]{display:none!important}#grid .tools226 button{font-size:11px;padding:5px 6px;min-height:28px}
+.tools226{display:flex;flex-wrap:wrap}#site242::backdrop{background:#10234180}#site242 button{font-size:13px;padding:7px 10px;white-space:nowrap}#facility-map241{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:4px 7px;border-radius:7px;background:#edf4ff;color:#145bc7;text-decoration:none}#facility-map241:hover{background:#dceaff}#grid .tools226 [hidden]{display:none!important}#grid .tools226 button{font-size:11px;padding:5px 6px;min-height:28px}
 #view226{padding:0;border:0;border-radius:10px}#view226:not([open]){display:block;position:relative;width:100%;margin:0}#view226:not([open])>button{display:none}
 #view226[open]{width:90vw;padding:10px}#view226::backdrop{background:#102341a8}
 #grid #view226 #photo226[hidden],#grid #view226 #rv226[hidden],#grid #facility-rv-status[hidden]{display:none!important}#rv226,#photo226{position:relative;width:100%;height:174px;object-fit:contain;background:#eef3fa}#view226[open] :is(#rv226,#photo226){height:75vh}
@@ -392,6 +392,8 @@ let facilityVersion=0,facilityRoadview=null,facilityPano=null,rvc,media226
 async function start226(s,id,v){
  const live=()=>v===facilityVersion&&focus===id&&$('facility-roadview')
  if(!live())return
+ facilityRoadview=null;facilityPano=null
+ $('facility-map241').onclick=()=>openSite242(s,v)
  let photo,pin
  if(!demo)try{
  const data=await (media226??=window.api('mediaIndex').catch(e=>{media226=null;throw e}))
@@ -425,6 +427,60 @@ async function start226(s,id,v){
  facilityRoadview=null;facilityPano=null;rvc=new kakao.maps.RoadviewClient()
  loadFacilityRoadview({marker:{getPosition:()=>new kakao.maps.LatLng(s.lat,s.lng)}},v,pin)
 }
+
+function openSite242(site,version){
+ if(version!==facilityVersion||document.getElementById('site242'))return
+ const dlg=document.createElement('dialog')
+ dlg.id='site242'
+ dlg.style.cssText='margin:auto;padding:0;border:0;border-radius:14px;width:min(690px,94vw);max-width:94vw;background:white;color:#18345c;box-shadow:0 14px 65px #10234455'
+ dlg.innerHTML='<header style="position:static;display:flex;align-items:center;gap:6px;padding:10px;background:white;color:#18345c"><strong style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px"></strong><button type="button">로드뷰</button><button type="button">지도</button><button type="button">닫기 ×</button></header><div style="position:relative;height:min(420px,62vh);background:#edf3fc"><div style="position:absolute;inset:0"></div><span style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:14px;z-index:50"></span></div>'
+ dlg.querySelector('strong').textContent=site.name||site.code
+ const [road,map,close]=dlg.querySelectorAll('button'),pane=dlg.lastElementChild,host=pane.firstElementChild,msg=pane.lastElementChild
+ let view,marker,init,timer,generation=0,pose
+ const preview=facilityPano&&facilityRoadview
+ if(preview)pose={id:preview.getPanoId(),pos:preview.getPosition(),angle:preview.getViewpoint()}
+ function reset(){
+  generation++;clearTimeout(timer)
+  if(init)kakao.maps.event.removeListener(view,'init',init)
+  marker?.setMap(null);marker=init=view=null;host.replaceChildren()
+ }
+ function display(isRoad){
+  reset()
+  const token=generation
+  road.className=isRoad?'pri':'';map.className=isRoad?'':'pri'
+  msg.textContent='불러오는 중…'
+  requestAnimationFrame(()=>{
+   if(!dlg.open||token!==generation)return
+   if(!window.kakao?.maps?.LatLng||!site.lat||!site.lng){msg.textContent='지도 연결 또는 개소 좌표를 확인하세요.';return}
+   try{
+    const pos=new kakao.maps.LatLng(site.lat,site.lng)
+    const el=document.createElement('div');el.style.cssText='width:100%;height:100%';host.append(el)
+    if(!isRoad){
+     view=new kakao.maps.Map(el,{center:pos,level:2})
+     marker=new kakao.maps.Marker({position:pos,map:view});msg.textContent='';return
+    }
+    timer=setTimeout(()=>{if(token===generation)msg.textContent='로드뷰 연결이 지연됩니다. 지도 탭을 확인하세요.'},9000)
+    function show(id){
+     if(!dlg.open||token!==generation)return
+     if(!id){clearTimeout(timer);msg.textContent='주변 로드뷰가 없습니다. 지도 탭을 확인하세요.';return}
+     try{
+      view=new kakao.maps.Roadview(el)
+      init=()=>{if(token!==generation)return;clearTimeout(timer);msg.textContent='';view.setViewpoint(pose?.angle||aim40(view.getPosition(),pos))}
+      kakao.maps.event.addListener(view,'init',init)
+      view.setPanoId(id,pose?.pos||pos)
+     }catch{clearTimeout(timer);msg.textContent='로드뷰를 열 수 없습니다. 지도 탭을 확인하세요.'}
+    }
+    if(pose?.id)show(pose.id)
+    else new kakao.maps.RoadviewClient().getNearestPanoId(pos,100,show)
+   }catch{clearTimeout(timer);msg.textContent='지도를 불러오지 못했습니다. 다시 시도하세요.'}
+  })
+ }
+ road.onclick=()=>display(true);map.onclick=()=>display(false);close.onclick=()=>dlg.close()
+ const resize=()=>{view?.relayout();if(marker)view.setCenter(marker.getPosition())}
+ dlg.onclose=()=>{window.removeEventListener('resize',resize);reset();dlg.remove()}
+ window.addEventListener('resize',resize)
+ document.body.append(dlg);dlg.showModal();display(true)
+}
 function site225(a,arg){
  const s=byCode.get(a.code),v=++facilityVersion
  if(!s||!s.kinds?.length)return simple226(a,arg)
@@ -432,7 +488,7 @@ function site225(a,arg){
  const bell=s.bell&&!/^(-|없음|미설치|N|X|0|미확인)$/i.test(s.bell)?'설치':'미설치'
  const link='list.html#area='+encodeURIComponent(JSON.stringify({v:1,ids:[s.code],cameras:k.length}))
  requestAnimationFrame(()=>start226(s,a.id,v))
- return '<h3>개소 정보</h3><a class="link226" href="'+link+'" target="_blank" rel="noopener"><small>'+esc(s.code)+'</small><br>'+esc(s.name)+'　›</a><div class="sum226"><div>고정카메라<b>'+fixed+'대</b></div><div>회전카메라<b>'+ptz+'대</b></div><div>비상벨<b>'+bell+'</b></div></div><div class="pair226"><div><div class="tools226"><button disabled id="pic226">현장사진</button><button class="pri" id="street226">로드뷰</button><a id="facility-map241" href="map.html#site='+encodeURIComponent(s.code)+'" target="_blank" rel="noopener" title="해당 개소를 지도에서 새 탭으로 열기">지도에서 보기 ↗</a><button hidden id="facility-rv-expand">사진 크게 보기 ↗</button></div><dialog id="view226"><button onclick="this.parentNode.close()">닫기 ×</button><div id="rv226"><div id="facility-roadview"></div><span id="facility-rv-status">로드뷰 조회 중…</span></div><template id="photoSlot226"></template></dialog></div><div>'+poleSVG({fixed,ptz,fish,other:k.length-fixed-ptz-fish,bell})+'</div></div><p>'+esc(s.addr)+' · 최초 설치 '+esc(s.first||'미확인')+'</p>'
+ return '<h3>개소 정보</h3><a class="link226" href="'+link+'" target="_blank" rel="noopener"><small>'+esc(s.code)+'</small><br>'+esc(s.name)+'　›</a><div class="sum226"><div>고정카메라<b>'+fixed+'대</b></div><div>회전카메라<b>'+ptz+'대</b></div><div>비상벨<b>'+bell+'</b></div></div><div class="pair226"><div><div class="tools226"><button disabled id="pic226">현장사진</button><button class="pri" id="street226">로드뷰</button><button type="button" id="facility-map241">지도·로드뷰 보기</button><button hidden id="facility-rv-expand">사진 크게 보기 ↗</button></div><dialog id="view226"><button onclick="this.parentNode.close()">닫기 ×</button><div id="rv226"><div id="facility-roadview"></div><span id="facility-rv-status">로드뷰 조회 중…</span></div><template id="photoSlot226"></template></dialog></div><div>'+poleSVG({fixed,ptz,fish,other:k.length-fixed-ptz-fish,bell})+'</div></div><p>'+esc(s.addr)+' · 최초 설치 '+esc(s.first||'미확인')+'</p>'
 }
 
 function simple226(a,arg){
