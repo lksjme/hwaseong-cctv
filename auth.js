@@ -368,7 +368,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
 @media(max-width:760px){#access49{padding:10px}#access49 .frame49{display:block;max-width:430px}#access49 .art49{height:222px;padding:22px}#access49 .cam{width:47%;top:15%}#access49 h2{font-size:22px}#access49 .street49{width:65%;bottom:-18%}#access49 .form49{padding:22px 5px}}
 @media(prefers-reduced-motion:reduce){#access49 .pulse49{animation:none}}
 </style>
-<div class="frame49"><div class="art49"><div class="badge49">CCTV　 /　 INTEGRATED SYSTEM</div><h2>방범CCTV<br>통합관리 시스템</h2>
+<div class="frame49"><div class="art49"><div class="badge49"><span style="font:700 25px Arial;letter-spacing:-1px;color:white">Field<span style="color:#79f4df">One</span></span>　화성시</div><h2>방범CCTV<br>통합관리 시스템</h2>
 <svg class="street49" viewBox="0 0 520 232" aria-hidden="true"><defs><pattern id="grid49" width="74" height="35" patternUnits="userSpaceOnUse" patternTransform="skewX(-36)"><rect width="74" height="35" fill="none" stroke="#9acfff" opacity=".28"/></pattern></defs>
 <path d="M0 88L280 42L520 74V232H0Z" fill="url(#grid49)"/><path d="M-20 179L127 143L208 159L308 111L404 120L535 57" fill="none" stroke="#55e4d6" stroke-width="3"/><g fill="#8ff9ef"><circle cx="127" cy="143" r="6"/><circle cx="308" cy="111" r="6"/><circle cx="404" cy="120" r="6"/></g><circle class="pulse49" cx="127" cy="143" r="18" fill="none" stroke="#68ffe3" stroke-width="2"/><path d="M127 137Q98 112 98 96A29 29 0 0 1 156 96Q156 112 127 137" fill="#4fe5d2"/><circle cx="127" cy="96" r="11" fill="#10365e"/></svg><svg class="cam" viewBox="0 0 330 290">
 <defs><linearGradient id="metal" x2=".3" y2="1"><stop stop-color="white"/><stop offset=".6" stop-color="#d8eaff"/><stop offset="1" stop-color="#739bc7"/></linearGradient><radialGradient id="lens"><stop stop-color="#84faf6"/><stop offset=".25" stop-color="#196dbc"/><stop offset=".62" stop-color="#08192e"/><stop offset="1" stop-color="#366c9f"/></radialGradient></defs>
@@ -378,7 +378,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
 <g transform="rotate(-22 145 125)"><rect x="69" y="81" width="206" height="88" rx="22" fill="url(#metal)"/><rect x="62" y="84" width="82" height="83" rx="21" fill="#112846" stroke="#91b1d6" stroke-width="4"/><circle cx="102" cy="126" r="31" fill="#05172e"/><circle cx="102" cy="126" r="23" fill="url(#lens)"/><circle cx="94" cy="116" r="5" fill="#fff" opacity=".7"/><circle cx="130" cy="151" r="3" fill="#56ffdf"/><path d="M48 100Q51 69 79 69H252Q281 69 282 95H144Q135 84 115 84H77Q60 84 48 100" fill="white"/><path d="M177 141H246" stroke="#7392b5" stroke-width="3" stroke-dasharray="4 4"/></g>
 <g fill="#6ef9da"><circle cx="40" cy="90" r="5"/><circle cx="198" cy="225" r="4"/></g></svg></div>
 <div class="form49"><svg width="58" height="58" viewBox="0 0 58 58"><rect width="58" height="58" rx="18" fill="#eaf3ff"/><path d="M29 10L45 16V28Q44 40 29 48Q14 40 13 28V16Z" fill="#2268dc"/><path d="M22 28L27 33L37 23" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
-<h3 id="sign49">업무 계정 로그인</h3><p id="login-status" aria-live="polite">승인된 Google 계정으로 로그인하세요.</p><div id="google-login"></div><p id="auth-error" role="alert"></p><small>첫 로그인 시 관리자에게 승인을 요청합니다.</small></div></div>`;
+<h3 id="sign49">FieldOne 로그인</h3><p id="login-status" aria-live="polite">승인된 Google 계정으로 로그인하세요.</p><div id="google-login"></div><p id="auth-error" role="alert"></p><small>첫 로그인 시 관리자에게 승인을 요청합니다.</small></div></div>`;
  function lock(){
  if(cover.open)return;
  document.body.append(cover);
