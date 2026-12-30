@@ -4,7 +4,43 @@
 @media(max-width:870px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}aside{padding:14px}header{padding:12px;gap:6px}h1{font-size:17px}h2{font-size:17px}header svg{width:22px}button,select{padding:8px}nav{padding:12px 10px;gap:5px}.day{height:74px;padding:3px;gap:2px}.day strong{min-height:21px;width:21px;font-size:12px}.day .pill{font-size:10px;padding:1px 2px}.day small{font-size:10px}.week b{padding:6px}.legend{width:100%}.legend .pill{font-size:11px}#msg{padding:0 10px 7px}#agenda{max-height:none}#summary{padding:10px;margin:8px 0}.desktop{display:none}#filter{max-width:90px}#refresh{font-size:12px}}
 </style>
 <header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15l3 3 5-5"/></svg><h1>일정 캘린더</h1><div class="space"></div><button id="alerts" class="desktop" hidden>웹 알림 켜기</button><button id="create" class="blue" disabled>＋ 일정 등록</button><button id="close">닫기</button></header>
-<main><section><nav><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><button id="next" aria-label="다음 달">›</button><button id="today">오늘</button><div class="space"></div><select class="filters" id="filter" aria-label="유형"><option>전체</option><option>휴가자</option><option>업무</option><option>내 일정</option></select><select class="filters" id="team" aria-label="팀"><option>모든 팀</option><option>지원관리팀</option><option>관리자</option></select><div class="legend"><span class="pill">휴가·연차</span><span class="pill half">반차</span><span class="pill work">업무</span></div></nav><div id="msg" role="status">일정 불러오는 중…</div>
+<main><section><nav><button id="prev" aria-label="이전 달">‹</button><h2 id="month"></h2><button id="next" aria-label="다음 달">›</button><button id="today">오늘</button><div class="space"></div><select class="filters" id="filter" aria-label="유형"><option>전체</option><option>휴가자</option><option>업무</option><option>내 일정</option><option>당직</option></select><select class="filters" id="team" aria-label="팀"><option>모든 팀</option><option>지원관리팀</option><option>관리자</option></select><div class="legend"><span class="pill">휴가·연차</span><span class="pill half">반차</span><span class="pill work">업무</span></div></nav><style>
+#bar238,.pool238,.rule238,.pair238{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#bar238{padding:8px 14px;background:#f5f2ff;border-block:1px solid #ede6ff;color:#5536a1}
+#bar238 button,#bar238 input{padding:7px 10px}
+#bar238 [hidden]{display:none!important}
+#bar238 span{margin-right:auto}
+.pill.d238{background:#ede6ff;color:#662db4}
+.pill.d238.off238{background:#ffecd7;color:#974100}
+.pill.d238.mine238{color:white;background:#652caf}
+#duty238{width:min(1020px,97vw);max-width:97vw;max-height:94dvh;overflow:auto;padding:16px;color:#153053;background:#fff;border:none;border-radius:18px}
+#duty238 h3{color:#4c36a4;margin:18px 0 8px}
+#duty238 p{color:#506483;margin:8px 0}
+#duty238 label{display:flex;align-items:center;gap:5px;margin:8px 0}
+#duty238 input[type=checkbox]{width:18px;flex:none}
+#duty238 input:not([type=checkbox]){flex:1;width:170px}
+#duty238 select{max-width:185px}
+#duty238 .pair238 select{max-width:150px;padding:8px 4px}
+.rule238{border-bottom:1px solid #e3ebf5;padding:9px 0}
+.rule238 b{min-width:54px}
+.pool238 label{background:#f0f5ff;border-radius:8px;padding:6px}
+#duty238 .bad,#error238{color:#bf303c}
+#foot238{position:sticky;bottom:-16px;background:white;padding:12px 0;border-top:1px solid #dde4ee}
+#paper238{display:none}
+@media(max-width:650px){#bar238{font-size:12px;padding:6px}#bar238 input{max-width:135px}#duty238{padding:10px}.pair238{width:100%}.pair238 select{flex:1}}
+</style>
+<style id="printStyle238" media="not all">
+@page{size:A4 landscape;margin:9mm}body{font-family:'Malgun Gothic',sans-serif;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}h2{text-align:center;background:#ffa922;padding:3mm;margin:0;font-size:18pt}table{width:100%;border-collapse:collapse;table-layout:fixed;height:166mm}td{border:1.4px solid #162431;text-align:center;font-size:14pt;vertical-align:top}tr:first-child{height:10mm;background:#ffefde;font-weight:bold}td small{display:block;text-align:right;padding:1mm 2mm}td strong{display:block;margin:1mm 0;color:#122033;overflow-wrap:anywhere}.sat{background:#dceaff;color:#195cbe}.sun{background:#ffe2e1;color:#c92525}.blank{background:#eee}
+</style>
+<div id="bar238"><input type="month" id="jump238" aria-label="조회 월"><span id="stamp238"></span><button id="print238" hidden>당직표 출력</button><button class="blue" id="edit238" hidden>당직 편성 · 이력</button></div>
+<div id="paper238"></div>
+<dialog id="duty238"><button id="exit238" style="float:right">닫기</button><h2 id="heading238"></h2><div id="history238"></div>
+<label>출력 제목<input maxlength="45" id="title238"></label><div id="rules238"></div>
+<div id="preview238"></div>
+<label>변경 사유<input id="reason238" maxlength="120" placeholder="재확정할 때 필수"></label>
+<label><input type="checkbox" id="share238">전체 업무방과 공지사항에 확정 안내 게시</label>
+<div id="foot238"><div id="error238" role="alert"></div><button id="generate238">자동 편성 · 미리보기</button> <button class="blue" disabled id="publish238">확정 저장</button></div></dialog>
+<div id="msg" role="status">일정 불러오는 중…</div>
 <div class="week"><b>일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b>토</b></div><div id="grid"></div></section>
 <aside><h2 id="selected">선택한 날짜</h2><div id="summary"></div><div id="agenda"></div><button id="add" class="blue" disabled>이 날짜에 등록</button> <button id="refresh">새로고침</button><div class="note"><b>전체 업무방 공유</b><p>일정 등록·변경·취소 내역은 장애관리 권한자 전체에게 공유됩니다.</p><b>오전 9시 알림 · 한국 시간</b><p>시작 전날과 시작 당일에 한 번씩 알려드립니다. 이미 지난 알림은 건너뜁니다.</p></div></aside></main>
 <dialog id="form"><form><h2 id="heading">일정 등록</h2><label>대상자<select id="person"></select></label><label>종류<select id="kind"><option>연차</option><option>오전 반차</option><option>오후 반차</option><option>휴가</option><option>업무</option></select></label><label>시작일<input id="from" type="date" required></label><label>종료일<input id="to" type="date" required></label><div id="work" hidden><label>업무 제목<input id="title" maxlength="100" placeholder="예시 · 월간 현장 점검"></label><label>시작 시간 (선택)<input id="time" type="time"></label></div><small>대상자, 일정 종류와 기간, 업무 제목은 전체 업무방에 공개됩니다. 휴가 사유는 입력하지 않습니다.</small><div id="err"></div><div class="row"><button type="button" id="dismiss">돌아가기</button><div class="space"></div><button type="submit" class="blue" id="save">저장 및 공유</button></div></form></dialog>
@@ -20,6 +56,7 @@ function api(request){
 }
 function show(text,bad=false){$('msg').textContent=text;$('msg').className=bad?'bad':''}
 function draw(){
+ $('jump238').value=month;refresh238()
  const select233=$('team'),chosen233=select233.value
  const names233=new Set([...(data?.people||[]),...(data?.items||[])].map(x=>x.team).filter(Boolean))
  select233.replaceChildren(new Option('모든 팀',''),...Array.from(names233,t=>new Option(t,t)))
@@ -28,11 +65,11 @@ function draw(){
  const [y,m]=month.split('-').map(Number)
  $('month').textContent=y+'년 '+m+'월'
  const offset=new Date(Date.UTC(y,m-1,1)).getUTCDay(),days=new Date(Date.UTC(y,m,0)).getUTCDate()
- const rows=(data?.month===month?data.items:[]).filter(x=>($('team').selectedIndex===0||x.team===$('team').value)&&[true,x.kind!=='업무',x.kind==='업무',x.mine][$('filter').selectedIndex]).sort((a,b)=>a.time.localeCompare(b.time)||a.person.localeCompare(b.person,'ko'))
+ const rows=(data?.month===month?data.items:[]).filter(x=>($('team').selectedIndex===0||x.team===$('team').value)&&[true,!['당직','업무'].includes(x.kind),x.kind==='업무',x.mine,x.kind==='당직'][$('filter').selectedIndex]).sort((a,b)=>Number(b.kind==='당직')-Number(a.kind==='당직')||a.time.localeCompare(b.time)||a.person.localeCompare(b.person,'ko'))
  $('grid').replaceChildren()
  const at=d=>rows.filter(x=>x.start<=d&&x.end>=d)
- const cls=x=>'pill'+(x.kind==='업무'?' work':x.kind.includes('반차')?' half':'')
- const label=x=>x.kind==='업무'?x.title:x.person+(short()?'':' · '+x.kind)
+ const cls=x=>'pill'+(x.kind==='당직'?' d238'+(x.off?' off238':'')+(x.mine?' mine238':''):x.kind==='업무'?' work':x.kind.includes('반차')?' half':'')
+ const label=x=>x.kind==='당직'?(short()?'':'당직 · ')+x.person:x.kind==='업무'?x.title:x.person+(short()?'':' · '+x.kind)
  for(let i=0;i<Math.ceil((offset+days)/7)*7;i++){
  const n=i-offset+1,d=month+'-'+pad(n),b=make('button','','day'+(d===chosen?' on':'')+(d===kst()?' now':''))
  if(n<1||n>days)b.disabled=true
@@ -47,8 +84,8 @@ function draw(){
  $('grid').append(b)
  }
  $('selected').textContent=m+'월 '+Number(chosen.slice(-2))+'일 · '+'일월화수목금토'[new Date(chosen).getUTCDay()]+'요일'
- const events=at(chosen),leave=events.filter(x=>x.kind!=='업무')
- $('summary').textContent='휴가자 '+new Set(leave.map(x=>x.personKey)).size+'명　·　업무 '+(events.length-leave.length)+'건'
+ const events=at(chosen),leave=events.filter(x=>!['업무','당직'].includes(x.kind))
+ $('summary').textContent='휴가자 '+new Set(leave.map(x=>x.personKey)).size+'명　·　업무 '+events.filter(x=>x.kind==='업무').length+'건 · 당직 '+events.filter(x=>x.kind==='당직').length+'명'
  $('agenda').replaceChildren()
  if(!events.length)$('agenda').append(make('div','등록된 일정이 없습니다.','empty'))
  for(const x of events){
@@ -67,7 +104,7 @@ async function load(note=''){
  draw()
  try{
  let busy217=true
- if(!mobile&&!note)parent.preview216?.('cal'+month).then(p=>{
+ if(!mobile&&!note&&!data)parent.preview216?.('cal'+month).then(p=>{
  if(v!==gen||!busy217||p?.month!==month)return
  data=p;draw();show('저장된 일정 · 최신 상태 확인 중')
  }).catch(()=>{})
@@ -78,7 +115,7 @@ async function load(note=''){
  show([note,absent].filter(Boolean).join(' · ')||'한국 시간 기준 · 날짜를 선택해 상세 일정을 확인하세요.',!!absent)
  }catch(e){if(v===gen){data=null;draw();show(e.message,true)}}
 }
-function navigate(d){if(busy)return;chosen=d;month=d.slice(0,7);load()}
+function navigate(d){if(busy){$('jump238').value=month;return}chosen=d;month=d.slice(0,7);load()}
 for(const [k,n] of [['prev',-1],['next',1]])$(k).onclick=()=>navigate(new Date(Date.UTC(+month.slice(0,4),+month.slice(-2)-1+n,1)).toISOString().slice(0,10))
 $('today').onclick=()=>navigate(kst());$('filter').onchange=$('team').onchange=draw
 $('refresh').onclick=()=>load();$('no').onclick=()=>$('confirm').close()
@@ -116,6 +153,202 @@ async function write(q){
  finally{busy=$('save').disabled=$('dismiss').disabled=false}
 }
 $('close').onclick=()=>{if(mobile)port?.postMessage(JSON.stringify({request:{op:'close'}}));else parent.location.href='index.html'}
+function days238(m){
+ if(!/^20\d\d-(0[1-9]|1[012])$/.test(m))throw Error('대상 월을 확인하세요.')
+ return Array.from({length:new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate()},(_,i)=>m+'-'+String(i+1).padStart(2,'0'))
+}
+function prev238(m){return new Date(Date.parse(m+'-01')-86400000).toISOString().slice(0,7)}
+function plan238(m,c,people,old,sub){
+ const dates=days238(m),map=new Map(people.map(p=>[p.key,p])),pool=c.pool
+ if(!Array.isArray(pool)||!pool.length||pool.length>200||new Set(pool).size!==pool.length||pool.some(k=>!map.has(k)))throw Error('당직 대상자를 확인하세요. 퇴사자는 명단에서 빼 주세요.')
+ if(!dates.includes(c.from)||(!old&&c.from!==dates[0]))throw Error('첫 편성은 1일부터 시작하세요.')
+ if(!Array.isArray(c.holidays)||c.holidays.some(d=>!dates.includes(d)))throw Error('공휴일 날짜를 확인하세요.')
+ function check(g){
+  if(!Array.isArray(g)||g.length<1||g.length>2||new Set(g).size!==g.length||g.some(k=>!pool.includes(k)))throw Error('근무조마다 명단에서 한 명 또는 서로 다른 두 명을 선택하세요.')
+ }
+ if(!Array.isArray(c.week)||c.week.length!==5)throw Error('평일을 확인하세요.')
+ c.week.forEach((w,i)=>{
+ if(!Number.isInteger(w.span)||w.span<0||w.span>52||!/^20\d\d-\d\d-\d\d$/.test(w.anchor)||!Number.isFinite(Date.parse(w.anchor))||new Date(w.anchor).toISOString().slice(0,10)!==w.anchor)throw Error('교대 주기와 기준일을 확인하세요.')
+ try{check(w.a);if(w.span)check(w.b)}catch(e){throw Error('월화수목금'[i]+'요일 '+e.message)}
+ })
+ if(!Array.isArray(c.holiday)||!c.holiday.length||c.holiday.length>200||!Number.isInteger(c.first)||!c.holiday[c.first])throw Error('휴일 근무 순번을 지정하세요.')
+ c.holiday.forEach(check)
+ let cursor=c.first
+ const rows=dates.map(date=>{
+ if(date<c.from)return old.rows.find(x=>x.date===date)
+ const day=new Date(date).getUTCDay(),off=day===0||day===6||c.holidays.includes(date)
+ let g
+ if(off){g=c.holiday[cursor];cursor=(cursor+1)%c.holiday.length}
+ else{
+ const w=c.week[day-1],week=t=>Math.floor((Date.parse(t)/86400000+3)/7)
+ g=w.span&&Math.floor((week(date)-week(w.anchor))/w.span)%2!==0?w.b:w.a
+ }
+ const actual=sub[date]||g;check(actual)
+ return {date,off,base:g,staff:actual.map(key=>{const {name,team}=map.get(key);return {key,name,team}})}
+ })
+ return {rows,cursor}
+}
+
+const el238=(tag,text,cl)=>make(tag,text||'',cl),btn238=(t,fn)=>{const b=make('button',t);b.onclick=fn;return b}
+let draft238,info238,print238
+function refresh238(){
+ const valid=data?.month===month
+ $('edit238').hidden=!valid||!data.admin238
+ $('print238').hidden=mobile||!valid||!data.rev238
+ $('stamp238').textContent=valid?(data.rev238?'당직표 · '+data.rev238+'차 확정':'당직 미확정'):''
+}
+$('jump238').onchange=e=>{if(/^20\d\d-\d\d$/.test(e.target.value))navigate(e.target.value+'-01')}
+$('print238').onclick=()=>printDuty238({title:data.title238,rows:days238(month).map(date=>{const staff=data.items.filter(x=>x.kind==='당직'&&x.start===date);return {date,off:staff[0]?.off,staff:staff.map(x=>({name:x.person}))}})})
+function printDuty238(s){
+ const a=$('paper238');a.replaceChildren(make('h2',s.title+'　'+month.replace('-','년 ')+'월'))
+ const t=document.createElement('table'),head=t.insertRow()
+ for(const w of '일월화수목금토')head.insertCell().textContent=w
+ const skip=new Date(month+'-01').getUTCDay(),len=Math.ceil((skip+s.rows.length)/7)
+ for(let i=0;i<len;i++){
+ const r=t.insertRow()
+ for(let j=0;j<7;j++){
+ const x=s.rows[7*i+j-skip],cell=r.insertCell()
+ if(!x){cell.className='blank';continue}
+ cell.className=j===6?'sat':x.off?'sun':''
+ cell.append(make('small',Number(x.date.slice(-2))),make('strong',x.staff.map(v=>v.name).join(', ')))
+ }
+ }
+ a.append(t)
+ const win=window.open('','_blank')
+ if(!win){alert('출력 창을 허용해 주세요.');return}
+ const doc=win.document;doc.title='당직표 '+month
+ const style=doc.createElement('style');style.textContent=$('printStyle238').textContent
+ doc.head.append(style);doc.body.append(a.cloneNode(true));win.focus();win.print()
+}
+function fail238(e){$('error238').textContent=e.message||String(e)}
+function opts238(values,value,fn){
+ const s=make('select','');values.forEach(([v,t])=>s.add(new Option(t,v)))
+ s.value=String(value);s.onchange=()=>fn(s.value);return s
+}
+function name238(k){const p=info238.people.find(x=>x.key===k)||info238.old?.rows.flatMap(r=>r.staff).find(p=>p.key===k);return p?p.name+' · '+p.team:'이전 인원'}
+function pair238(g,pref='',single=false){
+ const box=make('div','','pair238'),pool=[...draft238.pool].sort((a,b)=>Number(info238.people.find(x=>x.key===b)?.team===pref)-Number(info238.people.find(x=>x.key===a)?.team===pref))
+ for(let i=0;i<2;i++)box.append(opts238([['',i?'동반 없음':'선택'],...pool.map(k=>[k,name238(k)])],g[i]||'',v=>{if(v)g[i]=v;else g.splice(i,1);g.splice(0,g.length,...g.filter(Boolean));if(!single){invalidate238();render238()}}))
+ return box
+}
+function invalidate238(){$('preview238').replaceChildren();$('publish238').disabled=true;$('error238').textContent='';print238=null}
+function render238(){
+ const c=draft238,box=$('rules238');box.replaceChildren()
+ const roster=make('div','','pool238')
+ for(const p of info238.people){
+ const label=make('label',''),ck=document.createElement('input');ck.type='checkbox';ck.checked=c.pool.includes(p.key)
+ ck.onchange=()=>{if(ck.checked)c.pool.push(p.key);else{c.pool=c.pool.filter(k=>k!==p.key);prune238(c);for(const [d,g] of Object.entries(info238.sub))if(g.includes(p.key))delete info238.sub[d]}invalidate238();render238()}
+ label.append(ck,document.createTextNode(name238(p.key)));roster.append(label)
+ }
+ box.append(make('h3','1　당직 대상자'),make('p','회원관리에서 승인하고 업무팀을 배정한 직원입니다. 체크를 풀어도 이전 확정본은 보존됩니다.'),roster)
+ const date=make('input','');date.type='date';date.min=month+'-01';date.max=days238(month).at(-1);date.value=c.from;date.disabled=!info238.old
+ date.onchange=()=>{c.from=date.value
+ if(info238.old&&c.from&&c.holiday.length){
+ const used=info238.old.rows.filter(x=>x.date>=info238.old.rules.from&&x.date<c.from&&x.off).length
+ c.first=(info238.old.rules.first+used)%c.holiday.length
+ }
+ invalidate238();render238()}
+ box.append(make('h3','2　평일 근무조'),make('p','적용 시작일 전은 확정본을 유지합니다. 교대 기준일이 속한 월요일부터 A조가 시작됩니다. 공휴일에도 주차는 진행됩니다.'),document.createTextNode('적용 시작일　'),date)
+ c.week.forEach((w,i)=>{
+ const row=make('div','','rule238')
+ row.append(make('b','월화수목금'[i]+'요일'),opts238(Array.from({length:53},(_,j)=>[j,j===0?'매주 고정':j===1?'격주 교대':j+'주씩 교대']),w.span,v=>{w.span=+v;invalidate238();render238()}),make('span','A조'),pair238(w.a))
+ if(w.span){const anchor=make('input','');anchor.type='date';anchor.value=w.anchor;anchor.onchange=()=>{w.anchor=anchor.value;invalidate238()}
+ row.append(make('span','B조'),pair238(w.b),make('span','기준일'),anchor)}
+ box.append(row)
+ })
+ box.append(make('h3','3　휴일 순번'),make('p','토·일과 지정 공휴일에 한 조씩 순환합니다. 순번을 변경하면 시작 조를 다시 확인하세요.'))
+ c.holiday.forEach((g,i)=>{const r=make('div','','rule238');r.append(make('b',(i+1)+'조'),pair238(g),btn238('↑',()=>{if(i){c.holiday.splice(i-1,0,c.holiday.splice(i,1)[0]);invalidate238();render238()}}),btn238('삭제',()=>{c.holiday.splice(i,1);c.first=0;invalidate238();render238()}));box.append(r)})
+ box.append(btn238('＋ 휴일 근무조',()=>{c.holiday.push([]);invalidate238();render238()}),make('p','적용 시작일 이후 첫 휴일 순번'),opts238(c.holiday.map((g,i)=>[i,(i+1)+'조　'+g.map(name238).join(' / ')]),c.first,v=>{c.first=+v;invalidate238()}))
+ box.append(make('h3','4　공휴일 확인'),make('p',info238.holidays===null?'자동 조회 불가 · 평일 공휴일과 대체공휴일을 직접 선택하세요.':'공휴일 조회 결과를 확인하고 필요하면 날짜를 추가하거나 해제하세요.'))
+ if(info238.holidays!==null)box.append(btn238('조회한 공휴일로 재설정',()=>{c.holidays=info238.holidays.slice();invalidate238();render238()}))
+ const days=make('div','','pool238')
+ for(const day of days238(month)){
+ const dow=new Date(day).getUTCDay()
+ if(!dow||dow===6)continue
+ const b=btn238(+day.slice(8)+'일 '+'일월화수목금토'[dow],()=>{c.holidays=c.holidays.includes(day)?c.holidays.filter(x=>x!==day):c.holidays.concat(day);invalidate238();render238()})
+ b.disabled=day<c.from;if(c.holidays.includes(day))b.className='blue';days.append(b)
+ }
+ box.append(days)
+}
+function prune238(c){
+ const keep=k=>c.pool.includes(k)
+ for(const w of c.week){w.a=w.a.filter(keep);w.b=w.b.filter(keep)}
+ c.holiday=c.holiday.map(g=>g.filter(keep));if(!c.holiday[c.first])c.first=0
+}
+$('edit238').onclick=async()=>{
+ if(busy||data?.month!==month)return
+ busy=true;show('당직 설정 확인 중…')
+ try{
+ const r=info238=await api({op:'settings238',month})
+ if(r.old?.rev!==data.rev238&&!(data.rev238===0&&!r.old))throw Error('당직표가 변경됐습니다. 새로고침 후 다시 여세요.');if(!r.people)throw Error('서버 업데이트가 필요합니다.')
+ const o=r.old,prev=r.previous,c=draft238=JSON.parse(JSON.stringify(o?.rules||prev?.rules||{pool:r.people.filter(p=>!['관리자','지원관리팀'].includes(p.team)).map(p=>p.key),week:Array.from({length:5},()=>({span:0,anchor:month+'-01',a:[],b:[]})),holiday:[],first:0}))
+ if(!o){c.from=month+'-01';c.first=prev?.cursor||0;c.holidays=r.holidays||[]}
+ if(!prev&&!o)c.holiday=c.pool.map(k=>[k])
+ c.pool=c.pool.filter(k=>r.people.some(p=>p.key===k));prune238(c)
+ r.sub={}
+ for(const row of o?.rows||[])if(row.staff.every(p=>c.pool.includes(p.key))&&row.staff.map(p=>p.key).join()!=row.base.join())r.sub[row.date]=row.staff.map(p=>p.key)
+ $('title238').value=o?.title||'CCTV 유지보수팀 당직표';$('reason238').value='';$('share238').checked=false
+ $('heading238').textContent=month+' 당직 편성'
+ $('history238').replaceChildren()
+ if(o){
+ const h=opts238(Array.from({length:o.rev},(_,i)=>[o.rev-i,(o.rev-i)+'차 확정본']),o.rev,()=>{})
+ const pane=make('div','')
+ $('history238').append(h,btn238('이력 조회',async()=>{try{
+ const s=await api({op:'history238',month,rev:+h.value})
+ pane.replaceChildren(make('p',new Date(s.at).toLocaleString('ko-KR')+'　'+(s.reason||'최초 확정')))
+ if(!mobile)pane.append(btn238('이 확정본 출력',()=>printDuty238(s)))
+ for(const x of s.rows)pane.append(make('p',x.date+'　'+x.staff.map(p=>p.name+' ('+p.team+')').join(', ')))
+ }catch(e){fail238(e)}}),pane)
+ }
+ invalidate238();render238();$('duty238').showModal();$('duty238').scrollTop=0;show('당직 설정을 불러왔습니다.')
+ }catch(e){show(e.message,true)}finally{busy=false}
+}
+function preview238(){
+ invalidate238()
+ try{
+ const r=info238,c=draft238,plan=plan238(month,c,r.people,r.old,r.sub),box=$('preview238')
+ print238=plan
+ box.append(make('h3','날짜별 검토 · 휴가가 겹쳐도 자동 교체하지 않습니다.'))
+ const counts=new Map()
+ for(const row of plan.rows){
+ const date=row.date,line=make('div','','rule238')
+ const old=r.old?.rows.find(x=>x.date===date)
+ const day=new Date(date).getUTCDay()
+ line.append(make('b',date.slice(5)+' '+ '일월화수목금토'[day]+(row.off?' 휴일':''),row.off?'bad':''))
+ for(const p of row.staff)counts.set(p.name+' · '+p.team,(counts.get(p.name+' · '+p.team)||0)+1)
+ line.append(make('span',row.staff.map(p=>p.name).join(' · ')))
+ if(old&&old.staff.map(p=>p.key).join()!==row.staff.map(p=>p.key).join())line.append(make('small','기존 '+old.staff.map(p=>p.name).join(', ')))
+ for(const p of row.staff)if(data.items.some(x=>!['업무','당직'].includes(x.kind)&&x.start<=date&&x.end>=date&&x.personKey===p.key))line.append(make('strong',p.name+' 휴가','bad'))
+ if(date>=c.from){
+ const group=(r.sub[date]||row.base).slice()
+ const pair=pair238(group,row.staff[0].team,true)
+ pair.onchange=()=>{
+ if(!group.length||new Set(group).size!==group.length){preview238();fail238(Error('서로 다른 한 명 또는 두 명을 선택하세요. 이전 배정을 유지합니다.'));return}
+ r.sub[date]=group;preview238()
+ }
+ line.append(pair)
+ if(r.sub[date])line.append(btn238('원순번 복원',()=>{delete r.sub[date];preview238()}))
+ }
+ box.append(line)
+ }
+ box.prepend(make('p',[...counts].map(([n,k])=>n+' '+k+'회').join('　')))
+ $('publish238').disabled=false
+ }catch(e){fail238(e)}
+}
+$('generate238').onclick=()=>{preview238();$('preview238').scrollIntoView()}
+$('publish238').onclick=async()=>{
+ if(!print238||busy)return
+ const q={op:'publish238',month,rev:info238.old?.rev||0,prev:info238.previous?.rev||0,rules:draft238,sub:info238.sub,title:$('title238').value,reason:$('reason238').value,share:$('share238').checked}
+ if(!confirm(month+' 당직표를 확정합니다.'+(q.share?' 전체방 및 공지사항에도 게시합니다.':'')))return
+ busy=true;$('publish238').disabled=true;$('error238').textContent='저장 중…'
+ try{const res=await api(q);if(!res.ok)throw Error('확정 결과를 확인하세요.')
+ $('duty238').close();await load('확정 완료'+(q.share?' · 공유한 곳 '+(res.shared.join(', ')||'없음'):''))
+ }catch(e){fail238(e)}finally{busy=false;$('publish238').disabled=false}
+}
+$('exit238').onclick=()=>{if(!busy)$('duty238').close()}
+$('duty238').oncancel=e=>{if(busy)e.preventDefault()}
+
+
 if(mobile)window.addEventListener('message',e=>{if(port||!e.ports.length)return;port=e.ports[0];port.onmessage=e=>{const {args:[id,r]}=JSON.parse(e.data),p=pending.get(id);if(p){pending.delete(id);r.error?p.no(Error(r.error)):p.ok(r)}};load()})
 else{
  const d=parent.calendarDate203
@@ -123,5 +356,5 @@ else{
  load()
  if(window.Notification&&Notification.permission==='default'){$('alerts').hidden=false;$('alerts').onclick=async()=>{const p=await Notification.requestPermission();$('alerts').hidden=p==='granted';show(p==='granted'?'브라우저 알림이 켜졌습니다.':'브라우저에서 알림을 허용해 주세요.')}}
 }
-setInterval(()=>{if(data&&!document.hidden&&!busy&&!$('form').open&&!$('confirm').open)load()},90000)
+setInterval(()=>{if(data&&!$('duty238').open&&!document.hidden&&!busy&&!$('form').open&&!$('confirm').open)load()},90000)
 </script></html>
