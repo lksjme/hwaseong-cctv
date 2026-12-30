@@ -104,7 +104,7 @@ nav{gap:13px}nav button{padding:13px 9px}nav .notice4,nav .notice5{border-radius
 .sum226,.pair226,.tools226{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
 .sum226 div{background:#eff5ff;border-radius:9px;text-align:center;font-size:12px;padding:7px 0}.sum226 b{display:block;color:#184fa7;font-size:16px}
 .pair226{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center}.pair226 svg{width:100%;height:auto;max-height:210px}
-.tools226{display:flex;flex-wrap:wrap}#grid .tools226 button{font-size:11px;padding:5px 6px;min-height:28px}
+.tools226{display:flex;flex-wrap:wrap}#facility-map241{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:4px 7px;border-radius:7px;background:#edf4ff;color:#145bc7;text-decoration:none}#facility-map241:hover{background:#dceaff}#grid .tools226 [hidden]{display:none!important}#grid .tools226 button{font-size:11px;padding:5px 6px;min-height:28px}
 #view226{padding:0;border:0;border-radius:10px}#view226:not([open]){display:block;position:relative;width:100%;margin:0}#view226:not([open])>button{display:none}
 #view226[open]{width:90vw;padding:10px}#view226::backdrop{background:#102341a8}
 #grid #view226 #photo226[hidden],#grid #view226 #rv226[hidden],#grid #facility-rv-status[hidden]{display:none!important}#rv226,#photo226{position:relative;width:100%;height:174px;object-fit:contain;background:#eef3fa}#view226[open] :is(#rv226,#photo226){height:75vh}
@@ -400,7 +400,7 @@ async function start226(s,id,v){
  if(!live())return
  const img=new Image();img.id='photo226';img.alt='현장사진';img.hidden=true;const rv=$('rv226'),pic=$('pic226'),street=$('street226')
  function swap(show){
- img.hidden=!show;rv.hidden=show;pic.classList.toggle('pri',show);street.classList.toggle('pri',!show)
+ $('facility-map241').hidden=show;$('facility-rv-expand').hidden=!show;img.hidden=!show;rv.hidden=show;pic.classList.toggle('pri',show);street.classList.toggle('pri',!show)
  if(!show)facilityRoadview?.relayout()
  }
  street.onclick=()=>swap(false)
@@ -414,7 +414,7 @@ async function start226(s,id,v){
  }
  }
  $('facility-rv-expand').onclick=()=>{
- const box=$('view226')
+ if(img.hidden)return;const box=$('view226')
  if(box.open)box.close();else box.showModal()
  requestAnimationFrame(()=>facilityRoadview?.relayout())
  }
@@ -432,7 +432,7 @@ function site225(a,arg){
  const bell=s.bell&&!/^(-|없음|미설치|N|X|0|미확인)$/i.test(s.bell)?'설치':'미설치'
  const link='list.html#area='+encodeURIComponent(JSON.stringify({v:1,ids:[s.code],cameras:k.length}))
  requestAnimationFrame(()=>start226(s,a.id,v))
- return '<h3>개소 정보</h3><a class="link226" href="'+link+'" target="_blank" rel="noopener"><small>'+esc(s.code)+'</small><br>'+esc(s.name)+'　›</a><div class="sum226"><div>고정카메라<b>'+fixed+'대</b></div><div>회전카메라<b>'+ptz+'대</b></div><div>비상벨<b>'+bell+'</b></div></div><div class="pair226"><div><div class="tools226"><button disabled id="pic226">현장사진</button><button class="pri" id="street226">로드뷰</button><button id="facility-rv-expand">크게 보기 ↗</button></div><dialog id="view226"><button onclick="this.parentNode.close()">닫기 ×</button><div id="rv226"><div id="facility-roadview"></div><span id="facility-rv-status">로드뷰 조회 중…</span></div><template id="photoSlot226"></template></dialog></div><div>'+poleSVG({fixed,ptz,fish,other:k.length-fixed-ptz-fish,bell})+'</div></div><p>'+esc(s.addr)+' · 최초 설치 '+esc(s.first||'미확인')+'</p>'
+ return '<h3>개소 정보</h3><a class="link226" href="'+link+'" target="_blank" rel="noopener"><small>'+esc(s.code)+'</small><br>'+esc(s.name)+'　›</a><div class="sum226"><div>고정카메라<b>'+fixed+'대</b></div><div>회전카메라<b>'+ptz+'대</b></div><div>비상벨<b>'+bell+'</b></div></div><div class="pair226"><div><div class="tools226"><button disabled id="pic226">현장사진</button><button class="pri" id="street226">로드뷰</button><a id="facility-map241" href="map.html#site='+encodeURIComponent(s.code)+'" target="_blank" rel="noopener" title="해당 개소를 지도에서 새 탭으로 열기">지도에서 보기 ↗</a><button hidden id="facility-rv-expand">사진 크게 보기 ↗</button></div><dialog id="view226"><button onclick="this.parentNode.close()">닫기 ×</button><div id="rv226"><div id="facility-roadview"></div><span id="facility-rv-status">로드뷰 조회 중…</span></div><template id="photoSlot226"></template></dialog></div><div>'+poleSVG({fixed,ptz,fish,other:k.length-fixed-ptz-fish,bell})+'</div></div><p>'+esc(s.addr)+' · 최초 설치 '+esc(s.first||'미확인')+'</p>'
 }
 
 function simple226(a,arg){
