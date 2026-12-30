@@ -5,18 +5,44 @@
     const map = new kakao.maps.Map(document.getElementById('map'), { center: new kakao.maps.LatLng(lightOptions.lat??37.1995, lightOptions.lng??126.8312), level: lightOptions.level||4 });
     const clusterer=new kakao.maps.MarkerClusterer({map,averageCenter:true,minLevel:lightOptions.cluster||6,gridSize:65,minClusterSize:2,texts:n=>'<span class="cluster-count">'+n.toLocaleString()+'</span><span class="cluster-caption">CCTV</span>',styles:[{width:'54px',height:'54px',background:'linear-gradient(145deg,#2487eb,#155bc5)',color:'#fff',border:'3px solid #ffffff',borderRadius:'18px',textAlign:'center',lineHeight:'normal',fontSize:'12px',fontWeight:'700',boxShadow:'0 0 0 5px #2276d52b,0 4px 12px #12366055'}]});
     let visibleAssetMarkers=[],last214=null;
-    const norm199=x=>String(x||'').replace(/\s/g,'').toLowerCase()
+    const norm199=x=>String(x||'').normalize('NFKC').replace(/[‐‑‒–—−]/g,'-').replace(/[\s\u200b\ufeff]/g,'').toLowerCase()
     let active199=new Map(),faultSites199=new Set()
+    let clusters240=[]
+    const red240=new WeakSet()
+    function paintGroups240(groups){
+      if(!Array.isArray(groups))return
+      clusters240=groups
+      for(const g of groups){
+        const node=g.getClusterMarker?.()?.getContent?.()
+        if(!node?.querySelector)continue
+        const label=node.querySelector('.cluster-caption')
+        if(!label)continue
+        const count=g.getMarkers().filter(m=>red240.has(m)).length
+        label.textContent=count?'장애 '+count:'CCTV'
+        node.style.background=count?'#cf213b':'linear-gradient(145deg,#2487eb,#155bc5)'
+      }
+    }
+    kakao.maps.event.addListener(clusterer,'clustered',paintGroups240)
     function update199(){
       const codes=new Set((window.faults199||[]).map(norm199).filter(Boolean))
-      const next=new Set()
-      if(codes.size)for(const [id,keys] of active199)if(keys.some(k=>codes.has(k)))next.add(id)
+      const next=new Set(),matched=new Set()
+      if(codes.size)for(const [id,keys] of active199)for(const k of keys)if(codes.has(k)){next.add(String(id));matched.add(k)}
       const previous=faultSites199;faultSites199=next
-      for(const m of markers)if(previous.has(m.mgmtId)!==next.has(m.mgmtId)&&m.marker!==last214&&!areaSelected.has(m.mgmtId))
-        m.marker.setImage(cctvMarkerImage(next.has(m.mgmtId)?'fault':m.isDone==='준공'))
+      const status=document.getElementById('fault240')
+      if(status){
+       const state=window.faultStatus240
+       status.hidden=!state||state==='hidden'||(state==='error'&&!window.currentUser?.dispatchAllowed)
+       status.textContent=state==='error'?'장애 조회 실패 · 재시도 예정':state==='missing'?'장애 정보 미수신 · 서버 버전 확인':state==='ok'?'● 미처리 장애 '+next.size+'개소'+(codes.size>matched.size?'  ·  미연결 번호 '+(codes.size-matched.size)+'건':''):''
+      }
+      for(const m of markers){
+        const has=next.has(m.mgmtId)
+        if(has)red240.add(m.marker);else red240.delete(m.marker)
+        if(previous.has(m.mgmtId)!==has)m.marker.setImage(image214(m))
+      }
+      paintGroups240(clusters240)
     }
     window.addEventListener('faults199',update199)
-    window.addEventListener('pagehide',()=>{window.faults199=[];update199()})
+    window.addEventListener('pagehide',()=>{window.faultStatus240='hidden';window.faults199=[];update199()})
 
     function applyMarkerVisibility(items){
       visibleAssetMarkers=items;clusterer.clear();markers.forEach(item=>item.marker.setMap(null));
@@ -81,6 +107,7 @@ function mapRows(data){
                 const openInfo = () => openFacility({mgmtId:String(mgmtId),name:String(name),marker,info:row});
 
                 kakao.maps.event.addListener(marker, 'click', openInfo);
+                if(faultSites199.has(String(mgmtId)))red240.add(marker);
                 markers.push({ mgmtId: String(mgmtId), name: String(name), marker, info: row, openInfo, isDone: String(isDone).trim() });
             });
             updateDashboard();
@@ -688,7 +715,7 @@ function escapeHTML(value) {
 const cctvImageCache={};
 function cctvMarkerImage(done){
  if(cctvImageCache[String(done)])return cctvImageCache[String(done)];
- const selected=done==='last',color=selected?'#8b38da':done==='fault'?'#da3046':done?'#3266ca':'#db8425'
+ const selected=done==='last'||done==='lastFault',color=done==='lastFault'?'#da3046':selected?'#8b38da':done==='fault'?'#da3046':done?'#3266ca':'#db8425'
  const size=selected?40:24
  const halo=selected?'<circle cx="12" cy="12" r="12" fill="#963aff" opacity=".27"/>':''
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24">'+halo+'<g transform="'+(selected?'translate(2.4 2.4) scale(.8)':'translate(0 0)')+'"><rect x="2" y="2" width="20" height="20" rx="5" fill="'+color+'" stroke="white" stroke-width="2"/><g transform="translate(5 5) scale(.5833)"><path d="M2 8l15-4 3 9-15 4z" fill="white"/><path d="M10 16l2 4h8v-4" stroke="white" stroke-width="2.5" fill="none"/></g></g></svg>'
@@ -696,7 +723,7 @@ function cctvMarkerImage(done){
 }
 function image214(m){
  if(areaSelected.has(m.mgmtId))return selectedMarkerImage()
- return cctvMarkerImage(m.marker===last214?'last':faultSites199.has(m.mgmtId)?'fault':m.isDone==='준공')
+ return cctvMarkerImage(m.marker===last214?(faultSites199.has(m.mgmtId)?'lastFault':'last'):faultSites199.has(m.mgmtId)?'fault':m.isDone==='준공')
 }
 function highlight214(marker){
  if(last214===marker)return

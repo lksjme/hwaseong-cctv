@@ -458,6 +458,55 @@ window.addEventListener('DOMContentLoaded',async()=>{
  script.onerror=()=>error.textContent='Google 로그인 연결 실패. 새로고침하세요.';
  document.head.append(script);
 });
+;window.authReady.then(()=>{
+ let running=false,last,key
+ window.ack194=()=>{
+ if(last&&key)localStorage.setItem(key,last.id)
+ const target194=document.getElementById('incident192');if(target194){target194.classList.remove('unread194');target194.onclick=null;target194.title='장애관리'}
+ document.getElementById('done194')?.remove()
+ }
+ async function pulse(){
+ const utc203=new Date()
+ if(running||(document.hidden&&!(utc203.getUTCHours()===0&&utc203.getUTCMinutes()<3))||!window.currentUser)return
+ running=true
+ try{
+ let r
+ try{r=await window.api('pulse194')}catch(e){
+  window.faults199=[];window.faultStatus240='error';window.dispatchEvent(new Event('faults199'));return
+ }
+ if(!active||!token)return
+ window.faults199=r.team&&Array.isArray(r.faults199)?r.faults199:[]
+ window.faultStatus240=!r.team?'hidden':Array.isArray(r.faults199)?'ok':'missing'
+ window.dispatchEvent(new Event('faults199'))
+ if(!r.team||r.team!==role217&&role217)purge216()
+ if(window.currentUser){window.currentUser.dispatchAllowed=!!r.team;window.currentUser.dispatchTeam=r.team||''}
+ try{if(read()===token)sessionStorage.setItem(metaKey,JSON.stringify({...cachedUser(),options:undefined,dispatchTeam:r.team||'',dispatchAllowed:!!r.team}))}catch{}
+ begin217(r.team,!!r.fast216)
+ window.dispatchEvent(new CustomEvent('role199',{detail:r.team}))
+
+ window.news198?.(r.bulletin,r.account)
+ const menu=r.team?{...r,chatRooms:r.chatRooms||[],chatCount:r.chatCount??window.currentUser?.chatCount??0}:{}
+ window.chatBadge200?.(menu)
+ window.schedule203?.(menu)
+ if(!r.team){document.getElementById('incident192')?.remove();window.ack194();return}
+ const e=r.notice
+ if(!e||e.kind!=='done')return
+ last=e;key='completed194:'+r.account
+ const icon=document.getElementById('incident192')
+ if(localStorage.getItem(key)===e.id){window.ack194();return}
+ if(icon){
+ icon.classList.add('unread194')
+ icon.title='새 처리완료 내역 확인'
+ icon.onclick=ev=>{ev.preventDefault();window.ack194();location.href='dispatch.html?v=199&done='+Date.now()+'#history'}
+ }
+ let a=document.getElementById('done194')
+ if(!a){a=document.createElement('a');a.id='done194';a.href='dispatch.html?v=199#history';document.body.append(a)}
+ a.textContent='장애 처리완료 · '+new Date(e.time).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'  이력 보기 ›'
+ a.onclick=ev=>{ev.preventDefault();window.ack194();location.href='dispatch.html?v=199&done='+Date.now()+'#history'}
+ }catch(error){console.warn('알림 갱신 오류',error.name)}finally{running=false}
+ }
+ if(location.pathname.endsWith('/dispatch.html'))setTimeout(pulse,1800);else pulse();setInterval(pulse,30000);document.addEventListener('visibilitychange',pulse);window.addEventListener('pageshow',e=>{if(e.persisted)pulse()})
+})
 })();
 
 ;window.authReady.then(async user=>{
@@ -503,48 +552,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
 ;const css194=document.createElement('style')
 css194.textContent='@keyframes bell194{0%,40%,100%{transform:rotate(0)}8%,24%{transform:rotate(15deg)}16%,32%{transform:rotate(-15deg)}}#incident192.unread194 svg{animation:bell194 1.8s infinite}#incident192.unread194:after{content:"";position:absolute;right:0;top:0;width:11px;height:11px;background:#d9233d;border-radius:50%;border:2px solid white}@media(prefers-reduced-motion:reduce){#incident192.unread194 svg{animation:none}}#done194{position:fixed;bottom:18px;left:78px;z-index:100001;text-decoration:none;padding:13px 17px;background:#153758;color:white;border-radius:12px;box-shadow:0 6px 20px #20335636;font:600 13px sans-serif}'
 document.head.append(css194)
-window.authReady.then(()=>{
- let running=false,last,key
- window.ack194=()=>{
- if(last&&key)localStorage.setItem(key,last.id)
- const target194=document.getElementById('incident192');if(target194){target194.classList.remove('unread194');target194.onclick=null;target194.title='장애관리'}
- document.getElementById('done194')?.remove()
- }
- async function pulse(){
- const utc203=new Date()
- if(running||(document.hidden&&!(utc203.getUTCHours()===0&&utc203.getUTCMinutes()<3))||!window.currentUser)return
- running=true
- try{
- const r=await window.api('pulse194');if(!r.team||r.team!==role217&&role217)purge216()
- if(window.currentUser){window.currentUser.dispatchAllowed=!!r.team;window.currentUser.dispatchTeam=r.team||''}
- try{if(read()===token)sessionStorage.setItem(metaKey,JSON.stringify({...cachedUser(),options:undefined,dispatchTeam:r.team||'',dispatchAllowed:!!r.team}))}catch{}
- begin217(r.team,!!r.fast216)
- window.dispatchEvent(new CustomEvent('role199',{detail:r.team}))
- window.faults199=Array.isArray(r.faults199)?r.faults199:[]
- window.dispatchEvent(new Event('faults199'))
- window.news198?.(r.bulletin,r.account)
- const menu=r.team?{...r,chatRooms:r.chatRooms||[],chatCount:r.chatCount??window.currentUser?.chatCount??0}:{}
- window.chatBadge200?.(menu)
- window.schedule203?.(menu)
- if(!r.team){document.getElementById('incident192')?.remove();window.ack194();return}
- const e=r.notice
- if(!e||e.kind!=='done')return
- last=e;key='completed194:'+r.account
- const icon=document.getElementById('incident192')
- if(localStorage.getItem(key)===e.id){window.ack194();return}
- if(icon){
- icon.classList.add('unread194')
- icon.title='새 처리완료 내역 확인'
- icon.onclick=ev=>{ev.preventDefault();window.ack194();location.href='dispatch.html?v=199&done='+Date.now()+'#history'}
- }
- let a=document.getElementById('done194')
- if(!a){a=document.createElement('a');a.id='done194';a.href='dispatch.html?v=199#history';document.body.append(a)}
- a.textContent='장애 처리완료 · '+new Date(e.time).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'  이력 보기 ›'
- a.onclick=ev=>{ev.preventDefault();window.ack194();location.href='dispatch.html?v=199&done='+Date.now()+'#history'}
- }catch{window.faults199=[];window.dispatchEvent(new Event('faults199'))}finally{running=false}
- }
- if(location.pathname.endsWith('/dispatch.html'))setTimeout(pulse,1800);else pulse();setInterval(pulse,30000);document.addEventListener('visibilitychange',pulse)
-})
+
 
 
 function mountNotice198(nav){
